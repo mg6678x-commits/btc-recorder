@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 GATEWAY = "https://gateway.polymarket.us"
 FIELDS = ["time", "minutes", "slug", "seconds_left", "bid", "ask", "bid_depth", "ask_depth",
-          "btc", "btc_time", "price_to_beat"]
+          "btc", "btc_time", "price_to_beat", "coinbase"]
 
 
 def get(path):
@@ -40,12 +40,20 @@ def main():
             btc, btc_time = c["close"], c["timestamp"]
         except Exception:
             pass
+        coinbase = ""  # exchange price, to test whether it moves before Polymarket does
+        try:
+            req = urllib.request.Request("https://api.exchange.coinbase.com/products/BTC-USD/ticker",
+                                         headers={"User-Agent": "btc-recorder"})
+            with urllib.request.urlopen(req, timeout=2) as r:
+                coinbase = json.load(r)["price"]
+        except Exception:
+            pass
         rows = []
         for minutes in (5, 15):
             start = int(tick) // (minutes * 60) * minutes * 60
             slug = f"cpc-btc-updown-{minutes}m-{utc(start, '%Y-%m-%d-%H%Mz')}"
             row = dict(time=round(tick, 2), minutes=minutes, slug=slug,
-                       seconds_left=round(start + minutes * 60 - tick, 1), btc=btc, btc_time=btc_time)
+                       seconds_left=round(start + minutes * 60 - tick, 1), btc=btc, btc_time=btc_time, coinbase=coinbase)
             try:
                 if slug not in targets:
                     p = get(f"/v1/market/slug/{slug}?t={time.time_ns()}")["market"]["assetPriceTerms"].get("priceToBeat")

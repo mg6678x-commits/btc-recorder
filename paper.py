@@ -189,6 +189,17 @@ rule("JUMP, hold to end", 5, lambda s: s["on_minute"] and jumped(s))
 rule("JUMP any second, sell when bid beats model", 5, lambda s: s["left"] > 60 and jumped(s), margin=0)
 
 
+# Copies of a public stream bot: call a side once the model is 92% sure.
+def sure(s):
+    return s["left"] > 60 and s["p"] is not None and s["p"] >= .92
+
+
+rule("stream copy: lock at 92%+", 5, sure)
+rule("stream copy: 92%+ or call at 1:00", 5,
+     lambda s: sure(s) or (55 <= s["left"] <= 60 and s["p"] is not None and s["p"] > .5))
+rule("stream copy: 92%+ and 2c under model", 5, lambda s: sure(s) and s["p"] - s["ask"] >= .02)
+
+
 def trade(m, slug, rows, entry, exit_, sides):
     """First signal in the window, filled one second later. None if no usable trade."""
     for n, r in enumerate(rows[:-1]):
