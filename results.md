@@ -1,6 +1,6 @@
 # Paper results
 
-Updated 2026-12-13 20:40 UTC. 8 windows traded. No real money.
+Updated 2026-12-13 21:52 UTC. 11 windows traded. No real money.
 Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.
 
 | Rule | Trades | Wins | Flat $1 | Jump size | Streak, reset | Streak, step down |
@@ -17,7 +17,7 @@ Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result
 | 5m, 4 min left, 60-75c, 04-08 UTC | 0 | 0 | +$0.00 |  | +$0.00 | +$0.00 |
 | 5m underdog, 2 min left, 25-40c | 0 | 0 | +$0.00 |  | +$0.00 | +$0.00 |
 | 5m volatility gap 3 sigma, 4 min left | 0 | 0 | +$0.00 |  | +$0.00 | +$0.00 |
-| 15m momentum, 11 min left | 1 | 1 | +$0.09 |  | +$0.09 | +$0.09 |
+| 15m momentum, 11 min left | 2 | 1 | -$0.93 |  | -$1.95 | -$1.95 |
 | 15m fade, 1 min left | 0 | 0 | +$0.00 |  | +$0.00 | +$0.00 |
 | 15m BTC-only model, 2 min left, 12c edge | 0 | 0 | +$0.00 |  | +$0.00 | +$0.00 |
 | 5m full model 2c edge, sell +50% / -50% | 0 | 0 | +$0.00 |  | +$0.00 | +$0.00 |

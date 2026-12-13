@@ -20,3 +20,4 @@ rule,t,slug,side,cost,sale,unit,jump
 "5m buy the 15c dip, sell +10%",1797193921.94,cpc-btc-updown-5m-2026-12-13-2030z,Up,0.04,0.05,0.20522462500000005,0.17500000000000002
 "JUMP any second, sell when bid beats model [No]",1797193904.94,cpc-btc-updown-5m-2026-12-13-2030z,Down,0.91,,0.09702459890109887,0.27
 "JUMP any second, sell when bid beats model [Both]",1797193904.94,cpc-btc-updown-5m-2026-12-13-2030z,Down,0.91,,0.09702459890109887,0.27
+"15m momentum, 11 min left",1797194040.95,cpc-btc-updown-15m-2026-12-13-2030z,Up,0.26,,-1.015429,0.010000000000000009
