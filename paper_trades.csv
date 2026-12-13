@@ -1,0 +1,22 @@
+rule,t,slug,side,cost,sale,unit,jump
+"15m momentum, 11 min left",1797193141.3,cpc-btc-updown-15m-2026-12-13-2015z,Up,0.92,,0.08528852173913039,0.020000000000000018
+"5m early exit, 4 min left, 85-95c, stop 30c",1797192961.28,cpc-btc-updown-5m-2026-12-13-2015z,Up,0.87,,0.14671478735632182,0.22499999999999998
+"5m buy the 15c dip, sell +10%",1797192781.26,cpc-btc-updown-5m-2026-12-13-2010z,Up,0.19,,-1.0168885,0.245
+"5m buy the 15c dip, sell +10%",1797192961.28,cpc-btc-updown-5m-2026-12-13-2015z,Down,0.14,,-1.017931,0.22499999999999998
+"5m buy the 15c dip, sell +10%",1797193261.31,cpc-btc-updown-5m-2026-12-13-2020z,Down,0.42,0.47,0.09458858333333332,0.235
+"5m buy the 15c dip, sell +10%",1797193621.9,cpc-btc-updown-5m-2026-12-13-2025z,Up,0.04,0.08,0.9416200000000001,0.205
+"5m buy the 15c dip, sell +10%",1797193921.94,cpc-btc-updown-5m-2026-12-13-2030z,Up,0.04,0.05,0.20522462500000005,0.17500000000000002
+"JUMP, sell when bid beats model [Up]",1797193381.32,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.92,,0.08528852173913039,0.43000000000000005
+"JUMP, sell when bid beats model [Both]",1797193381.32,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.92,,0.08528852173913039,0.43000000000000005
+"JUMP, sell +50% / -50% [Up]",1797193381.32,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.92,,0.08528852173913039,0.43000000000000005
+"JUMP, sell +50% / -50% [Both]",1797193381.32,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.92,,0.08528852173913039,0.43000000000000005
+"JUMP, hold to end [Up]",1797193381.32,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.92,,0.08528852173913039,0.43000000000000005
+"JUMP, hold to end [Both]",1797193381.32,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.92,,0.08528852173913039,0.43000000000000005
+"JUMP any second, sell when bid beats model [Up]",1797192964.28,cpc-btc-updown-5m-2026-12-13-2015z,Up,0.9,,0.10902611111111107,0.30000000000000004
+"JUMP any second, sell when bid beats model [Up]",1797193264.31,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.65,,0.5311640384615384,0.29000000000000004
+"JUMP any second, sell when bid beats model [No]",1797192766.26,cpc-btc-updown-5m-2026-12-13-2010z,Down,0.91,,0.09702459890109887,0.28
+"JUMP any second, sell when bid beats model [No]",1797193904.94,cpc-btc-updown-5m-2026-12-13-2030z,Down,0.91,,0.09702459890109887,0.27
+"JUMP any second, sell when bid beats model [Both]",1797192766.26,cpc-btc-updown-5m-2026-12-13-2010z,Down,0.91,,0.09702459890109887,0.28
+"JUMP any second, sell when bid beats model [Both]",1797192964.28,cpc-btc-updown-5m-2026-12-13-2015z,Up,0.9,,0.10902611111111107,0.30000000000000004
+"JUMP any second, sell when bid beats model [Both]",1797193264.31,cpc-btc-updown-5m-2026-12-13-2020z,Up,0.65,,0.5311640384615384,0.29000000000000004
+"JUMP any second, sell when bid beats model [Both]",1797193904.94,cpc-btc-updown-5m-2026-12-13-2030z,Down,0.91,,0.09702459890109887,0.27
