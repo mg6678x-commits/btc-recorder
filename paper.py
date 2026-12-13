@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Paper trade every model type on the recorded per-second prices. No real orders.
+
+Reads data/*.csv.gz, replays each window second by second (a rule only sees the
+past), fills at the quote one second after the signal, and writes
+paper_trades.csv and results.md. Weights in model.json come from the backtest.
+"""
+import bisect
+import csv
+import glob
+import gzip
+import json
+import math
+import os
+import statistics
+import time
+import urllib.request
+from datetime import datetime, timezone
+
+GATEWAY = "https://gateway.polymarket.us"
+WEIGHTS = json.load(open("model.json"))
+
+
+def load_json(path):
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+
+SETTLED, SIGMA = load_json("settled.json"), load_json("sigma.json")
+
+
+def get(path):
+    req = urllib.request.Request(GATEWAY + path, headers={"User-Agent": "btc-paper"})
+    time.sleep(0.1)
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.load(r)
+
+
+def settlement(slug):
+    if slug not in SETTLED:
+        try:
+            SETTLED[slug] = float(get(f"/v1/markets/{slug}/settlement?t={time.time_ns()}")["settlement"])
+        except Exception:
+            return None
+    return SETTLED[slug]
+
+
+def sigma_for(start):
+    """BTC volatility ($ per sqrt second) over the 30 minutes before the window."""
+    key = str(start)
+    if key not in SIGMA:
+        try:
+            d = get("/v1/asset-prices/history?assets=crypto:btc"
+                    f"&from={start - 1800}&to={start - 1}&bucket=ASSET_PRICE_BUCKET_1S")
+            c = {int(x["timestamp"]): float(x["close"]) for x in d["series"][0]["candles"]}
+            past = [c[t] for t in range(start - 1800, start, 10) if t in c]
+            diffs = [b - a for a, b in zip(past, past[1:])]
+            SIGMA[key] = max(statistics.pstdev(diffs) / math.sqrt(10), 0.3)
+        except Exception:
+            return None
+    return SIGMA[key]
+
+
+def load_windows():
+    windows = {}
+    for f in sorted(glob.glob("data/*.gz")):
+        with gzip.open(f, "rt", newline="") as h:
+            for r in csv.DictReader(h):
+                try:
+                    if not (r["bid"] or r["ask"]):
+                        continue
+                    # an empty side of the book means nothing to trade there
+                    bid, ask = float(r["bid"] or 0), float(r["ask"] or 1)
+                    btc, target = float(r["btc"]), float(r["price_to_beat"])
+                    t, left, m = float(r["time"]), float(r["seconds_left"]), int(r["minutes"])
+                    if t - int(r["btc_time"]) > 6:
+                        continue
+                except (ValueError, KeyError):
+                    continue
+                windows.setdefault((m, r["slug"]), []).append(
+                    dict(t=t, left=left, bid=bid, ask=ask, btc=btc, gap=btc - target))
+    for rows in windows.values():
+        rows.sort(key=lambda r: r["t"])
+    return windows
+
+
+def features(m, slug, rows):
+    """Add what the rules look at to every second of a window."""
+    start = int(round(rows[0]["t"] + rows[0]["left"])) - m * 60
+    sigma = sigma_for(start)
+    times = [r["t"] for r in rows]
+    last_minute = None
+    for n, r in enumerate(rows):
+        mid = min(max((r["bid"] + r["ask"]) / 2, .01), .99)
+        r["mid"] = mid
+        j = bisect.bisect_right(times, r["t"] - 60) - 1
+        old = rows[j] if j >= 0 and r["t"] - times[j] <= 65 else None
+        r["move"] = mid - old["mid"] if old else None
+        r["btc_move"] = r["btc"] - old["btc"] if old else None
+        minute = int((m * 60 - r["left"]) // 60)
+        r["on_minute"] = minute != last_minute and minute >= 1 and (m * 60 - r["left"]) % 60 < 5
+        if r["on_minute"]:
+            last_minute = minute
+        recent = [x["gap"] for x in rows[max(0, n - 75):n + 1] if x["left"] <= 60]
+        r["avg_gap"] = sum(recent) / len(recent) if recent else r["gap"]
+        r["hour"] = datetime.fromtimestamp(r["t"], timezone.utc).hour
+        r["sigma"] = sigma
+        r["z"] = r["gap"] / (sigma * math.sqrt(max(r["left"] - 40, 5))) if sigma else None
+        r["p"] = r["p_btc"] = None
+        if sigma:
+            zz = max(-6, min(6, r["z"]))
+            lm, frac = math.log(mid / (1 - mid)), r["left"] / (m * 60)
+            x = [1, lm, zz, r["move"] or 0, lm * frac, zz * frac]
+            r["p"] = 1 / (1 + math.exp(-sum(a * b for a, b in zip(WEIGHTS[f"full{m}"], x))))
+            w = WEIGHTS[f"btc{m}"]
+            r["p_btc"] = 1 / (1 + math.exp(-(w[0] + w[1] * zz)))
+
+
+def view(r, up):
+    """The same second seen from one side (Up or Down)."""
+    s = 1 if up else -1
+    return dict(
+        ask=r["ask"] if up else round(1 - r["bid"], 4),
+        bid=r["bid"] if up else round(1 - r["ask"], 4),
+        gap=s * r["gap"], avg_gap=s * r["avg_gap"], left=r["left"], hour=r["hour"], on_minute=r["on_minute"],
+        move=None if r["move"] is None else s * r["move"],
+        btc_move=None if r["btc_move"] is None else s * r["btc_move"],
+        z=None if r["z"] is None else s * r["z"], sigma=r["sigma"],
+        p=None if r["p"] is None else (r["p"] if up else 1 - r["p"]),
+        p_btc=None if r["p_btc"] is None else (r["p_btc"] if up else 1 - r["p_btc"]))
+
+
+def late(s, lo=5, hi=20):
+    return lo <= s["left"] <= hi
+
+
+def at(s, minutes_left):
+    return s["on_minute"] and abs(s["left"] - minutes_left * 60) < 30
+
+
+def near(s, g):
+    return late(s) and .90 <= s["ask"] <= .95 and min(s["gap"], s["avg_gap"]) >= g
+
+
+def jumped(s, size=.25):
+    return s["move"] is not None and s["move"] >= size
+
+
+# name: (window minutes, entry test, exit settings, sides allowed)
+RULES = {}
+
+
+def rule(name, m, entry, sides=("Up", "Down"), **exit_):
+    RULES[name] = (m, entry, exit_, sides)
+
+
+for m, g in ((5, 30), (15, 50)):
+    rule(f"near close leader {m}m (your idea, Up only)", m, lambda s, g=g: near(s, g), ("Up",))
+    rule(f"near close leader {m}m (both sides)", m, lambda s, g=g: near(s, g))
+    rule(f"near close underdog {m}m", m,
+         lambda s, g=g: late(s) and .02 <= s["ask"] <= .12 and -min(s["gap"], s["avg_gap"]) >= g)
+for g in (30, 50):
+    rule(f"15m, 3 min left, 90-95c, BTC ${g}+", 15,
+         lambda s, g=g: at(s, 3) and .90 <= s["ask"] < .95 and s["gap"] >= g)
+rule("5m, 4 min left, 85-95c, 08-12 UTC", 5,
+     lambda s: at(s, 4) and .85 <= s["ask"] < .95 and s["gap"] >= 0 and 8 <= s["hour"] < 12)
+rule("5m, 4 min left, 60-75c, 04-08 UTC", 5,
+     lambda s: at(s, 4) and .60 <= s["ask"] < .75 and s["gap"] >= 0 and 4 <= s["hour"] < 8)
+rule("5m underdog, 2 min left, 25-40c", 5,
+     lambda s: at(s, 2) and .25 <= s["ask"] < .40 and s["gap"] <= -15)
+rule("5m volatility gap 3 sigma, 4 min left", 5,
+     lambda s: at(s, 4) and s["z"] is not None and s["z"] >= 3 and s["ask"] <= .95)
+rule("15m momentum, 11 min left", 15,
+     lambda s: at(s, 11) and s["btc_move"] is not None and s["sigma"]
+     and s["btc_move"] >= .5 * s["sigma"] * math.sqrt(60))
+rule("15m fade, 1 min left", 15,
+     lambda s: at(s, 1) and s["btc_move"] is not None and s["sigma"]
+     and s["btc_move"] <= -2 * s["sigma"] * math.sqrt(60))
+rule("15m BTC-only model, 2 min left, 12c edge", 15,
+     lambda s: at(s, 2) and s["p_btc"] is not None and s["p_btc"] - s["ask"] >= .12)
+rule("5m full model 2c edge, sell +50% / -50%", 5,
+     lambda s: s["on_minute"] and s["p"] is not None and s["p"] - s["ask"] >= .02, pct=.5, stop=.5)
+rule("5m early exit, 4 min left, 85-95c, stop 30c", 5,
+     lambda s: at(s, 4) and .85 <= s["ask"] < .95 and s["gap"] >= 0, floor=.30)
+rule("5m buy the 15c dip, sell +10%", 5,
+     lambda s: s["on_minute"] and s["move"] is not None and s["move"] <= -.15, pct=.10)
+rule("JUMP, sell when bid beats model", 5, lambda s: s["on_minute"] and jumped(s), margin=0)
+rule("JUMP, sell +50% / -50%", 5, lambda s: s["on_minute"] and jumped(s), pct=.5, stop=.5)
+rule("JUMP, hold to end", 5, lambda s: s["on_minute"] and jumped(s))
+rule("JUMP any second, sell when bid beats model", 5, lambda s: s["left"] > 60 and jumped(s), margin=0)
+
+
+def trade(m, slug, rows, entry, exit_, sides):
+    """First signal in the window, filled one second later. None if no usable trade."""
+    for n, r in enumerate(rows[:-1]):
+        for side in sides:
+            s = view(r, side == "Up")
+            if not entry(s):
+                continue
+            fill_row = rows[n + 1]
+            cost = view(fill_row, side == "Up")["ask"]
+            if fill_row["t"] - r["t"] > 3 or not .02 <= cost <= .98:
+                continue
+            sale = None
+            if exit_:
+                if rows[-1]["left"] > 10:
+                    return None  # recording stopped mid-window: exit unknown, skip
+                for x in rows[n + 2:]:
+                    v = view(x, side == "Up")
+                    hit = (("pct" in exit_ and v["bid"] >= cost * (1 + exit_["pct"]))
+                           or ("stop" in exit_ and v["bid"] <= cost * (1 - exit_["stop"]))
+                           or ("floor" in exit_ and v["bid"] <= exit_["floor"])
+                           or ("margin" in exit_ and v["p"] is not None and v["bid"] - v["p"] >= exit_["margin"]))
+                    if hit and v["bid"] > 0:
+                        sale = v["bid"]
+                        break
+            won = None
+            if sale is None:
+                value = settlement(slug)
+                if value is None:
+                    return None  # not settled yet; picked up next run
+                won = value if side == "Up" else 1 - value
+            fee = .0695 * (.3 if fill_row["t"] < 1798779600 else 1.0)
+            out = sale if sale is not None else won
+            per_dollar = (out - cost - fee * cost * (1 - cost)
+                          - (fee * sale * (1 - sale) if sale is not None else 0)) / cost
+            return dict(t=fill_row["t"], slug=slug, side=side, cost=cost,
+                        sale="" if sale is None else sale, unit=per_dollar, jump=abs(r["move"] or 0))
+    return None
+
+
+def sizes(trades, kind):
+    if kind == "flat":
+        return [1.0] * len(trades)
+    if kind == "jump":
+        return [min(5, max(1, 1 + math.floor((t["jump"] - .25) / .05 + 1e-6))) for t in trades]
+    size, out = 1, []
+    for t in trades:
+        out.append(size)
+        size = min(size + 1, 5) if t["unit"] > 0 else (max(size - 1, 1) if kind == "step" else 1)
+    return out
+
+
+def main():
+    windows = load_windows()
+    for (m, slug), rows in windows.items():
+        features(m, slug, rows)
+    ordered = sorted(windows.items(), key=lambda kv: kv[1][0]["t"])
+    all_trades, table = [], []
+    for name, (m, entry, exit_, sides) in RULES.items():
+        variants = [("Up", ("Up",)), ("No", ("Down",)), ("Both", ("Up", "Down"))] if name.startswith("JUMP") \
+            else [("", sides)]
+        for label, allowed in variants:
+            trades = [t for (mm, slug), rows in ordered if mm == m
+                      for t in [trade(m, slug, rows, entry, exit_, allowed)] if t]
+            full = f"{name} [{label}]" if label else name
+            row = [full, len(trades), sum(t["unit"] > 0 for t in trades)]
+            for kind in ("flat", "jump", "reset", "step"):
+                if kind == "jump" and not name.startswith("JUMP"):
+                    row.append(None)
+                    continue
+                row.append(sum(z * t["unit"] for z, t in zip(sizes(trades, kind), trades)))
+            table.append(row)
+            all_trades += [dict(rule=full, **t) for t in trades]
+
+    with open("paper_trades.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, ["rule", "t", "slug", "side", "cost", "sale", "unit", "jump"])
+        w.writeheader()
+        w.writerows(all_trades)
+    money = lambda v: "" if v is None else f"{'+' if v >= 0 else '-'}${abs(v):.2f}"
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    with open("results.md", "w") as f:
+        f.write(f"# Paper results\n\nUpdated {now}. {len(windows)} windows recorded. No real money.\n"
+                "Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.\n\n"
+                "| Rule | Trades | Wins | Flat $1 | Jump size | Streak, reset | Streak, step down |\n"
+                "|---|---|---|---|---|---|---|\n")
+        for name, n, wins, *nets in table:
+            f.write(f"| {name} | {n} | {wins} | " + " | ".join(money(v) for v in nets) + " |\n")
+    json.dump(SETTLED, open("settled.json", "w"))
+    json.dump(SIGMA, open("sigma.json", "w"))
+    print(f"{len(windows)} windows, {len(RULES)} rules, {len(all_trades)} paper trades")
+
+
+if __name__ == "__main__":
+    main()

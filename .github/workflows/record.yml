@@ -2,7 +2,7 @@ name: record
 
 on:
   schedule:
-    - cron: "41 2,8,14,20 * * *"   # four 14 minute samples a day (UTC)
+    - cron: "41 2,8,14,20 * * *"   # four 13 minute samples a day (UTC)
   workflow_dispatch:
 
 permissions:
@@ -20,17 +20,23 @@ jobs:
       - name: Record prices
         run: python3 recorder.py
         env:
-          RUN_SECONDS: "840"
-      - name: Save data
+          RUN_SECONDS: "780"
+      - name: Compress data
         run: |
           stamp=$(date -u +%Y-%m-%d-%H%M)
           for f in data/*.csv; do
             gzip -c "$f" > "data/$stamp-$(basename "$f").gz"
             rm "$f"
           done
+      - name: Paper trade all models
+        continue-on-error: true
+        run: python3 paper.py
+      - name: Save data
+        run: |
           git config user.name "recorder"
           git config user.email "actions@users.noreply.github.com"
           git add data
-          git commit -m "data $stamp"
+          for f in paper_trades.csv results.md settled.json sigma.json; do [ -f "$f" ] && git add "$f"; done
+          git commit -m "data and paper results"
           git pull --rebase
           git push
