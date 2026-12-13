@@ -1,6 +1,6 @@
 # Paper results
 
-Updated 2026-12-13 20:36 UTC. 10 windows recorded. No real money.
+Updated 2026-12-13 20:40 UTC. 8 windows traded. No real money.
 Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.
 
 | Rule | Trades | Wins | Flat $1 | Jump size | Streak, reset | Streak, step down |

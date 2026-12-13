@@ -62,7 +62,7 @@ def sigma_for(start):
 
 def load_windows():
     windows = {}
-    for f in sorted(glob.glob("data/*.gz")):
+    for f in sorted(glob.glob("data/*.gz"))[-6:]:  # newest files only
         with gzip.open(f, "rt", newline="") as h:
             for r in csv.DictReader(h):
                 try:
@@ -240,19 +240,50 @@ def sizes(trades, kind):
     return out
 
 
+FIELDS = ["rule", "t", "slug", "side", "cost", "sale", "unit", "jump"]
+
+
+def variants(name, sides):
+    if name.startswith("JUMP"):
+        return [(f"{name} [{label}]", allowed) for label, allowed in
+                (("Up", ("Up",)), ("No", ("Down",)), ("Both", ("Up", "Down")))]
+    return [(name, sides)]
+
+
 def main():
+    done = set(load_json("done.json") or [])
     windows = load_windows()
-    for (m, slug), rows in windows.items():
+    latest = max((rows[-1]["t"] for rows in windows.values()), default=0)
+    # finished and settled windows that have not been paper traded yet
+    new = [(key, rows) for key, rows in windows.items()
+           if key[1] not in done and rows[0]["t"] + rows[0]["left"] <= latest
+           and settlement(key[1]) is not None]
+    new.sort(key=lambda kv: kv[1][0]["t"])
+    added = []
+    for (m, slug), rows in new:
         features(m, slug, rows)
-    ordered = sorted(windows.items(), key=lambda kv: kv[1][0]["t"])
-    all_trades, table = [], []
+        for name, (mm, entry, exit_, sides) in RULES.items():
+            if mm != m:
+                continue
+            for full, allowed in variants(name, sides):
+                t = trade(m, slug, rows, entry, exit_, allowed)
+                if t:
+                    added.append(dict(rule=full, **t))
+        done.add(slug)
+
+    exists = os.path.exists("paper_trades.csv")
+    with open("paper_trades.csv", "a", newline="") as f:
+        w = csv.DictWriter(f, FIELDS)
+        if not exists:
+            w.writeheader()
+        w.writerows(added)
+    with open("paper_trades.csv", newline="") as f:
+        all_trades = [dict(r, t=float(r["t"]), unit=float(r["unit"]), jump=float(r["jump"]))
+                      for r in csv.DictReader(f)]
+    table = []
     for name, (m, entry, exit_, sides) in RULES.items():
-        variants = [("Up", ("Up",)), ("No", ("Down",)), ("Both", ("Up", "Down"))] if name.startswith("JUMP") \
-            else [("", sides)]
-        for label, allowed in variants:
-            trades = [t for (mm, slug), rows in ordered if mm == m
-                      for t in [trade(m, slug, rows, entry, exit_, allowed)] if t]
-            full = f"{name} [{label}]" if label else name
+        for full, _ in variants(name, sides):
+            trades = sorted((t for t in all_trades if t["rule"] == full), key=lambda t: t["t"])
             row = [full, len(trades), sum(t["unit"] > 0 for t in trades)]
             for kind in ("flat", "jump", "reset", "step"):
                 if kind == "jump" and not name.startswith("JUMP"):
@@ -260,16 +291,11 @@ def main():
                     continue
                 row.append(sum(z * t["unit"] for z, t in zip(sizes(trades, kind), trades)))
             table.append(row)
-            all_trades += [dict(rule=full, **t) for t in trades]
-
-    with open("paper_trades.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, ["rule", "t", "slug", "side", "cost", "sale", "unit", "jump"])
-        w.writeheader()
-        w.writerows(all_trades)
+    json.dump(sorted(done), open("done.json", "w"))
     money = lambda v: "" if v is None else f"{'+' if v >= 0 else '-'}${abs(v):.2f}"
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with open("results.md", "w") as f:
-        f.write(f"# Paper results\n\nUpdated {now}. {len(windows)} windows recorded. No real money.\n"
+        f.write(f"# Paper results\n\nUpdated {now}. {len(done)} windows traded. No real money.\n"
                 "Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.\n\n"
                 "| Rule | Trades | Wins | Flat $1 | Jump size | Streak, reset | Streak, step down |\n"
                 "|---|---|---|---|---|---|---|\n")
@@ -277,7 +303,7 @@ def main():
             f.write(f"| {name} | {n} | {wins} | " + " | ".join(money(v) for v in nets) + " |\n")
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
-    print(f"{len(windows)} windows, {len(RULES)} rules, {len(all_trades)} paper trades")
+    print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
 
 
 if __name__ == "__main__":

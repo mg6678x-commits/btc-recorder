@@ -1,12 +1,15 @@
 name: record
 
+# Private repo: four 13 minute samples a day, to stay inside the free minutes.
+# Public repo: two hour runs that start the next one, so it records nearly nonstop.
 on:
   schedule:
-    - cron: "41 2,8,14,20 * * *"   # four 13 minute samples a day (UTC)
+    - cron: "41 2,8,14,20 * * *"   # also restarts the chain if it ever stops
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: record
@@ -14,13 +17,24 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Pick run length
+        id: mode
+        run: |
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          echo "private=$private" >> "$GITHUB_OUTPUT"
+          [ "$private" = false ] && seconds=7200 || seconds=780
+          echo "seconds=$seconds" >> "$GITHUB_OUTPUT"
       - name: Record prices
         run: python3 recorder.py
         env:
-          RUN_SECONDS: "780"
+          RUN_SECONDS: ${{ steps.mode.outputs.seconds }}
       - name: Compress data
         run: |
           stamp=$(date -u +%Y-%m-%d-%H%M)
@@ -36,7 +50,10 @@ jobs:
           git config user.name "recorder"
           git config user.email "actions@users.noreply.github.com"
           git add data
-          for f in paper_trades.csv results.md settled.json sigma.json; do [ -f "$f" ] && git add "$f"; done
+          for f in paper_trades.csv results.md settled.json sigma.json done.json; do [ -f "$f" ] && git add "$f"; done
           git commit -m "data and paper results"
           git pull --rebase
           git push
+      - name: Start the next run
+        if: steps.mode.outputs.private == 'false'
+        run: gh workflow run record.yml --ref main
