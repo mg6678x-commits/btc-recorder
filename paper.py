@@ -200,6 +200,50 @@ rule("stream copy: 92%+ or call at 1:00", 5,
 rule("stream copy: 92%+ and 2c under model", 5, lambda s: sure(s) and s["p"] - s["ask"] >= .02)
 
 
+# Stop-loss tests on late favorite buys. A stop sells when the bid falls `drop` under the price
+# paid. The picky versions also need: BTC back on the wrong side of the line (cross), the drop
+# lasting `hold` seconds, and/or the model valuing the position at or under the bid (model).
+def stop_ok(v, cost, x):
+    if v["bid"] > cost - x["drop"] or v["left"] < x.get("min_left", 0):
+        return False
+    if x.get("cross") and not v["gap"] < 0:
+        return False
+    if x.get("model") and not (v["p"] is not None and v["p"] <= v["bid"]):
+        return False
+    return True
+
+
+def picky_stop(rows, k, j, up, cost, x):
+    if not stop_ok(view(rows[j], up), cost, x):
+        return False
+    hold = x.get("hold", 0)
+    if not hold:
+        return True
+    if rows[j]["t"] - rows[k]["t"] < hold:
+        return False
+    i = j
+    while i > k and rows[j]["t"] - rows[i]["t"] <= hold:
+        if not stop_ok(view(rows[i], up), cost, x):
+            return False
+        i -= 1
+    return True
+
+
+STOP_RULES = {}
+STOPS = [("no stop", {}),
+         ("stop -10c", dict(drop=.10)),
+         ("stop -20c", dict(drop=.20)),
+         ("stop -10c + BTC crossed", dict(drop=.10, cross=True)),
+         ("stop -10c held 10s", dict(drop=.10, hold=10)),
+         ("stop -10c + model agrees", dict(drop=.10, model=True)),
+         ("stop -10c + crossed + held 10s + model", dict(drop=.10, cross=True, hold=10, model=True)),
+         ("stop -10c, not in last 20s", dict(drop=.10, min_left=20))]
+for m, k in ((5, 2), (5, 3), (15, 3), (15, 5)):
+    for label, x in STOPS:
+        STOP_RULES[f"SL {m}m, {k} min left, fav 90-97c, {label}"] = (
+            m, lambda s, k=k: at(s, k) and .90 <= s["ask"] < .97, x, ("Up", "Down"))
+
+
 # "Realistic" trading: the order lands 2s late, is a limit order at most 1c worse than the
 # price we saw (otherwise it misses), sells are late too, and there is no fee rebate.
 DELAY, SLIP = 2.0, .01
@@ -239,7 +283,8 @@ def trade(m, slug, rows, entry, exit_, sides, real=False):
                     hit = (("pct" in exit_ and v["bid"] >= cost * (1 + exit_["pct"]))
                            or ("stop" in exit_ and v["bid"] <= cost * (1 - exit_["stop"]))
                            or ("floor" in exit_ and v["bid"] <= exit_["floor"])
-                           or ("margin" in exit_ and v["p"] is not None and v["bid"] - v["p"] >= exit_["margin"]))
+                           or ("margin" in exit_ and v["p"] is not None and v["bid"] - v["p"] >= exit_["margin"])
+                           or ("drop" in exit_ and picky_stop(rows, k, j, side == "Up", cost, exit_)))
                     if hit and v["bid"] > 0:
                         if real:
                             late_k = arrives(rows, j)
@@ -425,6 +470,18 @@ def main():
                 added.append(dict(rule=name, t=f["t"], slug=slug, side=f["side"], cost=f["cost"],
                                   sale="", unit=won - f["cost"], jump=0))  # profit per share
         done.add("pair:" + slug)
+    for (m, slug), rows in windows.items():
+        if ("stop:" + slug in done or rows[0]["t"] + rows[0]["left"] > latest
+                or settlement(slug) is None):
+            continue
+        features(m, slug, rows)
+        for name, (mm, entry, exit_, sides) in STOP_RULES.items():
+            if mm == m:
+                for real in (False, True):
+                    t = trade(m, slug, rows, entry, exit_, sides, real=real)
+                    if t:
+                        added.append(dict(rule=name + (REAL if real else ""), **t))
+        done.add("stop:" + slug)
     for (m, slug), rows in new:
         features(m, slug, rows)
         for name, (mm, entry, exit_, sides) in RULES.items():
@@ -446,7 +503,7 @@ def main():
         all_trades = [dict(r, t=float(r["t"]), unit=float(r["unit"]), jump=float(r["jump"]))
                       for r in csv.DictReader(f)]
     table = []
-    for name, (m, entry, exit_, sides) in RULES.items():
+    for name, (m, entry, exit_, sides) in {**RULES, **STOP_RULES}.items():
         for full, _ in variants(name, sides):
             trades = sorted((t for t in all_trades if t["rule"] == full), key=lambda t: t["t"])
             hard = [t["unit"] for t in all_trades if t["rule"] == full + REAL]
