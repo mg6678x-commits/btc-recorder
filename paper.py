@@ -304,6 +304,48 @@ def rest(rows, price_for, side):
     return None
 
 
+# Copy of the profitable pair bots (mo-money, bosona, almach): resting bids on BOTH sides from
+# 60s to 200s into a 5m window, about 10 shares a fill, and no more buying of a side that is ahead.
+PAIR_BOTS = {  # name: (bids this far under the best bid, how many fills one side may lead by)
+    "pair bot: at best bid": ((0,), 2),
+    "pair bot: bid and 2c under": ((0, .02), 2),
+    "pair bot: tight balance": ((0,), 1),
+}
+SHARES, REQUOTE = 10, 10
+
+
+def pair_fills(rows, offsets, lead):
+    """Every fill of the two-sided quoting in one window, with the same strict fill test."""
+    fills, held, orders = [], {"Up": 0, "Down": 0}, {}
+    for r in rows:
+        age = 300 - r["left"]
+        for side, other in (("Up", "Down"), ("Down", "Up")):
+            s = view(r, side == "Up")
+            for off in offsets:
+                key = (side, off)
+                o = orders.get(key)
+                if o and o["live"] is None:  # still travelling
+                    if r["t"] - o["sent"] >= DELAY - .5:
+                        if o["price"] < s["ask"]:
+                            o["live"] = r["t"]
+                        else:
+                            del orders[key]
+                    continue
+                if o and 0 < s["ask"] <= o["price"] - .01 + 1e-9:
+                    fills.append(dict(t=r["t"], side=side, cost=o["price"]))
+                    held[side] += 1
+                    del orders[key]
+                    continue
+                if o and (r["t"] - o["live"] >= REQUOTE or age > 200):
+                    del orders[key]
+                    o = None
+                if not o and 60 <= age <= 200 and held[side] - held[other] < lead:
+                    price = round(s["bid"] - off, 2)
+                    if .03 <= price <= .97:
+                        orders[key] = dict(price=price, sent=r["t"], live=None)
+    return fills
+
+
 def sizes(trades, kind):
     if kind == "flat":
         return [1.0] * len(trades)
@@ -365,6 +407,18 @@ def main():
                     added.append(dict(rule=name, t=f["t"], slug=slug, side=side, cost=f["cost"],
                                       sale="", unit=(won - f["cost"]) / f["cost"], jump=0))
         done.add("rest:" + slug)
+    for (m, slug), rows in windows.items():
+        if (m != 5 or "pair:" + slug in done or rows[0]["t"] + rows[0]["left"] > latest
+                or settlement(slug) is None):
+            continue
+        features(m, slug, rows)
+        for name, (offsets, lead) in PAIR_BOTS.items():
+            for f in pair_fills(rows, offsets, lead):
+                value = settlement(slug)
+                won = value if f["side"] == "Up" else 1 - value
+                added.append(dict(rule=name, t=f["t"], slug=slug, side=f["side"], cost=f["cost"],
+                                  sale="", unit=won - f["cost"], jump=0))  # profit per share
+        done.add("pair:" + slug)
     for (m, slug), rows in new:
         features(m, slug, rows)
         for name, (mm, entry, exit_, sides) in RULES.items():
@@ -416,6 +470,24 @@ def main():
         for name in MAKERS:
             got = [t["unit"] for t in all_trades if t["rule"] == name]
             f.write(f"| {name} | {len(got)} | {sum(u > 0 for u in got)} | {money(sum(got))} |\n")
+    with open("results.md", "a") as f:
+        f.write(f"\n## Pair bot copies ({SHARES} shares a fill)\n\n"
+                "Resting bids on both sides. Matched = one Up plus one Down share, which always pays $1.\n\n"
+                "| Rule | Fills | $ bought | Profit | Matched pairs | Avg pair cost |\n|---|---|---|---|---|---|\n")
+        for name in PAIR_BOTS:
+            got = [t for t in all_trades if t["rule"] == name]
+            by = {}
+            for t in got:
+                by.setdefault(t["slug"], {"Up": [], "Down": []})[t["side"]].append(float(t["cost"]))
+            pairs = cost = 0
+            for w in by.values():
+                n = min(len(w["Up"]), len(w["Down"]))
+                if n:
+                    pairs += n
+                    cost += n * (sum(w["Up"]) / len(w["Up"]) + sum(w["Down"]) / len(w["Down"]))
+            f.write(f"| {name} | {len(got)} | ${SHARES * sum(float(t['cost']) for t in got):.2f} | "
+                    f"{money(SHARES * sum(t['unit'] for t in got))} | {pairs * SHARES} | "
+                    f"{f'{100 * cost / pairs:.0f}c' if pairs else '-'} |\n")
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
     print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
