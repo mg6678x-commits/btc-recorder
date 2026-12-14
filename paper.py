@@ -284,7 +284,7 @@ LIFE = 30  # seconds before an unfilled order is cancelled and reposted
 
 def rest(rows, price_for, side):
     """First fill of a resting buy on one side, or None."""
-    up, order = side == "Up", None
+    up, order, stop = side == "Up", None, None
     for n, r in enumerate(rows):
         s = view(r, up)
         if order:
@@ -295,8 +295,10 @@ def rest(rows, price_for, side):
                 continue
             if 0 < s["ask"] <= price - .01 + 1e-9:
                 return dict(t=r["t"], cost=price)
-            if r["t"] - live_at >= LIFE or r["left"] < 10:
-                order = None
+            if stop is None and (r["t"] - live_at >= LIFE or r["left"] < 10):
+                stop = r["t"] + DELAY  # cancel sent
+            if stop is not None and r["t"] >= stop:
+                order, stop = None, None
         elif r["left"] >= 30 and r["t"] - rows[0]["t"] >= 10:
             price = price_for(s)
             if price is not None and .02 <= price <= .98:
@@ -310,11 +312,13 @@ PAIR_BOTS = {  # name: (bids this far under the best bid, how many fills one sid
     "pair bot: at best bid": ((0,), 2),
     "pair bot: bid and 2c under": ((0, .02), 2),
     "pair bot: tight balance": ((0,), 1),
+    # closer to what the wallets really do: the whole window, no balancing
+    "pair bot: all window, no balancing": ((0, .02, .05), 10**9, 5, 285),
 }
 SHARES, REQUOTE = 10, 10
 
 
-def pair_fills(rows, offsets, lead):
+def pair_fills(rows, offsets, lead, first=60, last=200):
     """Every fill of the two-sided quoting in one window, with the same strict fill test."""
     fills, held, orders = [], {"Up": 0, "Down": 0}, {}
     for r in rows:
@@ -336,10 +340,12 @@ def pair_fills(rows, offsets, lead):
                     held[side] += 1
                     del orders[key]
                     continue
-                if o and (r["t"] - o["live"] >= REQUOTE or age > 200):
+                if o and "stop" not in o and (r["t"] - o["live"] >= REQUOTE or age > last):
+                    o["stop"] = r["t"] + DELAY  # cancel sent, still fillable until it arrives
+                if o and r["t"] >= o.get("stop", float("inf")):
                     del orders[key]
                     o = None
-                if not o and 60 <= age <= 200 and held[side] - held[other] < lead:
+                if not o and first <= age <= last and held[side] - held[other] < lead:
                     price = round(s["bid"] - off, 2)
                     if .03 <= price <= .97:
                         orders[key] = dict(price=price, sent=r["t"], live=None)
@@ -412,8 +418,8 @@ def main():
                 or settlement(slug) is None):
             continue
         features(m, slug, rows)
-        for name, (offsets, lead) in PAIR_BOTS.items():
-            for f in pair_fills(rows, offsets, lead):
+        for name, cfg in PAIR_BOTS.items():
+            for f in pair_fills(rows, *cfg):
                 value = settlement(slug)
                 won = value if f["side"] == "Up" else 1 - value
                 added.append(dict(rule=name, t=f["t"], slug=slug, side=f["side"], cost=f["cost"],
