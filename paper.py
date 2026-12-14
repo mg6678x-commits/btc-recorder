@@ -265,6 +265,45 @@ def trade(m, slug, rows, entry, exit_, sides, real=False):
     return None
 
 
+# Resting orders: we post our own price and wait. Counted as filled only if the market later
+# offers 1c BETTER than our price, so the lucky fills at exactly our price are left out.
+# No maker fee on Polymarket US, and no rebate at small volume.
+def post_at_bid(s):
+    return s["bid"]
+
+
+MAKERS = {  # name: (window minutes, price to post or None)
+    "rest: at best bid": (5, lambda s: post_at_bid(s) if .03 <= s["bid"] <= .97 else None),
+    "rest: favorite 70-90c": (5, lambda s: post_at_bid(s) if .70 <= s["bid"] <= .90 else None),
+    "rest: 3c under model": (5, lambda s: None if s["p"] is None else
+                             min(s["bid"], math.floor((s["p"] - .03) * 100) / 100)),
+    "rest: 15m at best bid": (15, lambda s: post_at_bid(s) if .03 <= s["bid"] <= .97 else None),
+}
+LIFE = 30  # seconds before an unfilled order is cancelled and reposted
+
+
+def rest(rows, price_for, side):
+    """First fill of a resting buy on one side, or None."""
+    up, order = side == "Up", None
+    for n, r in enumerate(rows):
+        s = view(r, up)
+        if order:
+            live_at, price = order
+            if live_at is None:  # still travelling to the exchange
+                if r["t"] - sent >= DELAY - .5:
+                    order = (r["t"], price) if price < s["ask"] else None  # would cross: rejected
+                continue
+            if 0 < s["ask"] <= price - .01 + 1e-9:
+                return dict(t=r["t"], cost=price)
+            if r["t"] - live_at >= LIFE or r["left"] < 10:
+                order = None
+        elif r["left"] >= 30 and r["t"] - rows[0]["t"] >= 10:
+            price = price_for(s)
+            if price is not None and .02 <= price <= .98:
+                order, sent = (None, round(price, 2)), r["t"]
+    return None
+
+
 def sizes(trades, kind):
     if kind == "flat":
         return [1.0] * len(trades)
@@ -312,6 +351,20 @@ def main():
                     if t:
                         added.append(dict(rule=full + REAL, **t))
         done.add("real:" + slug)
+    for (m, slug), rows in windows.items():
+        if ("rest:" + slug in done or rows[0]["t"] + rows[0]["left"] > latest
+                or settlement(slug) is None):
+            continue
+        features(m, slug, rows)
+        for name, (mm, price_for) in MAKERS.items():
+            for side in ("Up", "Down"):
+                f = rest(rows, price_for, side) if mm == m else None
+                if f:
+                    value = settlement(slug)
+                    won = value if side == "Up" else 1 - value
+                    added.append(dict(rule=name, t=f["t"], slug=slug, side=side, cost=f["cost"],
+                                      sale="", unit=(won - f["cost"]) / f["cost"], jump=0))
+        done.add("rest:" + slug)
     for (m, slug), rows in new:
         features(m, slug, rows)
         for name, (mm, entry, exit_, sides) in RULES.items():
@@ -348,7 +401,7 @@ def main():
     money = lambda v: "" if v is None else f"{'+' if v >= 0 else '-'}${abs(v):.2f}"
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with open("results.md", "w") as f:
-        f.write(f"# Paper results\n\nUpdated {now}. {sum(not d.startswith('real:') for d in done)} windows traded. No real money.\n"
+        f.write(f"# Paper results\n\nUpdated {now}. {sum(':' not in d for d in done)} windows traded. No real money.\n"
                 "Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.\n\n"
                 "**Realistic** = 2s order delay, limit 1c above the price seen (else missed), full fee with no rebate. Its trade count can cover a few more windows than the first column.\n\n"
                 "| Rule | Trades | Wins | Flat $1 | Realistic trades | Realistic $1 | Jump size | Streak, reset | Streak, step down |\n"
@@ -356,6 +409,13 @@ def main():
         for name, n, wins, hn, hard, *nets in table:
             f.write(f"| {name} | {n} | {wins} | {money(nets[0])} | {hn} | {money(hard)} | "
                     + " | ".join(money(v) for v in nets[1:]) + " |\n")
+    with open("results.md", "a") as f:
+        f.write("\n## Resting orders (we post a price and wait)\n\n"
+                "A fill counts only if the market moved 1c past our price. Up and down are separate orders.\n\n"
+                "| Rule | Fills | Wins | Flat $1 |\n|---|---|---|---|\n")
+        for name in MAKERS:
+            got = [t["unit"] for t in all_trades if t["rule"] == name]
+            f.write(f"| {name} | {len(got)} | {sum(u > 0 for u in got)} | {money(sum(got))} |\n")
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
     print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
