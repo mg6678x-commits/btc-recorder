@@ -200,29 +200,55 @@ rule("stream copy: 92%+ or call at 1:00", 5,
 rule("stream copy: 92%+ and 2c under model", 5, lambda s: sure(s) and s["p"] - s["ask"] >= .02)
 
 
-def trade(m, slug, rows, entry, exit_, sides):
-    """First signal in the window, filled one second later. None if no usable trade."""
+# "Realistic" trading: the order lands 2s late, is a limit order at most 1c worse than the
+# price we saw (otherwise it misses), sells are late too, and there is no fee rebate.
+DELAY, SLIP = 2.0, .01
+
+
+def arrives(rows, n):
+    """Index of the first quote an order sent at row n could hit, or None if there is a gap."""
+    for k in range(n + 1, len(rows)):
+        wait = rows[k]["t"] - rows[n]["t"]
+        if wait >= DELAY - .5:
+            return k if wait <= DELAY + 2 else None
+    return None
+
+
+def trade(m, slug, rows, entry, exit_, sides, real=False):
+    """First signal in the window that fills. None if no usable trade."""
     for n, r in enumerate(rows[:-1]):
         for side in sides:
             s = view(r, side == "Up")
             if not entry(s):
                 continue
-            fill_row = rows[n + 1]
-            cost = view(fill_row, side == "Up")["ask"]
-            if fill_row["t"] - r["t"] > 3 or not .02 <= cost <= .98:
+            k = arrives(rows, n) if real else n + 1
+            if k is None:
                 continue
+            fill_row = rows[k]
+            cost = view(fill_row, side == "Up")["ask"]
+            if fill_row["t"] - r["t"] > DELAY + 2 or not .02 <= cost <= .98:
+                continue
+            if real and cost > s["ask"] + SLIP + 1e-9:
+                continue  # price ran away: limit order not filled
             sale = None
             if exit_:
                 if rows[-1]["left"] > 10:
                     return None  # recording stopped mid-window: exit unknown, skip
-                for x in rows[n + 2:]:
-                    v = view(x, side == "Up")
+                for j in range(k + 1, len(rows)):
+                    v = view(rows[j], side == "Up")
                     hit = (("pct" in exit_ and v["bid"] >= cost * (1 + exit_["pct"]))
                            or ("stop" in exit_ and v["bid"] <= cost * (1 - exit_["stop"]))
                            or ("floor" in exit_ and v["bid"] <= exit_["floor"])
                            or ("margin" in exit_ and v["p"] is not None and v["bid"] - v["p"] >= exit_["margin"]))
                     if hit and v["bid"] > 0:
-                        sale = v["bid"]
+                        if real:
+                            late_k = arrives(rows, j)
+                            sold = view(rows[late_k], side == "Up")["bid"] if late_k else 0
+                            if sold <= 0:
+                                continue
+                            sale = sold
+                        else:
+                            sale = v["bid"]
                         break
             won = None
             if sale is None:
@@ -230,7 +256,7 @@ def trade(m, slug, rows, entry, exit_, sides):
                 if value is None:
                     return None  # not settled yet; picked up next run
                 won = value if side == "Up" else 1 - value
-            fee = .0695 * (.3 if fill_row["t"] < 1798779600 else 1.0)
+            fee = .0695 * (.3 if fill_row["t"] < 1798779600 and not real else 1.0)
             out = sale if sale is not None else won
             per_dollar = (out - cost - fee * cost * (1 - cost)
                           - (fee * sale * (1 - sale) if sale is not None else 0)) / cost
@@ -251,6 +277,7 @@ def sizes(trades, kind):
     return out
 
 
+REAL = " ~real"
 FIELDS = ["rule", "t", "slug", "side", "cost", "sale", "unit", "jump"]
 
 
@@ -271,6 +298,20 @@ def main():
            and settlement(key[1]) is not None]
     new.sort(key=lambda kv: kv[1][0]["t"])
     added = []
+    # the realistic version keeps its own "already done" marks, so it also covers recent windows
+    real_new = [(key, rows) for key, rows in windows.items()
+                if "real:" + key[1] not in done and rows[0]["t"] + rows[0]["left"] <= latest
+                and settlement(key[1]) is not None]
+    real_new.sort(key=lambda kv: kv[1][0]["t"])
+    for (m, slug), rows in real_new:
+        features(m, slug, rows)
+        for name, (mm, entry, exit_, sides) in RULES.items():
+            if mm == m:
+                for full, allowed in variants(name, sides):
+                    t = trade(m, slug, rows, entry, exit_, allowed, real=True)
+                    if t:
+                        added.append(dict(rule=full + REAL, **t))
+        done.add("real:" + slug)
     for (m, slug), rows in new:
         features(m, slug, rows)
         for name, (mm, entry, exit_, sides) in RULES.items():
@@ -295,7 +336,8 @@ def main():
     for name, (m, entry, exit_, sides) in RULES.items():
         for full, _ in variants(name, sides):
             trades = sorted((t for t in all_trades if t["rule"] == full), key=lambda t: t["t"])
-            row = [full, len(trades), sum(t["unit"] > 0 for t in trades)]
+            hard = [t["unit"] for t in all_trades if t["rule"] == full + REAL]
+            row = [full, len(trades), sum(t["unit"] > 0 for t in trades), len(hard), sum(hard)]
             for kind in ("flat", "jump", "reset", "step"):
                 if kind == "jump" and not name.startswith("JUMP"):
                     row.append(None)
@@ -306,12 +348,14 @@ def main():
     money = lambda v: "" if v is None else f"{'+' if v >= 0 else '-'}${abs(v):.2f}"
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with open("results.md", "w") as f:
-        f.write(f"# Paper results\n\nUpdated {now}. {len(done)} windows traded. No real money.\n"
+        f.write(f"# Paper results\n\nUpdated {now}. {sum(not d.startswith('real:') for d in done)} windows traded. No real money.\n"
                 "Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.\n\n"
-                "| Rule | Trades | Wins | Flat $1 | Jump size | Streak, reset | Streak, step down |\n"
-                "|---|---|---|---|---|---|---|\n")
-        for name, n, wins, *nets in table:
-            f.write(f"| {name} | {n} | {wins} | " + " | ".join(money(v) for v in nets) + " |\n")
+                "**Realistic** = 2s order delay, limit 1c above the price seen (else missed), full fee with no rebate. Its trade count can cover a few more windows than the first column.\n\n"
+                "| Rule | Trades | Wins | Flat $1 | Realistic trades | Realistic $1 | Jump size | Streak, reset | Streak, step down |\n"
+                "|---|---|---|---|---|---|---|---|---|\n")
+        for name, n, wins, hn, hard, *nets in table:
+            f.write(f"| {name} | {n} | {wins} | {money(nets[0])} | {hn} | {money(hard)} | "
+                    + " | ".join(money(v) for v in nets[1:]) + " |\n")
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
     print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
