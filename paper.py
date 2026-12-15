@@ -420,6 +420,47 @@ def variants(name, sides):
     return [(name, sides)]
 
 
+MIN_TRADES = 30   # a rule needs this many realistic trades before it counts as proven
+
+
+def verdict_section(all_trades, money):
+    """Realistic results by first and second half of the data, with a trust flag."""
+    times = sorted(t["t"] for t in all_trades)
+    if not times:
+        return ""
+    mid = times[len(times) // 2]
+    by = {}
+    for t in all_trades:
+        if t["rule"].endswith(REAL):
+            by.setdefault(t["rule"][:-len(REAL)], []).append(t)
+    rows = []
+    for name, ts in by.items():
+        a = [t["unit"] for t in ts if t["t"] < mid]
+        b = [t["unit"] for t in ts if t["t"] >= mid]
+        tot = sum(a) + sum(b)
+        if len(ts) >= MIN_TRADES and min(len(a), len(b)) >= 10 and sum(a) > 0 and sum(b) > 0:
+            flag = "holding up"
+        elif len(ts) >= MIN_TRADES and tot > 0:
+            flag = "watch: only one half is positive" if min(sum(a), sum(b)) <= 0 else "watch: few trades in one half"
+        elif len(ts) >= MIN_TRADES:
+            flag = "losing"
+        else:
+            flag = f"unproven: under {MIN_TRADES} trades"
+        rows.append((tot, name, len(a), sum(a), len(b), sum(b), flag))
+    rows.sort(reverse=True)
+    proven = [r[1] for r in rows if r[6] == "holding up"]
+    out = ["\n## Which results to trust (realistic fills, split by time)\n\n",
+           "Rules are picked after seeing the data, so a good total alone proves little, and 'holding up' is not proof. "
+           f"Holding up needs {MIN_TRADES}+ realistic trades, 10+ in each half of the data, and profit in both halves. "
+           "Rules that share an entry (the SL stop variants) trade the same windows, so count them as one idea.\n\n",
+           f"Holding up so far: {len(proven)} rule(s)" + (", all in the 'SL 5m, 3 min left' group" if proven and all(p.startswith("SL 5m, 3 min") for p in proven) else "") + ".\n\n",
+           "| Rule | Total | 1st half trades | 1st half $ | 2nd half trades | 2nd half $ | Verdict |\n"
+           "|---|---|---|---|---|---|---|\n"]
+    for tot, name, na, sa, nb, sb, flag in rows:
+        out.append(f"| {name} | {money(tot)} | {na} | {money(sa)} | {nb} | {money(sb)} | {flag} |\n")
+    return "".join(out)
+
+
 def main():
     done = set(load_json("done.json") or [])
     windows = load_windows()
@@ -551,6 +592,8 @@ def main():
             f.write(f"| {name} | {len(got)} | ${SHARES * sum(float(t['cost']) for t in got):.2f} | "
                     f"{money(SHARES * sum(t['unit'] for t in got))} | {pairs * SHARES} | "
                     f"{f'{100 * cost / pairs:.0f}c' if pairs else '-'} |\n")
+    with open("results.md", "a") as f:
+        f.write(verdict_section(all_trades, money))
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
     print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
