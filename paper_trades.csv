@@ -100783,3 +100783,353 @@ stream copy: 92%+ or call at 1:00,1797504427.19,cpc-btc-updown-5m-2026-12-17-104
 "JUMP any second, sell when bid beats model [Both]",1797504692.22,cpc-btc-updown-5m-2026-12-17-1050z,Up,0.73,,0.36423351369863016,0.27999999999999997
 stream copy: lock at 92%+,1797504720.22,cpc-btc-updown-5m-2026-12-17-1050z,Up,0.88,,0.13386163636363635,0.375
 stream copy: 92%+ or call at 1:00,1797504720.22,cpc-btc-updown-5m-2026-12-17-1050z,Up,0.88,,0.13386163636363635,0.375
+"5m buy the 15c dip, sell +10% ~real",1797505022.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.18,0.18,-0.11398000000000001,0.16999999999999993
+"JUMP any second, sell when bid beats model [Up] ~real",1797505019.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.82,,0.2070021951219513,0.25
+"JUMP any second, sell when bid beats model [Both] ~real",1797505019.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.82,,0.2070021951219513,0.25
+stream copy: lock at 92%+ ~real,1797505098.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.92,,0.08139652173913038,0.14
+stream copy: 92%+ or call at 1:00 ~real,1797505098.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.92,,0.08139652173913038,0.14
+"5m underdog, 2 min left, 25-40c ~real",1797512582.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.26,,-1.0514299999999999,0.040000000000000036
+"5m buy the 15c dip, sell +10% ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.29,0.39,0.23846862068965527,0.275
+"JUMP, sell when bid beats model [No] ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.3694288888888889,0.275
+"JUMP, sell when bid beats model [Both] ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.3694288888888889,0.275
+"JUMP, sell +50% / -50% [No] ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.3694288888888889,0.275
+"JUMP, sell +50% / -50% [Both] ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.3694288888888889,0.275
+"JUMP, hold to end [No] ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.3694288888888889,0.275
+"JUMP, hold to end [Both] ~real",1797512522.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.3694288888888889,0.275
+"JUMP any second, sell when bid beats model [Up] ~real",1797512631.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.29,0.25,-0.23221137931034477,0.25
+"JUMP any second, sell when bid beats model [No] ~real",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.35109801369863014,0.29000000000000004
+"JUMP any second, sell when bid beats model [Both] ~real",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.35109801369863014,0.29000000000000004
+stream copy: lock at 92%+ ~real,1797512570.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.93,,0.07040381720430101,0.41500000000000004
+stream copy: 92%+ or call at 1:00 ~real,1797512570.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.93,,0.07040381720430101,0.41500000000000004
+"JUMP, sell when bid beats model [No] ~real",1797512942.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.96,,0.03888666666666671,0.84
+"JUMP, sell when bid beats model [Both] ~real",1797512942.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.96,,0.03888666666666671,0.84
+"JUMP, sell +50% / -50% [No] ~real",1797512942.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.96,,0.03888666666666671,0.84
+"JUMP, sell +50% / -50% [Both] ~real",1797512942.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.96,,0.03888666666666671,0.84
+"JUMP, hold to end [No] ~real",1797512942.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.96,,0.03888666666666671,0.84
+"JUMP, hold to end [Both] ~real",1797512942.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.96,,0.03888666666666671,0.84
+"JUMP any second, sell when bid beats model [Up] ~real",1797512892.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.88,0.1,-0.9018115909090909,0.31500000000000006
+"JUMP any second, sell when bid beats model [No] ~real",1797512906.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.86,,0.1530606976744186,0.58
+"JUMP any second, sell when bid beats model [Both] ~real",1797512892.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.88,0.1,-0.9018115909090909,0.31500000000000006
+stream copy: lock at 92%+ ~real,1797512900.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.92,,-1.00556,0.25
+stream copy: 92%+ or call at 1:00 ~real,1797512900.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.92,,-1.00556,0.25
+rest: 15m at best bid,1797504327.18,cpc-btc-updown-15m-2026-12-17-1045z,Up,0.48,,-1.0,0
+rest: 15m at best bid,1797504435.19,cpc-btc-updown-15m-2026-12-17-1045z,Down,0.72,,0.38888888888888895,0
+rest: at best bid,1797504916.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.44,,1.272727272727273,0
+rest: at best bid,1797504922.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.54,,-1.0,0
+rest: favorite 70-90c,1797505052.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.75,,0.3333333333333333,0
+rest: 3c under model,1797504917.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.42,,1.3809523809523812,0
+rest: 3c under model,1797504925.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.51,,-1.0,0
+rest: at best bid,1797512430.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.55,,-1.0,0
+rest: at best bid,1797512433.06,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.4,,1.4999999999999998,0
+rest: favorite 70-90c,1797512523.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.71,,0.4084507042253522,0
+rest: 3c under model,1797512417.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.57,,-1.0,0
+rest: 3c under model,1797512470.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.4,,1.4999999999999998,0
+rest: at best bid,1797512750.1,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.7,,-1.0,0
+rest: at best bid,1797512719.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.38,,1.631578947368421,0
+rest: favorite 70-90c,1797512750.1,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.7,,-1.0,0
+rest: favorite 70-90c,1797512908.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.85,,0.17647058823529416,0
+rest: 3c under model,1797512751.1,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.68,,-1.0,0
+rest: 3c under model,1797512724.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.34,,1.9411764705882348,0
+pair bot: at best bid,1797504966.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.57,,0.43000000000000005,0
+pair bot: at best bid,1797504976.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.53,,0.47,0
+pair bot: at best bid,1797505008.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.41,,-0.41,0
+pair bot: at best bid,1797505012.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.34,,-0.34,0
+pair bot: at best bid,1797505035.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.79,,0.20999999999999996,0
+pair bot: at best bid,1797505044.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.77,,0.22999999999999998,0
+pair bot: at best bid,1797505093.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.14,,-0.14,0
+pair bot: at best bid,1797505100.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.89,,0.10999999999999999,0
+pair bot: bid and 2c under,1797504966.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.57,,0.43000000000000005,0
+pair bot: bid and 2c under,1797504967.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.55,,0.44999999999999996,0
+pair bot: bid and 2c under,1797504976.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.53,,0.47,0
+pair bot: bid and 2c under,1797505008.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.41,,-0.41,0
+pair bot: bid and 2c under,1797505009.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.39,,-0.39,0
+pair bot: bid and 2c under,1797505012.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.34,,-0.34,0
+pair bot: bid and 2c under,1797505035.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.79,,0.20999999999999996,0
+pair bot: bid and 2c under,1797505040.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.2,,-0.2,0
+pair bot: bid and 2c under,1797505044.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.77,,0.22999999999999998,0
+pair bot: bid and 2c under,1797505061.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.21,,-0.21,0
+pair bot: bid and 2c under,1797505079.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.17,,-0.17,0
+pair bot: bid and 2c under,1797505084.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.8,,0.19999999999999996,0
+pair bot: bid and 2c under,1797505084.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.8,,0.19999999999999996,0
+pair bot: bid and 2c under,1797505093.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.14,,-0.14,0
+pair bot: bid and 2c under,1797505093.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.14,,-0.14,0
+pair bot: bid and 2c under,1797505102.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.89,,0.10999999999999999,0
+pair bot: bid and 2c under,1797505103.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.87,,0.13,0
+pair bot: tight balance,1797504966.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.57,,0.43000000000000005,0
+pair bot: tight balance,1797505008.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.41,,-0.41,0
+pair bot: tight balance,1797505012.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.34,,-0.34,0
+pair bot: tight balance,1797505035.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.79,,0.20999999999999996,0
+pair bot: tight balance,1797505044.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.77,,0.22999999999999998,0
+pair bot: tight balance,1797505058.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.23,,-0.23,0
+pair bot: tight balance,1797505084.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.81,,0.18999999999999995,0
+pair bot: tight balance,1797505093.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.14,,-0.14,0
+pair bot: tight balance,1797505100.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.89,,0.10999999999999999,0
+"pair bot: all window, no balancing",1797504908.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.53,,-0.53,0
+"pair bot: all window, no balancing",1797504908.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.5,,-0.5,0
+"pair bot: all window, no balancing",1797504916.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.44,,0.56,0
+"pair bot: all window, no balancing",1797504917.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.42,,0.5800000000000001,0
+"pair bot: all window, no balancing",1797504925.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.5,,-0.5,0
+"pair bot: all window, no balancing",1797504939.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.46,,-0.46,0
+"pair bot: all window, no balancing",1797504956.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.44,,-0.44,0
+"pair bot: all window, no balancing",1797504966.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.57,,0.43000000000000005,0
+"pair bot: all window, no balancing",1797504966.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.57,,0.43000000000000005,0
+"pair bot: all window, no balancing",1797504967.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.55,,0.44999999999999996,0
+"pair bot: all window, no balancing",1797504976.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.53,,0.47,0
+"pair bot: all window, no balancing",1797504981.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.51,,0.49,0
+"pair bot: all window, no balancing",1797504981.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.51,,0.49,0
+"pair bot: all window, no balancing",1797504988.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.45,,0.55,0
+"pair bot: all window, no balancing",1797504988.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.45,,0.55,0
+"pair bot: all window, no balancing",1797504988.25,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.43,,0.5700000000000001,0
+"pair bot: all window, no balancing",1797505008.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.41,,-0.41,0
+"pair bot: all window, no balancing",1797505009.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.39,,-0.39,0
+"pair bot: all window, no balancing",1797505009.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.36,,-0.36,0
+"pair bot: all window, no balancing",1797505012.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.34,,-0.34,0
+"pair bot: all window, no balancing",1797505016.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.22,,-0.22,0
+"pair bot: all window, no balancing",1797505026.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.81,,0.18999999999999995,0
+"pair bot: all window, no balancing",1797505040.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.2,,-0.2,0
+"pair bot: all window, no balancing",1797505044.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.77,,0.22999999999999998,0
+"pair bot: all window, no balancing",1797505052.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.75,,0.25,0
+"pair bot: all window, no balancing",1797505061.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.21,,-0.21,0
+"pair bot: all window, no balancing",1797505079.26,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.17,,-0.17,0
+"pair bot: all window, no balancing",1797505084.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.8,,0.19999999999999996,0
+"pair bot: all window, no balancing",1797505084.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.8,,0.19999999999999996,0
+"pair bot: all window, no balancing",1797505093.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.14,,-0.14,0
+"pair bot: all window, no balancing",1797505093.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.14,,-0.14,0
+"pair bot: all window, no balancing",1797505102.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.89,,0.10999999999999999,0
+"pair bot: all window, no balancing",1797505103.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.87,,0.13,0
+"pair bot: all window, no balancing",1797505107.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.85,,0.15000000000000002,0
+"pair bot: all window, no balancing",1797505109.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.82,,0.18000000000000005,0
+"pair bot: all window, no balancing",1797505109.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.84,,0.16000000000000003,0
+"pair bot: all window, no balancing",1797505115.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.79,,0.20999999999999996,0
+"pair bot: all window, no balancing",1797505116.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.2,,-0.2,0
+"pair bot: all window, no balancing",1797505122.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.81,,0.18999999999999995,0
+"pair bot: all window, no balancing",1797505131.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.79,,0.20999999999999996,0
+"pair bot: all window, no balancing",1797505135.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.77,,0.22999999999999998,0
+"pair bot: all window, no balancing",1797505138.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.75,,0.25,0
+"pair bot: all window, no balancing",1797505138.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.74,,0.26,0
+"pair bot: all window, no balancing",1797505147.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.2,,-0.2,0
+"pair bot: all window, no balancing",1797505147.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.19,,-0.19,0
+"pair bot: all window, no balancing",1797505155.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.06,,-0.06,0
+"pair bot: all window, no balancing",1797505157.27,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.04,,-0.04,0
+pair bot: at best bid,1797512480.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.58,,-0.58,0
+pair bot: at best bid,1797512487.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.44,,0.56,0
+pair bot: at best bid,1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.39,,0.61,0
+pair bot: at best bid,1797512504.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.53,,-0.53,0
+pair bot: at best bid,1797512532.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.28,,-0.28,0
+pair bot: at best bid,1797512574.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.92,,0.07999999999999996,0
+pair bot: at best bid,1797512592.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.77,,0.22999999999999998,0
+pair bot: at best bid,1797512597.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.69,,0.31000000000000005,0
+pair bot: bid and 2c under,1797512470.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.4,,0.6,0
+pair bot: bid and 2c under,1797512480.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.58,,-0.58,0
+pair bot: bid and 2c under,1797512480.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.56,,-0.56,0
+pair bot: bid and 2c under,1797512487.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.44,,0.56,0
+pair bot: bid and 2c under,1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.39,,0.61,0
+pair bot: bid and 2c under,1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.37,,0.63,0
+pair bot: bid and 2c under,1797512499.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.65,,-0.65,0
+pair bot: bid and 2c under,1797512502.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.42,,0.5800000000000001,0
+pair bot: bid and 2c under,1797512504.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.53,,-0.53,0
+pair bot: bid and 2c under,1797512506.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.45,,-0.45,0
+pair bot: bid and 2c under,1797512508.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.52,,0.48,0
+pair bot: bid and 2c under,1797512514.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.41,,-0.41,0
+pair bot: bid and 2c under,1797512519.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.32,,-0.32,0
+pair bot: bid and 2c under,1797512532.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.28,,-0.28,0
+pair bot: bid and 2c under,1797512533.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.26,,-0.26,0
+pair bot: bid and 2c under,1797512546.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.78,,0.21999999999999997,0
+pair bot: bid and 2c under,1797512574.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.92,,0.07999999999999996,0
+pair bot: bid and 2c under,1797512579.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.87,,0.13,0
+pair bot: bid and 2c under,1797512592.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.77,,0.22999999999999998,0
+pair bot: bid and 2c under,1797512592.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.27,0
+pair bot: tight balance,1797512480.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.58,,-0.58,0
+pair bot: tight balance,1797512487.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.44,,0.56,0
+pair bot: tight balance,1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.39,,0.61,0
+pair bot: tight balance,1797512499.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.61,,-0.61,0
+pair bot: tight balance,1797512502.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.42,,0.5800000000000001,0
+pair bot: tight balance,1797512506.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.47,,-0.47,0
+pair bot: tight balance,1797512513.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.43,,-0.43,0
+pair bot: tight balance,1797512546.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.78,,0.21999999999999997,0
+pair bot: tight balance,1797512574.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.92,,0.07999999999999996,0
+"pair bot: all window, no balancing",1797512408.06,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.43,,0.5700000000000001,0
+"pair bot: all window, no balancing",1797512412.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.59,,-0.59,0
+"pair bot: all window, no balancing",1797512417.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.57,,-0.57,0
+"pair bot: all window, no balancing",1797512418.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.56,,-0.56,0
+"pair bot: all window, no balancing",1797512418.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.51,,-0.51,0
+"pair bot: all window, no balancing",1797512419.06,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.42,,0.5800000000000001,0
+"pair bot: all window, no balancing",1797512429.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.58,,-0.58,0
+"pair bot: all window, no balancing",1797512430.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.54,,-0.54,0
+"pair bot: all window, no balancing",1797512433.06,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.4,,0.6,0
+"pair bot: all window, no balancing",1797512439.06,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.56,,-0.56,0
+"pair bot: all window, no balancing",1797512442.06,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.4,,0.6,0
+"pair bot: all window, no balancing",1797512462.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.42,,0.5800000000000001,0
+"pair bot: all window, no balancing",1797512470.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.4,,0.6,0
+"pair bot: all window, no balancing",1797512473.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.58,,-0.58,0
+"pair bot: all window, no balancing",1797512473.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.57,,-0.57,0
+"pair bot: all window, no balancing",1797512480.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.58,,-0.58,0
+"pair bot: all window, no balancing",1797512480.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.56,,-0.56,0
+"pair bot: all window, no balancing",1797512487.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.44,,0.56,0
+"pair bot: all window, no balancing",1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.39,,0.61,0
+"pair bot: all window, no balancing",1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.37,,0.63,0
+"pair bot: all window, no balancing",1797512492.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.34,,0.6599999999999999,0
+"pair bot: all window, no balancing",1797512499.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.65,,-0.65,0
+"pair bot: all window, no balancing",1797512500.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.54,,-0.54,0
+"pair bot: all window, no balancing",1797512504.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.53,,-0.53,0
+"pair bot: all window, no balancing",1797512506.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.45,,-0.45,0
+"pair bot: all window, no balancing",1797512506.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.48,,-0.48,0
+"pair bot: all window, no balancing",1797512514.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.41,,-0.41,0
+"pair bot: all window, no balancing",1797512514.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.38,,-0.38,0
+"pair bot: all window, no balancing",1797512519.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.32,,-0.32,0
+"pair bot: all window, no balancing",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.29,,-0.29,0
+"pair bot: all window, no balancing",1797512524.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.67,,0.32999999999999996,0
+"pair bot: all window, no balancing",1797512532.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.28,,-0.28,0
+"pair bot: all window, no balancing",1797512533.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.26,,-0.26,0
+"pair bot: all window, no balancing",1797512535.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.23,,-0.23,0
+"pair bot: all window, no balancing",1797512538.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.2,,-0.2,0
+"pair bot: all window, no balancing",1797512540.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.15,,-0.15,0
+"pair bot: all window, no balancing",1797512542.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.82,,0.18000000000000005,0
+"pair bot: all window, no balancing",1797512542.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.8,,0.19999999999999996,0
+"pair bot: all window, no balancing",1797512546.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.76,,0.24,0
+"pair bot: all window, no balancing",1797512549.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.27,0
+"pair bot: all window, no balancing",1797512557.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.28,,-0.28,0
+"pair bot: all window, no balancing",1797512563.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.22,,-0.22,0
+"pair bot: all window, no balancing",1797512564.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.19,,-0.19,0
+"pair bot: all window, no balancing",1797512568.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.1,,-0.1,0
+"pair bot: all window, no balancing",1797512569.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.09,,-0.09,0
+"pair bot: all window, no balancing",1797512574.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.92,,0.07999999999999996,0
+"pair bot: all window, no balancing",1797512579.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.87,,0.13,0
+"pair bot: all window, no balancing",1797512592.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.77,,0.22999999999999998,0
+"pair bot: all window, no balancing",1797512592.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.27,0
+"pair bot: all window, no balancing",1797512593.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.28,0
+"pair bot: all window, no balancing",1797512597.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.69,,0.31000000000000005,0
+"pair bot: all window, no balancing",1797512606.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.22,,-0.22,0
+"pair bot: all window, no balancing",1797512607.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.21,,-0.21,0
+"pair bot: all window, no balancing",1797512611.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.79,,0.20999999999999996,0
+"pair bot: all window, no balancing",1797512611.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.76,,0.24,0
+"pair bot: all window, no balancing",1797512616.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.77,,0.22999999999999998,0
+"pair bot: all window, no balancing",1797512618.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.75,,0.25,0
+"pair bot: all window, no balancing",1797512623.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.75,,0.25,0
+"pair bot: all window, no balancing",1797512623.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.72,,0.28,0
+"pair bot: all window, no balancing",1797512629.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.69,,0.31000000000000005,0
+"pair bot: all window, no balancing",1797512630.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.68,,0.31999999999999995,0
+"pair bot: all window, no balancing",1797512635.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.24,,-0.24,0
+"pair bot: all window, no balancing",1797512640.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.21,,-0.21,0
+"pair bot: all window, no balancing",1797512643.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.18,,-0.18,0
+"pair bot: all window, no balancing",1797512644.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.16,,-0.16,0
+"pair bot: all window, no balancing",1797512648.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.88,,0.12,0
+"pair bot: all window, no balancing",1797512648.09,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.9,,0.09999999999999998,0
+"pair bot: all window, no balancing",1797512654.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.15,,-0.15,0
+"pair bot: all window, no balancing",1797512658.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.06,,-0.06,0
+"pair bot: all window, no balancing",1797512658.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.04,,-0.04,0
+"pair bot: all window, no balancing",1797512658.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.04,,-0.04,0
+"pair bot: all window, no balancing",1797512670.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.06,,-0.06,0
+"pair bot: all window, no balancing",1797512672.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.04,,-0.04,0
+"pair bot: all window, no balancing",1797512672.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.03,,-0.03,0
+pair bot: at best bid,1797512769.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.64,,-0.64,0
+pair bot: at best bid,1797512775.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.32,,0.6799999999999999,0
+pair bot: at best bid,1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.27,,0.73,0
+pair bot: at best bid,1797512855.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.23,,0.77,0
+pair bot: at best bid,1797512901.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.87,,-0.87,0
+pair bot: bid and 2c under,1797512769.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.64,,-0.64,0
+pair bot: bid and 2c under,1797512769.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.62,,-0.62,0
+pair bot: bid and 2c under,1797512775.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.32,,0.6799999999999999,0
+pair bot: bid and 2c under,1797512775.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.3,,0.7,0
+pair bot: bid and 2c under,1797512782.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.24,,0.76,0
+pair bot: bid and 2c under,1797512786.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.72,,-0.72,0
+pair bot: bid and 2c under,1797512796.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.72,,-0.72,0
+pair bot: bid and 2c under,1797512808.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.27,,0.73,0
+pair bot: bid and 2c under,1797512821.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.75,,-0.75,0
+pair bot: bid and 2c under,1797512827.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.69,,-0.69,0
+pair bot: bid and 2c under,1797512841.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.36,,0.64,0
+pair bot: bid and 2c under,1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.27,,0.73,0
+pair bot: bid and 2c under,1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.28,,0.72,0
+pair bot: bid and 2c under,1797512855.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.23,,0.77,0
+pair bot: bid and 2c under,1797512855.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.21,,0.79,0
+pair bot: bid and 2c under,1797512874.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.82,,-0.82,0
+pair bot: bid and 2c under,1797512901.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.87,,-0.87,0
+pair bot: tight balance,1797512769.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.64,,-0.64,0
+pair bot: tight balance,1797512775.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.32,,0.6799999999999999,0
+pair bot: tight balance,1797512786.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.72,,-0.72,0
+pair bot: tight balance,1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.27,,0.73,0
+pair bot: tight balance,1797512855.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.23,,0.77,0
+pair bot: tight balance,1797512885.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.84,,-0.84,0
+pair bot: tight balance,1797512898.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.11,,0.89,0
+"pair bot: all window, no balancing",1797512719.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.38,,0.62,0
+"pair bot: all window, no balancing",1797512719.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.37,,0.63,0
+"pair bot: all window, no balancing",1797512723.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.35,,0.65,0
+"pair bot: all window, no balancing",1797512726.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.33,,0.6699999999999999,0
+"pair bot: all window, no balancing",1797512732.1,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.64,,-0.64,0
+"pair bot: all window, no balancing",1797512736.1,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.66,,-0.66,0
+"pair bot: all window, no balancing",1797512748.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.3,,0.7,0
+"pair bot: all window, no balancing",1797512748.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.29,,0.71,0
+"pair bot: all window, no balancing",1797512748.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.3,,0.7,0
+"pair bot: all window, no balancing",1797512751.1,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.68,,-0.68,0
+"pair bot: all window, no balancing",1797512756.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.3,,0.7,0
+"pair bot: all window, no balancing",1797512756.1,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.28,,0.72,0
+"pair bot: all window, no balancing",1797512764.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.67,,-0.67,0
+"pair bot: all window, no balancing",1797512769.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.63,,-0.63,0
+"pair bot: all window, no balancing",1797512770.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.61,,-0.61,0
+"pair bot: all window, no balancing",1797512782.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.25,,0.75,0
+"pair bot: all window, no balancing",1797512796.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.72,,-0.72,0
+"pair bot: all window, no balancing",1797512804.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.29,,0.71,0
+"pair bot: all window, no balancing",1797512808.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.27,,0.73,0
+"pair bot: all window, no balancing",1797512809.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.24,,0.76,0
+"pair bot: all window, no balancing",1797512818.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.77,,-0.77,0
+"pair bot: all window, no balancing",1797512822.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.73,,-0.73,0
+"pair bot: all window, no balancing",1797512827.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.71,,-0.71,0
+"pair bot: all window, no balancing",1797512827.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.69,,-0.69,0
+"pair bot: all window, no balancing",1797512830.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.62,,-0.62,0
+"pair bot: all window, no balancing",1797512835.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.62,,-0.62,0
+"pair bot: all window, no balancing",1797512839.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.59,,-0.59,0
+"pair bot: all window, no balancing",1797512839.11,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.6,,-0.6,0
+"pair bot: all window, no balancing",1797512841.11,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.36,,0.64,0
+"pair bot: all window, no balancing",1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.27,,0.73,0
+"pair bot: all window, no balancing",1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.28,,0.72,0
+"pair bot: all window, no balancing",1797512848.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.28,,0.72,0
+"pair bot: all window, no balancing",1797512855.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.23,,0.77,0
+"pair bot: all window, no balancing",1797512855.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.21,,0.79,0
+"pair bot: all window, no balancing",1797512860.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.18,,0.8200000000000001,0
+"pair bot: all window, no balancing",1797512860.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.18,,0.8200000000000001,0
+"pair bot: all window, no balancing",1797512871.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.84,,-0.84,0
+"pair bot: all window, no balancing",1797512874.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.82,,-0.82,0
+"pair bot: all window, no balancing",1797512880.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.15,,0.85,0
+"pair bot: all window, no balancing",1797512882.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.12,,0.88,0
+"pair bot: all window, no balancing",1797512901.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.87,,-0.87,0
+"pair bot: all window, no balancing",1797512903.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.85,,-0.85,0
+"pair bot: all window, no balancing",1797512916.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.11,,-0.11,0
+"pair bot: all window, no balancing",1797512917.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.1,,-0.1,0
+"pair bot: all window, no balancing",1797512922.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.06,,-0.06,0
+"pair bot: all window, no balancing",1797512922.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.06,,-0.06,0
+"pair bot: all window, no balancing",1797512932.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.95,,0.050000000000000044,0
+"pair bot: all window, no balancing",1797512933.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.93,,0.06999999999999995,0
+"pair bot: all window, no balancing",1797512940.13,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.05,,-0.05,0
+"pair bot: all window, no balancing",1797512949.13,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.06,,-0.06,0
+"pair bot: all window, no balancing",1797512953.13,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.03,,-0.03,0
+"pair bot: all window, no balancing",1797512953.13,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.03,,-0.03,0
+"5m buy the 15c dip, sell +10%",1797504961.25,cpc-btc-updown-5m-2026-12-17-1055z,Down,0.38,0.42,0.07897021052631573,0.16500000000000004
+"JUMP any second, sell when bid beats model [Up]",1797505018.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.84,,0.18714019047619052,0.25
+"JUMP any second, sell when bid beats model [Both]",1797505018.26,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.84,,0.18714019047619052,0.25
+stream copy: lock at 92%+,1797505097.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.91,,0.09702459890109887,0.14
+stream copy: 92%+ or call at 1:00,1797505097.27,cpc-btc-updown-5m-2026-12-17-1055z,Up,0.91,,0.09702459890109887,0.14
+"5m underdog, 2 min left, 25-40c",1797512581.08,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.23,,-1.0160545,0.040000000000000036
+"5m buy the 15c dip, sell +10%",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.28,0.31,0.07620294642857132,0.275
+"JUMP, sell when bid beats model [No]",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.275
+"JUMP, sell when bid beats model [Both]",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.275
+"JUMP, sell +50% / -50% [No]",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.275
+"JUMP, sell +50% / -50% [Both]",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.275
+"JUMP, hold to end [No]",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.275
+"JUMP, hold to end [Both]",1797512521.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.275
+"JUMP any second, sell when bid beats model [Up]",1797512630.09,cpc-btc-updown-5m-2026-12-17-1300z,Up,0.36,0.28,-0.24724222222222214,0.25
+"JUMP any second, sell when bid beats model [No]",1797512519.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.25999999999999995
+"JUMP any second, sell when bid beats model [Both]",1797512519.07,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.73,,0.36423351369863016,0.25999999999999995
+stream copy: lock at 92%+,1797512569.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.93,,0.07380931720430102,0.41500000000000004
+stream copy: 92%+ or call at 1:00,1797512569.08,cpc-btc-updown-5m-2026-12-17-1300z,Down,0.93,,0.07380931720430102,0.41500000000000004
+"5m buy the 15c dip, sell +10%",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.04,0.07,0.6960506250000001,0.84
+"JUMP, sell when bid beats model [No]",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.97,,0.03030233505154642,0.84
+"JUMP, sell when bid beats model [Both]",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.97,,0.03030233505154642,0.84
+"JUMP, sell +50% / -50% [No]",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.97,,0.03030233505154642,0.84
+"JUMP, sell +50% / -50% [Both]",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.97,,0.03030233505154642,0.84
+"JUMP, hold to end [No]",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.97,,0.03030233505154642,0.84
+"JUMP, hold to end [Both]",1797512941.13,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.97,,0.03030233505154642,0.84
+"JUMP any second, sell when bid beats model [Up]",1797512891.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.85,0.14,-0.8413749588235294,0.31500000000000006
+"JUMP any second, sell when bid beats model [No]",1797512904.12,cpc-btc-updown-5m-2026-12-17-1305z,Down,0.87,,0.14671478735632182,0.5499999999999999
+"JUMP any second, sell when bid beats model [Both]",1797512891.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.85,0.14,-0.8413749588235294,0.31500000000000006
+stream copy: lock at 92%+,1797512899.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.9,,-1.002085,0.25
+stream copy: 92%+ or call at 1:00,1797512899.12,cpc-btc-updown-5m-2026-12-17-1305z,Up,0.9,,-1.002085,0.25
