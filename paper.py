@@ -461,6 +461,37 @@ def verdict_section(all_trades, money):
     return "".join(out)
 
 
+# Combos: several rules at once, one bet per window, first rule listed wins the window.
+COMBOS = {
+    "COMBO: 5m underdog, else early exit": ["5m underdog, 2 min left, 25-40c",
+                                            "5m early exit, 4 min left, 85-95c, stop 30c"],
+}
+
+
+def combo_section(all_trades, money):
+    out = ["\n## Combos (several rules at once, one bet per window)\n\n"
+           "The first rule listed gets the window when more than one fires. Biggest drop = largest fall "
+           "from a high point; lowest = lowest running total.\n\n"
+           "| Combo | Fill | Trades | Wins | Profit $1 | Biggest drop | Lowest |\n|---|---|---|---|---|---|---|\n"]
+    for name, rules in COMBOS.items():
+        for tag, suffix in (("simple", ""), ("realistic", REAL)):
+            pick = {}
+            for rname in rules:
+                for t in all_trades:
+                    if t["rule"] == rname + suffix and t["slug"] not in pick:
+                        pick[t["slug"]] = t
+            run = peak = drop = low = 0.0
+            for t in sorted(pick.values(), key=lambda t: t["t"]):
+                run += t["unit"]
+                peak = max(peak, run)
+                drop = max(drop, peak - run)
+                low = min(low, run)
+            units = [t["unit"] for t in pick.values()]
+            out.append(f"| {name} | {tag} | {len(units)} | {sum(u > 0 for u in units)} | {money(sum(units))} | "
+                       f"-${drop:.2f} | {money(low)} |\n")
+    return "".join(out)
+
+
 def main():
     done = set(load_json("done.json") or [])
     windows = load_windows()
@@ -594,6 +625,8 @@ def main():
                     f"{f'{100 * cost / pairs:.0f}c' if pairs else '-'} |\n")
     with open("results.md", "a") as f:
         f.write(verdict_section(all_trades, money))
+    with open("results.md", "a") as f:
+        f.write(combo_section(all_trades, money))
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
     print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
