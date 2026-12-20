@@ -463,8 +463,15 @@ def verdict_section(all_trades, money):
 
 # Combos: several rules at once, one bet per window, first rule listed wins the window.
 COMBOS = {
-    "COMBO: 5m underdog, else early exit": ["5m underdog, 2 min left, 25-40c",
-                                            "5m early exit, 4 min left, 85-95c, stop 30c"],
+    "COMBO: 5m underdog, else early exit": dict(
+        rules=["5m underdog, 2 min left, 25-40c", "5m early exit, 4 min left, 85-95c, stop 30c"]),
+    # Added Dec 20 2026 (picked after seeing the data: these are the forward tests)
+    "COMBO + pause underdog 1h after 6 losses": dict(
+        rules=["5m underdog, 2 min left, 25-40c", "5m early exit, 4 min left, 85-95c, stop 30c"],
+        pause_after=6, pause_s=3600),
+    "COMBO + no underdog 06-12 UTC (1-7 AM ET)": dict(
+        rules=["5m underdog, 2 min left, 25-40c", "5m early exit, 4 min left, 85-95c, stop 30c"],
+        skip_hours=range(6, 12)),
 }
 
 
@@ -473,20 +480,44 @@ def combo_section(all_trades, money):
            "The first rule listed gets the window when more than one fires. Biggest drop = largest fall "
            "from a high point; lowest = lowest running total.\n\n"
            "| Combo | Fill | Trades | Wins | Profit $1 | Biggest drop | Lowest |\n|---|---|---|---|---|---|---|\n"]
-    for name, rules in COMBOS.items():
+    for name, cfg in COMBOS.items():
+        rules = cfg["rules"]
+        first = rules[0]                     # the rule that pauses / skips hours
         for tag, suffix in (("simple", ""), ("realistic", REAL)):
-            pick = {}
-            for rname in rules:
-                for t in all_trades:
-                    if t["rule"] == rname + suffix and t["slug"] not in pick:
-                        pick[t["slug"]] = t
-            run = peak = drop = low = 0.0
-            for t in sorted(pick.values(), key=lambda t: t["t"]):
-                run += t["unit"]
+            by_rule = {r: {} for r in rules}
+            for t in all_trades:
+                for rname in rules:
+                    if t["rule"] == rname + suffix:
+                        by_rule[rname].setdefault(t["slug"], t)
+            slugs = sorted({sl for d in by_rule.values() for sl in d},
+                           key=lambda sl: min(d[sl]["t"] for d in by_rule.values() if sl in d))
+            units, run, peak, drop, low = [], 0.0, 0.0, 0.0, 0.0
+            streak, until = 0, 0.0
+            for sl in slugs:
+                pick = None
+                for rname in rules:
+                    t = by_rule[rname].get(sl)
+                    if not t:
+                        continue
+                    if rname == first:
+                        hour = datetime.fromtimestamp(t["t"], timezone.utc).hour
+                        if hour in cfg.get("skip_hours", ()) or t["t"] < until:
+                            continue
+                    pick = (rname, t)
+                    break
+                if not pick:
+                    continue
+                rname, t = pick
+                u = t["unit"]
+                if rname == first and cfg.get("pause_after"):
+                    streak = streak + 1 if u < 0 else 0
+                    if streak >= cfg["pause_after"]:
+                        until, streak = t["t"] + cfg["pause_s"], 0
+                units.append(u)
+                run += u
                 peak = max(peak, run)
                 drop = max(drop, peak - run)
                 low = min(low, run)
-            units = [t["unit"] for t in pick.values()]
             out.append(f"| {name} | {tag} | {len(units)} | {sum(u > 0 for u in units)} | {money(sum(units))} | "
                        f"-${drop:.2f} | {money(low)} |\n")
     return "".join(out)
