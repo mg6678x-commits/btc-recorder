@@ -1,6 +1,6 @@
 # Paper results
 
-Updated 2026-12-22 11:53 UTC. 3232 windows traded. No real money.
+Updated 2026-12-22 13:53 UTC. 3232 windows traded. No real money.
 Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.
 
 **Realistic** = 2s order delay, limit 1c above the price seen (else missed), full fee with no rebate. Its trade count can cover a few more windows than the first column.
