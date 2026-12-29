@@ -1,0 +1,45 @@
+name: alt-record
+
+# Other coins (ETH, SOL, XRP, BNB, DOGE, HYPE, ZEC) 5-minute up/down prices every 2 s.
+# Paper research only: no orders, no keys. Two-hour runs that start the next one.
+on:
+  schedule:
+    - cron: "47 1,7,13,19 * * *"   # restarts the chain if it ever stops
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: alt-record
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 140
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Record prices
+        run: python3 alt_recorder.py
+        env:
+          RUN_SECONDS: "7140"
+      - name: Compress and save
+        run: |
+          stamp=$(date -u +%Y-%m-%d-%H%M)
+          for f in data/alts/*.csv; do
+            [ -f "$f" ] || continue
+            gzip -c "$f" > "data/alts/$stamp-$(basename "$f").gz"
+            rm "$f"
+          done
+          git config user.name "recorder"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/alts
+          git commit -m "alt coin prices $stamp" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash && git push && break; sleep 5; done
+      - name: Start the next run
+        run: gh workflow run alt-record.yml --ref main
