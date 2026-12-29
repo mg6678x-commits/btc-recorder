@@ -182,3 +182,27 @@ time_utc,slug,rule,side,event,seen_ask,limit,shares,price,btc_gap,model_p,result
 2026-12-29T06:26:03.398385+00:00,cpc-btc-updown-5m-2026-12-29-0620z,A,Up,settle,,,1.13,1.0,,,0.138,off,
 2026-12-29T06:56:00.491694+00:00,cpc-btc-updown-5m-2026-12-29-0655z,A,Down,buy,0.86,0.87,1.14,0.86,-17.0,0.142,,off,paper (no order sent)
 2026-12-29T07:00:31.656067+00:00,cpc-btc-updown-5m-2026-12-29-0655z,A,Down,settle,,,1.14,1.0,,,0.1501,off,
+2026-12-29T07:22:00.501452+00:00,cpc-btc-updown-5m-2026-12-29-0720z,B,Down,buy,0.96,0.97,1.03,0.96,-38.69,0.041,,off,paper (no order sent)
+2026-12-29T07:25:16.553378+00:00,cpc-btc-updown-5m-2026-12-29-0720z,B,Down,settle,,,1.03,1.0,,,0.0385,off,
+2026-12-29T07:56:00.764918+00:00,cpc-btc-updown-5m-2026-12-29-0755z,A,Down,buy,0.86,0.87,1.14,0.86,-37.43,0.14,,off,paper (no order sent)
+2026-12-29T08:00:16.814650+00:00,cpc-btc-updown-5m-2026-12-29-0755z,A,Down,settle,,,1.14,1.0,,,0.1501,off,
+2026-12-29T08:16:00.910622+00:00,cpc-btc-updown-5m-2026-12-29-0815z,A,Down,buy,0.86,0.87,1.14,0.86,-77.77,0.143,,off,paper (no order sent)
+2026-12-29T08:18:00.923830+00:00,cpc-btc-updown-5m-2026-12-29-0815z,A,Down,sell,0.3,0.27,1.14,0.3,-23.06,0.718,-0.6646,off,paper (no order sent)
+2026-12-29T08:47:00.146531+00:00,cpc-btc-updown-5m-2026-12-29-0845z,B,Down,buy,0.95,0.96,1.04,0.95,-55.81,0.051,,off,paper (no order sent)
+2026-12-29T08:50:16.183779+00:00,cpc-btc-updown-5m-2026-12-29-0845z,B,Down,settle,,,1.04,1.0,,,0.0486,off,
+2026-12-29T08:57:00.217081+00:00,cpc-btc-updown-5m-2026-12-29-0855z,B,Down,buy,0.94,0.95,1.05,0.94,-20.67,0.058,,off,paper (no order sent)
+2026-12-29T09:00:32.336883+00:00,cpc-btc-updown-5m-2026-12-29-0855z,B,Down,settle,,,1.05,1.0,,,0.0589,off,
+2026-12-29T09:46:00.710973+00:00,cpc-btc-updown-5m-2026-12-29-0945z,A,Up,buy,0.85,0.86,1.16,0.85,3.12,0.853,,off,paper (no order sent)
+2026-12-29T09:50:16.755961+00:00,cpc-btc-updown-5m-2026-12-29-0945z,A,Up,settle,,,1.16,1.0,,,0.1637,off,
+2026-12-29T10:42:00.113500+00:00,cpc-btc-updown-5m-2026-12-29-1040z,B,Down,buy,0.9,0.91,1.09,0.9,-36.29,0.1,,off,paper (no order sent)
+2026-12-29T10:45:32.158453+00:00,cpc-btc-updown-5m-2026-12-29-1040z,B,Down,settle,,,1.09,1.0,,,0.1022,off,
+2026-12-29T11:27:00.466519+00:00,cpc-btc-updown-5m-2026-12-29-1125z,B,Up,buy,0.94,0.95,1.05,0.94,42.05,0.942,,off,paper (no order sent)
+2026-12-29T11:30:16.515262+00:00,cpc-btc-updown-5m-2026-12-29-1125z,B,Up,settle,,,1.05,1.0,,,0.0589,off,
+2026-12-29T12:12:00.803049+00:00,cpc-btc-updown-5m-2026-12-29-1210z,B,Up,buy,0.95,0.96,1.04,0.95,73.92,0.95,,off,paper (no order sent)
+2026-12-29T12:15:31.848751+00:00,cpc-btc-updown-5m-2026-12-29-1210z,B,Up,settle,,,1.04,1.0,,,0.0486,off,
+2026-12-29T12:27:00.922341+00:00,cpc-btc-updown-5m-2026-12-29-1225z,B,Down,buy,0.93,0.94,1.06,0.93,-30.74,0.069,,off,paper (no order sent)
+2026-12-29T12:28:01.932618+00:00,cpc-btc-updown-5m-2026-12-29-1225z,B,Down,sell,0.63,0.6,1.06,0.63,-35.82,0.37,-0.34,off,paper (no order sent)
+2026-12-29T12:36:01.000484+00:00,cpc-btc-updown-5m-2026-12-29-1235z,A,Down,buy,0.94,0.95,1.05,0.94,-38.82,0.062,,off,paper (no order sent)
+2026-12-29T12:40:17.056372+00:00,cpc-btc-updown-5m-2026-12-29-1235z,A,Down,settle,,,1.05,1.0,,,0.0589,off,
+2026-12-29T12:47:00.068859+00:00,cpc-btc-updown-5m-2026-12-29-1245z,B,Up,buy,0.95,0.96,1.04,0.95,44.49,0.951,,off,paper (no order sent)
+2026-12-29T12:50:16.113196+00:00,cpc-btc-updown-5m-2026-12-29-1245z,B,Up,settle,,,1.04,1.0,,,0.0486,off,
