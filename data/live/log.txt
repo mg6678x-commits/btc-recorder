@@ -1433,3 +1433,18 @@
 19:56:00 CHECK A -1955z up ask 0.68 down ask 0.33 gap +8.2 -> no trade
 19:57:00 CHECK B -1955z up ask 0.54 down ask 0.47 gap +19.2 -> no trade
 20:00:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-29-20
+20:01:15 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+20:01:15 today's P/L so far {'2026-12-29': -1.8272}
+20:02:00 CHECK B -2000z up ask 0.71 down ask 0.30 gap +35.6 -> no trade
+20:06:00 CHECK A -2005z up ask 0.67 down ask 0.34 gap +5.3 -> no trade
+20:07:00 CHECK B -2005z up ask 0.94 down ask 0.07 gap +48.2 -> B Up
+20:07:00 BUY B Up ask 0.94 limit 0.95 filled 0.0 @ None live 200 px=0.95 qty=1.05
+20:11:00 CHECK A -2010z up ask 0.19 down ask 0.82 gap -29.0 -> no trade
+20:12:00 CHECK B -2010z up ask 0.37 down ask 0.64 gap -25.0 -> no trade
+20:16:00 CHECK A -2015z up ask 0.72 down ask 0.29 gap +7.8 -> no trade
+20:17:00 CHECK B -2015z up ask 0.81 down ask 0.20 gap +29.4 -> no trade
+20:21:00 CHECK A -2020z up ask 0.47 down ask 0.54 gap -10.1 -> no trade
+20:22:00 CHECK B -2020z up ask 0.44 down ask 0.57 gap -10.9 -> no trade
+20:26:00 CHECK A -2025z up ask 0.18 down ask 0.83 gap -17.5 -> no trade
+20:27:00 CHECK B -2025z up ask 0.15 down ask 0.86 gap -21.5 -> no trade
+20:31:00 CHECK A -2030z up ask 0.28 down ask 0.74 gap -16.0 -> no trade
