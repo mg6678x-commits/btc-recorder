@@ -148,7 +148,7 @@
     <details>
       <summary>What the numbers mean</summary>
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
-      <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets is paper only.</p>
+      <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
       <p>Sold = closed early by a stop-loss (BTC). Days are Eastern time. The bots save new results about every 30 minutes.</p>
     </details>
   </main>
@@ -275,7 +275,7 @@
   function card(box, title, list, color) {
     box.replaceChildren();
     const k = el("div", "k"); const d = el("i", "dot"); d.style.background = color; k.append(d, document.createTextNode(title)); box.append(k);
-    if (!list.length) { box.append(el("div", "big sub", "—"), el("div", "sub", bot === "TT sets" && title.startsWith("Live") ? "Paper only" : "No bets yet")); return; }
+    if (!list.length) { box.append(el("div", "big sub", "—"), el("div", "sub", "No bets yet")); return; }
     const s = stats(list);
     box.append(el("div", "big " + tone(s.pl), money(s.pl)));
     const row = (a, b, cls) => { const r = el("div", "row"); r.append(el("span", "", a), el("span", cls || "", b)); box.append(r); };
