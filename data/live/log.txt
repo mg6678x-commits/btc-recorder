@@ -692,3 +692,187 @@
 18:51:00 CHECK A -1850z up ask 0.13 down ask 0.88 gap -22.2 -> A Down
 18:51:00 BUY A Down ask 0.88 limit 0.89 filled 1.12 @ 0.88 paper (no order sent)
 18:53:46 run ending with an open position; it settles on its own: {'slug': 'cpc-btc-updown-5m-2026-12-28-1850z', 'side': 'Down', 'shares': 1.12, 'cost': 0.88, 'rule': 'A'}
+18:54:10 start mode=off keys=no stake=$1.0 daily_stop=$10.0
+18:56:00 CHECK A -1855z up ask 0.32 down ask 0.70 gap -13.5 -> no trade
+18:57:00 CHECK B -1855z up ask 0.56 down ask 0.45 gap -6.8 -> no trade
+19:01:00 CHECK A -1900z up ask 0.93 down ask 0.08 gap +37.3 -> A Up
+19:01:00 BUY A Up ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (no order sent)
+19:05:31 SETTLE A Up WON P/L +0.07 day +0.07
+19:06:00 CHECK A -1905z up ask 0.51 down ask 0.50 gap -4.9 -> no trade
+19:07:00 CHECK B -1905z up ask 0.80 down ask 0.21 gap +10.6 -> no trade
+19:11:00 CHECK A -1910z up ask 0.37 down ask 0.64 gap -5.4 -> no trade
+19:12:00 CHECK B -1910z up ask 0.18 down ask 0.83 gap -10.0 -> no trade
+19:16:00 CHECK A -1915z up ask 0.54 down ask 0.47 gap +17.7 -> no trade
+19:17:00 CHECK B -1915z up ask 0.86 down ask 0.15 gap +32.2 -> no trade
+19:21:00 CHECK A -1920z up ask 0.50 down ask 0.51 gap -6.5 -> no trade
+19:22:00 CHECK B -1920z up ask 0.21 down ask 0.80 gap -11.8 -> no trade
+19:26:00 CHECK A -1925z up ask 0.52 down ask 0.49 gap -9.5 -> no trade
+19:27:00 CHECK B -1925z up ask 0.44 down ask 0.57 gap +1.0 -> no trade
+19:31:00 CHECK A -1930z up ask 0.32 down ask 0.69 gap -14.8 -> no trade
+19:32:00 CHECK B -1930z up ask 0.70 down ask 0.31 gap -0.6 -> no trade
+19:36:00 CHECK A -1935z up ask 0.43 down ask 0.58 gap -4.6 -> no trade
+19:37:00 CHECK B -1935z up ask 0.26 down ask 0.75 gap -11.2 -> no trade
+19:41:00 CHECK A -1940z up ask 0.61 down ask 0.40 gap +2.3 -> no trade
+19:42:00 CHECK B -1940z up ask 0.38 down ask 0.63 gap -4.1 -> no trade
+19:46:00 CHECK A -1945z up ask 0.43 down ask 0.58 gap -16.7 -> no trade
+19:47:00 CHECK B -1945z up ask 0.14 down ask 0.87 gap -24.2 -> no trade
+19:51:00 CHECK A -1950z up ask 0.93 down ask 0.08 gap +26.1 -> A Up
+19:51:00 BUY A Up ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (no order sent)
+19:55:16 SETTLE A Up WON P/L +0.07 day +0.14
+19:56:00 CHECK A -1955z up ask 0.39 down ask 0.62 gap -4.5 -> no trade
+19:57:00 CHECK B -1955z up ask 0.62 down ask 0.39 gap -5.8 -> no trade
+20:01:00 CHECK A -2000z up ask 0.81 down ask 0.20 gap +26.5 -> no trade
+20:02:00 CHECK B -2000z up ask 0.83 down ask 0.18 gap +45.5 -> no trade
+20:06:00 CHECK A -2005z up ask 0.42 down ask 0.59 gap -0.4 -> no trade
+20:07:00 CHECK B -2005z up ask 0.45 down ask 0.56 gap -7.0 -> no trade
+20:11:00 CHECK A -2010z up ask 0.21 down ask 0.80 gap -27.4 -> no trade
+20:12:00 CHECK B -2010z up ask 0.28 down ask 0.73 gap -16.5 -> no trade
+20:16:00 CHECK A -2015z up ask 0.39 down ask 0.62 gap -21.4 -> no trade
+20:17:00 CHECK B -2015z up ask 0.31 down ask 0.70 gap -0.3 -> no trade
+20:21:01 CHECK A -2020z up ask 0.66 down ask 0.35 gap +6.8 -> no trade
+20:22:01 CHECK B -2020z up ask 0.63 down ask 0.38 gap +34.6 -> no trade
+20:26:00 CHECK A -2025z up ask 0.55 down ask 0.46 gap +15.8 -> no trade
+20:27:00 CHECK B -2025z up ask 0.63 down ask 0.38 gap -12.2 -> no trade
+20:31:00 CHECK A -2030z up ask 0.04 down ask 0.97 gap -43.8 -> no trade
+20:32:00 CHECK B -2030z up ask 0.01 down ask 1.00 gap -102.3 -> no trade
+20:36:00 CHECK A -2035z up ask 0.50 down ask 0.51 gap +7.9 -> no trade
+20:37:00 CHECK B -2035z up ask 0.62 down ask 0.39 gap +5.2 -> no trade
+20:41:00 CHECK A -2040z up ask 0.29 down ask 0.72 gap -20.4 -> no trade
+20:42:00 CHECK B -2040z up ask 0.22 down ask 0.79 gap -24.8 -> no trade
+20:46:01 CHECK A -2045z up ask 0.60 down ask 0.41 gap +10.5 -> no trade
+20:47:01 CHECK B -2045z up ask 0.68 down ask 0.33 gap +12.5 -> no trade
+20:51:00 CHECK A -2050z up ask 0.34 down ask 0.67 gap -16.1 -> no trade
+20:52:00 CHECK B -2050z up ask 0.05 down ask 0.96 gap -34.8 -> B Down
+20:52:00 BUY B Down ask 0.96 limit 0.97 filled 1.03 @ 0.96 paper (no order sent)
+20:55:00 skip ValueError('no usable quote (target None, btc age 1s, 0.05/0.94)')
+20:55:31 SETTLE B Down WON P/L +0.04 day +0.18
+20:56:00 CHECK A -2055z up ask 0.62 down ask 0.39 gap +36.0 -> no trade
+20:57:00 CHECK B -2055z up ask 0.86 down ask 0.16 gap +28.0 -> no trade
+21:00:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-28-21
+21:01:00 CHECK A -2100z up ask 0.58 down ask 0.44 gap +30.8 -> no trade
+21:02:00 CHECK B -2100z up ask 0.71 down ask 0.31 gap +19.8 -> no trade
+21:05:00 skip ValueError('no usable quote (target 48627.55, btc age 2s, 0.0/1.0)')
+21:06:00 CHECK A -2105z up ask 0.62 down ask 0.39 gap +16.3 -> no trade
+21:07:00 CHECK B -2105z up ask 0.91 down ask 0.10 gap +48.2 -> B Up
+21:07:00 BUY B Up ask 0.91 limit 0.92 filled 1.08 @ 0.91 paper (no order sent)
+21:10:31 SETTLE B Up WON P/L +0.09 day +0.27
+21:11:00 CHECK A -2110z up ask 0.34 down ask 0.67 gap -1.9 -> no trade
+21:12:00 CHECK B -2110z up ask 0.13 down ask 0.88 gap -14.8 -> no trade
+21:16:00 CHECK A -2115z up ask 0.92 down ask 0.09 gap +30.8 -> A Up
+21:16:00 BUY A Up ask 0.92 limit 0.93 filled 1.07 @ 0.92 paper (no order sent)
+21:20:17 SETTLE A Up WON P/L +0.08 day +0.35
+21:21:00 CHECK A -2120z up ask 0.92 down ask 0.09 gap +28.8 -> A Up
+21:21:00 BUY A Up ask 0.92 limit 0.93 filled 1.07 @ 0.92 paper (no order sent)
+21:25:32 SETTLE A Up WON P/L +0.08 day +0.43
+21:26:01 CHECK A -2125z up ask 0.35 down ask 0.66 gap -11.7 -> no trade
+21:27:01 CHECK B -2125z up ask 0.92 down ask 0.09 gap +25.8 -> B Up
+21:27:01 BUY B Up ask 0.92 limit 0.93 filled 1.07 @ 0.92 paper (no order sent)
+21:28:57 SELL B Up bid 0.45 filled 1.07 @ 0.45 P/L -0.53 paper (no order sent)
+21:30:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-28-21
+21:31:00 CHECK A -2130z up ask 0.31 down ask 0.70 gap -26.9 -> no trade
+21:32:00 CHECK B -2130z up ask 0.10 down ask 0.91 gap -39.6 -> B Down
+21:32:00 BUY B Down ask 0.91 limit 0.92 filled 1.08 @ 0.91 paper (no order sent)
+21:35:00 skip ValueError('no usable quote (target None, btc age 2s, 0.03/0.98)')
+21:35:31 SETTLE B Down WON P/L +0.09 day -0.01
+21:36:00 CHECK A -2135z up ask 0.58 down ask 0.43 gap +22.6 -> no trade
+21:37:00 CHECK B -2135z up ask 0.55 down ask 0.47 gap -9.7 -> no trade
+21:40:00 skip ValueError('no usable quote (target 48696.51, btc age 1s, 0.0/1.0)')
+21:41:00 CHECK A -2140z up ask 0.64 down ask 0.37 gap +6.6 -> no trade
+21:42:00 CHECK B -2140z up ask 0.72 down ask 0.29 gap +18.7 -> no trade
+21:45:00 skip ValueError('no usable quote (target 48714.79, btc age 2s, 0.0/1.0)')
+21:46:00 CHECK A -2145z up ask 0.07 down ask 0.94 gap -41.7 -> A Down
+21:46:00 BUY A Down ask 0.94 limit 0.95 filled 1.05 @ 0.94 paper (no order sent)
+21:50:16 SETTLE A Down WON P/L +0.06 day +0.05
+21:51:00 CHECK A -2150z up ask 0.50 down ask 0.51 gap +7.4 -> no trade
+21:52:00 CHECK B -2150z up ask 0.35 down ask 0.66 gap +12.3 -> no trade
+21:55:00 skip ValueError('no usable quote (target None, btc age 1s, 0.55/0.58)')
+21:56:00 CHECK A -2155z up ask 0.70 down ask 0.31 gap +17.8 -> no trade
+21:57:00 CHECK B -2155z up ask 0.68 down ask 0.34 gap +29.4 -> no trade
+22:01:00 CHECK A -2200z up ask 0.28 down ask 0.73 gap -18.1 -> no trade
+22:02:00 CHECK B -2200z up ask 0.23 down ask 0.78 gap -19.2 -> no trade
+22:06:00 CHECK A -2205z up ask 0.66 down ask 0.35 gap +13.7 -> no trade
+22:07:00 CHECK B -2205z up ask 0.93 down ask 0.08 gap +34.9 -> B Up
+22:07:00 BUY B Up ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (no order sent)
+22:10:31 SETTLE B Up WON P/L +0.07 day +0.12
+22:11:00 CHECK A -2210z up ask 0.84 down ask 0.17 gap +36.4 -> no trade
+22:12:00 CHECK B -2210z up ask 0.67 down ask 0.34 gap +8.9 -> no trade
+22:16:00 CHECK A -2215z up ask 0.16 down ask 0.87 gap -18.2 -> A Down
+22:16:00 BUY A Down ask 0.87 limit 0.88 filled 1.13 @ 0.87 paper (no order sent)
+22:20:32 SETTLE A Down WON P/L +0.14 day +0.26
+22:21:00 CHECK A -2220z up ask 0.04 down ask 0.97 gap -48.5 -> no trade
+22:22:00 CHECK B -2220z up ask 0.07 down ask 0.94 gap -67.0 -> B Down
+22:22:00 BUY B Down ask 0.94 limit 0.95 filled 1.05 @ 0.94 paper (no order sent)
+22:25:16 SETTLE B Down WON P/L +0.06 day +0.32
+22:26:00 CHECK A -2225z up ask 0.17 down ask 0.84 gap -15.8 -> no trade
+22:27:00 CHECK B -2225z up ask 0.21 down ask 0.81 gap -46.7 -> no trade
+22:31:00 CHECK A -2230z up ask 0.14 down ask 0.87 gap -35.6 -> A Down
+22:31:00 BUY A Down ask 0.87 limit 0.88 filled 1.13 @ 0.87 paper (no order sent)
+22:35:16 SETTLE A Down WON P/L +0.14 day +0.46
+22:36:00 CHECK A -2235z up ask 0.72 down ask 0.29 gap +16.3 -> no trade
+22:37:00 CHECK B -2235z up ask 0.91 down ask 0.10 gap +26.2 -> B Up
+22:37:00 BUY B Up ask 0.91 limit 0.92 filled 1.08 @ 0.91 paper (no order sent)
+22:40:31 SETTLE B Up WON P/L +0.09 day +0.55
+22:41:00 CHECK A -2240z up ask 0.67 down ask 0.34 gap +35.5 -> no trade
+22:42:00 CHECK B -2240z up ask 0.85 down ask 0.16 gap +23.4 -> no trade
+22:46:00 CHECK A -2245z up ask 0.34 down ask 0.67 gap -7.4 -> no trade
+22:47:00 CHECK B -2245z up ask 0.45 down ask 0.56 gap -9.8 -> no trade
+22:51:00 CHECK A -2250z up ask 0.96 down ask 0.05 gap +35.2 -> no trade
+22:52:00 CHECK B -2250z up ask 0.96 down ask 0.05 gap +65.7 -> B Up
+22:52:00 BUY B Up ask 0.96 limit 0.97 filled 1.03 @ 0.96 paper (no order sent)
+22:55:32 SETTLE B Up WON P/L +0.04 day +0.59
+22:56:00 CHECK A -2255z up ask 0.24 down ask 0.77 gap -5.5 -> no trade
+22:57:00 CHECK B -2255z up ask 0.13 down ask 0.88 gap -45.9 -> no trade
+23:01:00 CHECK A -2300z up ask 0.05 down ask 0.96 gap -100.1 -> no trade
+23:02:00 CHECK B -2300z up ask 0.08 down ask 0.93 gap -124.5 -> B Down
+23:02:00 BUY B Down ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (no order sent)
+23:05:32 SETTLE B Down WON P/L +0.07 day +0.65
+23:06:00 CHECK A -2305z up ask 0.56 down ask 0.47 gap -9.1 -> no trade
+23:07:00 CHECK B -2305z up ask 0.81 down ask 0.20 gap +23.6 -> no trade
+23:11:00 CHECK A -2310z up ask 0.73 down ask 0.28 gap +17.6 -> no trade
+23:12:00 CHECK B -2310z up ask 0.80 down ask 0.21 gap +24.1 -> no trade
+23:16:00 CHECK A -2315z up ask 0.53 down ask 0.48 gap -4.5 -> no trade
+23:17:00 CHECK B -2315z up ask 0.42 down ask 0.59 gap -5.1 -> no trade
+23:21:00 CHECK A -2320z up ask 0.76 down ask 0.25 gap -3.5 -> no trade
+23:22:00 CHECK B -2320z up ask 0.79 down ask 0.22 gap +13.7 -> no trade
+23:26:00 CHECK A -2325z up ask 0.57 down ask 0.44 gap +5.8 -> no trade
+23:27:00 CHECK B -2325z up ask 0.24 down ask 0.77 gap -10.6 -> no trade
+23:31:00 CHECK A -2330z up ask 0.98 down ask 0.03 gap +96.9 -> no trade
+23:32:00 CHECK B -2330z up ask 0.99 down ask 0.02 gap +231.9 -> no trade
+23:36:00 CHECK A -2335z up ask 0.29 down ask 0.72 gap -23.3 -> no trade
+23:37:00 CHECK B -2335z up ask 0.34 down ask 0.67 gap -27.8 -> no trade
+23:41:00 CHECK A -2340z up ask 0.93 down ask 0.08 gap +71.0 -> A Up
+23:41:00 BUY A Up ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (no order sent)
+23:45:33 SETTLE A Up WON P/L +0.07 day +0.72
+23:46:01 CHECK A -2345z up ask 0.85 down ask 0.16 gap +49.1 -> A Up
+23:46:01 BUY A Up ask 0.85 limit 0.86 filled 1.16 @ 0.85 paper (no order sent)
+23:50:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-28-23
+23:50:16 SETTLE A Up WON P/L +0.16 day +0.89
+23:51:00 CHECK A -2350z up ask 0.41 down ask 0.60 gap +12.0 -> no trade
+23:52:00 CHECK B -2350z up ask 0.12 down ask 0.89 gap -39.9 -> no trade
+23:55:00 skip ValueError('no usable quote (target None, btc age 1s, 0.0/1.0)')
+23:56:00 CHECK A -2355z up ask 0.12 down ask 0.89 gap -26.9 -> A Down
+23:56:00 BUY A Down ask 0.89 limit 0.90 filled 1.11 @ 0.89 paper (no order sent)
+00:00:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-29-00
+00:00:31 SETTLE A Down WON P/L +0.11 day +0.11
+00:01:00 CHECK A -0000z up ask 0.78 down ask 0.23 gap +31.2 -> no trade
+00:02:00 CHECK B -0000z up ask 0.94 down ask 0.07 gap +54.8 -> B Up
+00:02:00 BUY B Up ask 0.94 limit 0.95 filled 1.05 @ 0.94 paper (no order sent)
+00:05:31 SETTLE B Up WON P/L +0.06 day +0.17
+00:06:00 CHECK A -0005z up ask 0.64 down ask 0.37 gap +7.8 -> no trade
+00:07:00 CHECK B -0005z up ask 0.16 down ask 0.85 gap -7.2 -> no trade
+00:10:00 skip ValueError('no usable quote (target 48904.63, btc age 1s, 0.0/1.0)')
+00:11:00 CHECK A -0010z up ask 0.49 down ask 0.52 gap -23.8 -> no trade
+00:12:00 CHECK B -0010z up ask 0.35 down ask 0.66 gap -17.6 -> no trade
+00:16:00 CHECK A -0015z up ask 0.39 down ask 0.62 gap +0.8 -> no trade
+00:17:00 CHECK B -0015z up ask 0.28 down ask 0.73 gap -13.5 -> no trade
+00:20:00 skip ValueError('no usable quote (target 48901.45, btc age 1s, 0.0/1.0)')
+00:21:00 CHECK A -0020z up ask 0.61 down ask 0.40 gap +12.1 -> no trade
+00:22:00 CHECK B -0020z up ask 0.49 down ask 0.52 gap +2.4 -> no trade
+00:26:00 CHECK A -0025z up ask 0.22 down ask 0.79 gap -27.3 -> no trade
+00:27:00 CHECK B -0025z up ask 0.27 down ask 0.74 gap -37.7 -> no trade
+00:31:00 CHECK A -0030z up ask 0.25 down ask 0.76 gap -23.9 -> no trade
+00:32:00 CHECK B -0030z up ask 0.98 down ask 0.03 gap +25.3 -> no trade
+00:36:00 CHECK A -0035z up ask 0.36 down ask 0.65 gap -14.8 -> no trade
+00:37:00 CHECK B -0035z up ask 0.12 down ask 0.89 gap -16.4 -> no trade
+00:41:00 CHECK A -0040z up ask 0.73 down ask 0.28 gap +29.6 -> no trade
+00:42:00 CHECK B -0040z up ask 0.35 down ask 0.66 gap +11.6 -> no trade
