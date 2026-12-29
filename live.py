@@ -34,8 +34,12 @@ import requests
 GATEWAY = "https://gateway.polymarket.us"
 API = "https://api.polymarket.us"
 MODE = os.environ.get("LIVE_MODE", "off").strip().lower()
+# Dec 29 2026 (user OK): real orders while the file BTC_LIVE_ON exists (a LIVE_MODE variable of
+# "preview" still wins). Delete the file to go back to paper.
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BTC_LIVE_ON")) and MODE in ("", "off"):
+    MODE = "live"
 STAKE = float(os.environ.get("BTC_STAKE", "1") or 1)
-DAILY_STOP = float(os.environ.get("BTC_DAILY_STOP", "10") or 10)
+DAILY_STOP = float(os.environ.get("BTC_DAILY_STOP", "5") or 5)
 KEY_ID, SECRET = os.environ.get("PM_US_KEY_ID", ""), os.environ.get("PM_US_SECRET", "")
 RUN_SECONDS = float(os.environ.get("RUN_SECONDS", 10**9))
 W = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "model.json")))["full5"]
@@ -116,6 +120,10 @@ def send(slug, side, buy, our_price, qty):
     try:
         r = requests.post(API + path, headers=_headers("POST", path), data=json.dumps(payload), timeout=8)
         data = r.json() if r.content else {}
+        if MODE == "live" and 400 <= r.status_code < 500 and int(qty) >= 1 and qty != int(qty):
+            body["quantity"] = int(qty)          # whole shares if partial shares are refused
+            r = requests.post(API + path, headers=_headers("POST", path), data=json.dumps(body), timeout=8)
+            data = r.json() if r.content else {}
     except Exception as e:  # noqa
         return 0, None, f"error {type(e).__name__}"
     if MODE == "preview":

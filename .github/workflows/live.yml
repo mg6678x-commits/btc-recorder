@@ -30,9 +30,9 @@ jobs:
         run: timeout 351m python3 live.py || true
         env:
           RUN_SECONDS: "21000"
-          LIVE_MODE: ${{ vars.LIVE_MODE || 'off' }}
+          LIVE_MODE: ${{ vars.LIVE_MODE }}
           BTC_STAKE: ${{ vars.BTC_STAKE || '1' }}
-          BTC_DAILY_STOP: ${{ vars.BTC_DAILY_STOP || '10' }}
+          BTC_DAILY_STOP: ${{ vars.BTC_DAILY_STOP || '5' }}
           PM_US_KEY_ID: ${{ secrets.PM_US_KEY_ID }}
           PM_US_SECRET: ${{ secrets.PM_US_SECRET }}
       - name: Save the log
