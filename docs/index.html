@@ -149,7 +149,7 @@
       <summary>What the numbers mean</summary>
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
       <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
-      <p>Sold = closed early by a stop-loss (BTC). Days are Eastern time. The bots save new results about every 30 minutes.</p>
+      <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes.</p>
     </details>
   </main>
   <div class="msg" id="msg"></div>
@@ -198,12 +198,13 @@
     const today = etDay(new Date());
     for (const r of list) {
       if (r.result === "open" || r.pl == null) { s.open++; continue; }
-      if (r.result === "won") s.w++; else if (r.result === "lost") s.l++; else s.sold++;
+      // sold early (BTC stop-loss) counts in the record by its result: a loss when it lost money
+      if (r.result === "won") s.w++; else if (r.result === "lost") s.l++; else { s.sold++; if (r.pl < 0) s.l++; else s.w++; }
       s.staked += r.stake; s.pl += r.pl;
       if (r.day_et === today) s.today += r.pl;
     }
     s.roi = s.staked ? s.pl / s.staked : 0;
-    s.rec = `${s.w}-${s.l}` + (s.sold ? ` (${s.sold} sold)` : "");
+    s.rec = `${s.w}-${s.l}`;
     return s;
   }
 
@@ -283,6 +284,7 @@
     row("ROI", pct(s.roi), tone(s.roi));
     row("Today", money(s.today), tone(s.today));
     row("Staked", "$" + s.staked.toFixed(2));
+    if (s.sold) row("Sold early", String(s.sold));
     if (s.open) row("Open", String(s.open));
   }
 
@@ -385,7 +387,7 @@
       const left = el("b"); left.append(el("span", "tag " + r.mode, r.mode === "live" ? "LIVE" : "PAPER"), document.createTextNode(r.pick + (r.odds ? "  " + r.odds : "")));
       const right = r.pl == null ? el("span", "sub", "open") : el("b", tone(r.pl), money(r.pl));
       l1.append(left, right);
-      const what = r.result === "open" ? "open" : r.result;
+      const what = r.result === "sold" ? (r.pl < 0 ? "sold early · loss" : "sold early · win") : r.result;
       l2.textContent = etTime(r.time_utc) + " · $" + r.stake.toFixed(2) + " · " + what;
       li.append(l1, l2); ul.append(li);
     }
