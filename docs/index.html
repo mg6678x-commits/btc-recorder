@@ -73,6 +73,15 @@
   .msg { color: var(--muted); font-size: 13px; margin-top: 10px; }
   .msg.err { color: var(--bad); }
   details { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  .switch { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; user-select: none; }
+  .switch input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 999px; background: var(--line);
+                  position: relative; margin: 0; cursor: pointer; transition: background .15s; flex-shrink: 0; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+                  box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s; }
+  .switch input:checked { background: var(--paper); }
+  .switch input:checked::after { left: 21px; }
+  .nopaper .papercol, .nopaper #papercard { display: none; }
+  .nopaper .cards { grid-template-columns: 1fr; }
   @media (max-width: 380px) { .card .big { font-size: 22px; } td { font-size: 13px; } }
 </style>
 </head>
@@ -102,10 +111,11 @@
   </section>
 
   <main id="main" hidden>
+    <label class="switch"><input type="checkbox" id="showpaper" checked> Show paper results</label>
     <h2>All bots</h2>
     <div class="panel" style="padding:4px 6px">
       <table>
-        <thead><tr><th>Bot</th><th class="n">Live</th><th class="n">Paper ($1)</th></tr></thead>
+        <thead><tr><th>Bot</th><th class="n">Live</th><th class="n papercol">Paper ($1)</th></tr></thead>
         <tbody id="overview"></tbody>
       </table>
     </div>
@@ -121,13 +131,13 @@
     <div class="panel">
       <div class="chartbox" id="chartbox"><svg id="chart" role="img"></svg><div class="tip" id="tip" hidden></div></div>
       <div class="legend"><span><i class="dot" style="background:var(--live)"></i>Live (real $)</span>
-        <span><i class="dot" style="background:var(--paper)"></i>Paper ($1 a bet)</span></div>
+        <span class="papercol"><i class="dot" style="background:var(--paper)"></i>Paper ($1 a bet)</span></div>
     </div>
 
     <h2>By day</h2>
     <div class="panel" style="padding:4px 6px">
       <table>
-        <thead><tr><th>Day</th><th class="n">Live</th><th class="n">Paper ($1)</th></tr></thead>
+        <thead><tr><th>Day</th><th class="n">Live</th><th class="n papercol">Paper ($1)</th></tr></thead>
         <tbody id="daily"></tbody>
       </table>
     </div>
@@ -154,6 +164,7 @@
                   set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
   let token = store.get("gh_token"), bot = BOTS.includes(store.get("bot")) ? store.get("bot") : BOTS[0];
   let rows = [], lastLoad = 0, loading = false;
+  let showPaper = store.get("paper") !== "off";
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const money = (v) => (v < 0 ? "−$" : "+$") + Math.abs(v).toFixed(2);
@@ -243,13 +254,15 @@
       const tr = el("tr", "pick" + (b === bot ? " sel" : ""));
       tr.append(el("td", "", b));
       const tl = el("td", "n"); if (L.n) { tl.append(el("span", tone(L.pl), money(L.pl))); tl.append(el("div", "sub", L.rec)); } else tl.append(el("span", "sub", "—"));
-      const tp = el("td", "n"); if (P.n) { tp.append(el("span", tone(P.pl), money(P.pl))); tp.append(el("div", "sub", P.rec + " · " + pct(P.roi))); } else tp.append(el("span", "sub", "—"));
+      const tp = el("td", "n papercol"); if (P.n) { tp.append(el("span", tone(P.pl), money(P.pl))); tp.append(el("div", "sub", P.rec + " · " + pct(P.roi))); } else tp.append(el("span", "sub", "—"));
       tr.append(tl, tp); tr.addEventListener("click", () => pick(b)); ov.append(tr);
     }
     // tabs
     const tabs = $("tabs"); tabs.replaceChildren();
     for (const b of BOTS) { const t = el("button", "", b); t.setAttribute("aria-pressed", String(b === bot)); t.addEventListener("click", () => pick(b)); tabs.append(t); }
-    const mine = rows.filter((r) => r.bot === bot);
+    $("main").classList.toggle("nopaper", !showPaper);
+    $("showpaper").checked = showPaper;
+    const mine = rows.filter((r) => r.bot === bot && (showPaper || r.mode === "live"));
     card($("livecard"), "Live — real money", mine.filter((r) => r.mode === "live"), "var(--live)");
     card($("papercard"), "Paper — $1 a bet", mine.filter((r) => r.mode === "paper"), "var(--paper)");
     chart(mine);
@@ -355,7 +368,7 @@
     for (const k of keys) {
       const tr = el("tr"); tr.append(el("td", "", dayLabel(k)));
       for (const m of ["live", "paper"]) {
-        const td = el("td", "n"); const v = by[k][m];
+        const td = el("td", m === "paper" ? "n papercol" : "n"); const v = by[k][m];
         if (v.n) { td.append(el("span", tone(v.pl), money(v.pl))); td.append(el("div", "sub", v.n + (v.n === 1 ? " bet" : " bets"))); } else td.append(el("span", "sub", "—"));
         tr.append(td);
       }
@@ -386,6 +399,7 @@
   $("forget").addEventListener("click", () => { token = ""; store.set("gh_token", ""); rows = []; $("main").hidden = true; showSetup("Token removed from this phone."); });
   $("gear").addEventListener("click", () => { const s = $("setup"); if (s.hidden) showSetup(); else s.hidden = !token ? false : true; });
   $("refresh").addEventListener("click", () => load(true));
+  $("showpaper").addEventListener("change", (e) => { showPaper = e.target.checked; store.set("paper", showPaper ? "" : "off"); if (rows.length) render(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => rows.length && render(), 150); });
   setInterval(() => { if (!document.hidden) load(true); }, 5 * 60 * 1000);
