@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bots">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Bot results</title>
+<!-- Phone app for the betting bots (Dec 29 2026). Reads data/dashboard/bets.csv from the private tennis-bot
+     repo with a read-only GitHub token that the owner types into the app; the token stays on the phone.
+     No outside scripts are loaded, so nothing else on the page can read the token. -->
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --fg:#14171c; --muted:#68707d; --line:#e3e6ea; --ok:#118a4c; --bad:#c73a3a;
+          --live:#2f6fe4; --paper:#e08a1c; --chip:#eef1f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1115; --panel:#181b21; --fg:#eef0f3; --muted:#9aa3af; --line:#2a2f38; --ok:#3ccf7f; --bad:#ff6b6b;
+            --live:#5b93ff; --paper:#f2a33a; --chip:#232831; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 14px 40px; }
+  header { display:flex; align-items:center; gap:8px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  .sub { color: var(--muted); font-size: 12.5px; }
+  button { font: inherit; color: inherit; }
+  .icon { background: var(--chip); border: 0; border-radius: 10px; width: 38px; height: 38px; font-size: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 12px; }
+  h2 { font-size: 15px; margin: 18px 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 4px 6px; }
+  td { padding: 7px 6px; border-top: 1px solid var(--line); font-size: 14px; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.pick { cursor: pointer; }
+  tr.sel td { background: var(--chip); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 14px; padding-bottom: 2px; }
+  .tabs button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+  .tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+  .card .k { font-size: 12px; color: var(--muted); }
+  .card .big { font-size: 26px; font-weight: 650; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+  .card .row { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+  .card .row span:first-child { color: var(--muted); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align: 1px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .chartbox { position: relative; }
+  .chartbox svg { display: block; width: 100%; height: 230px; touch-action: pan-y; }
+  .legend { display:flex; gap:14px; font-size:12.5px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+         padding: 6px 8px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.18); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bets { list-style: none; margin: 0; padding: 0; }
+  .bets li { border-top: 1px solid var(--line); padding: 8px 2px; }
+  .bets li:first-child { border-top: 0; }
+  .bets .l1 { display:flex; justify-content: space-between; gap: 8px; }
+  .bets .l1 b { font-weight: 600; }
+  .bets .l1 > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bets .l1 > :last-child { flex-shrink: 0; }
+  .bets .l2 { color: var(--muted); font-size: 12.5px; }
+  .tag { font-size: 11px; border-radius: 6px; padding: 1px 6px; margin-right: 4px; color: #fff; }
+  .tag.live { background: var(--live); } .tag.paper { background: var(--paper); }
+  input[type=password], input[type=text] { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+         background: var(--bg); color: var(--fg); margin: 8px 0; }
+  .btn { background: var(--fg); color: var(--bg); border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+  .btn.ghost { background: var(--chip); color: var(--fg); }
+  ol { padding-left: 20px; } ol li { margin: 4px 0; }
+  a { color: var(--live); }
+  .msg { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .msg.err { color: var(--bad); }
+  details { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 380px) { .card .big { font-size: 22px; } td { font-size: 13px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bot results</h1>
+    <button class="icon" id="refresh" aria-label="Refresh">↻</button>
+    <button class="icon" id="gear" aria-label="Settings">⚙</button>
+  </header>
+  <div class="sub" id="updated">&nbsp;</div>
+
+  <section id="setup" class="panel" hidden>
+    <b>Connect to your bots</b>
+    <p class="sub" style="font-size:13.5px">The app reads your bots' results from GitHub. It needs a token that can only <i>read</i> the tennis-bot repo. The token stays on this phone.</p>
+    <ol class="sub" style="font-size:13.5px">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+      <li>Name it "bot app", pick an expiration (a year is fine)</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>tennis-bot</b></li>
+      <li>Permissions → Repository → <b>Contents: Read-only</b></li>
+      <li>Generate, copy it, paste it here</li>
+    </ol>
+    <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn" id="save">Save</button>
+    <button class="btn ghost" id="forget" hidden>Remove token</button>
+    <div class="msg" id="setupmsg"></div>
+  </section>
+
+  <main id="main" hidden>
+    <h2>All bots</h2>
+    <div class="panel" style="padding:4px 6px">
+      <table>
+        <thead><tr><th>Bot</th><th class="n">Live</th><th class="n">Paper ($1)</th></tr></thead>
+        <tbody id="overview"></tbody>
+      </table>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="cards">
+      <div class="card" id="livecard"></div>
+      <div class="card" id="papercard"></div>
+    </div>
+
+    <h2>Profit over time</h2>
+    <div class="panel">
+      <div class="chartbox" id="chartbox"><svg id="chart" role="img"></svg><div class="tip" id="tip" hidden></div></div>
+      <div class="legend"><span><i class="dot" style="background:var(--live)"></i>Live (real $)</span>
+        <span><i class="dot" style="background:var(--paper)"></i>Paper ($1 a bet)</span></div>
+    </div>
+
+    <h2>By day</h2>
+    <div class="panel" style="padding:4px 6px">
+      <table>
+        <thead><tr><th>Day</th><th class="n">Live</th><th class="n">Paper ($1)</th></tr></thead>
+        <tbody id="daily"></tbody>
+      </table>
+    </div>
+
+    <h2>Recent bets</h2>
+    <div class="panel"><ul class="bets" id="recent"></ul></div>
+
+    <details>
+      <summary>What the numbers mean</summary>
+      <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
+      <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets is paper only.</p>
+      <p>Sold = closed early by a stop-loss (BTC). Days are Eastern time. The bots save new results about every 30 minutes.</p>
+    </details>
+  </main>
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+(() => {
+  const REPO = "mg6678x-commits/tennis-bot", PATH = "data/dashboard/bets.csv";
+  const BOTS = ["Tennis edge", "Pre-match favs", "TT match", "TT sets", "BTC 5-min"];
+  const $ = (id) => document.getElementById(id);
+  const store = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+                  set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
+  let token = store.get("gh_token"), bot = BOTS.includes(store.get("bot")) ? store.get("bot") : BOTS[0];
+  let rows = [], lastLoad = 0, loading = false;
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const money = (v) => (v < 0 ? "−$" : "+$") + Math.abs(v).toFixed(2);
+  const pct = (v) => (v < 0 ? "−" : "+") + Math.abs(v * 100).toFixed(1) + "%";
+  const tone = (v) => v > 0.004 ? "ok" : v < -0.004 ? "bad" : "";
+  const etDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(d);
+  const etTime = (iso) => new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const dayLabel = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+
+  function parseCSV(t) {
+    const out = []; let row = [], f = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n") { row.push(f); out.push(row); row = []; f = ""; }
+      else if (c !== "\r") f += c;
+    }
+    if (f || row.length) { row.push(f); out.push(row); }
+    const h = out.shift() || [];
+    return out.filter((r) => r.length === h.length).map((r) => {
+      const o = Object.fromEntries(h.map((k, i) => [k, r[i]]));
+      o.stake = parseFloat(o.stake) || 0; o.pl = o.pl === "" ? null : parseFloat(o.pl); o.price = parseFloat(o.price);
+      o.t = Date.parse(o.time_utc); return o;
+    });
+  }
+
+  function stats(list) {
+    const s = { w: 0, l: 0, sold: 0, open: 0, staked: 0, pl: 0, today: 0, n: list.length };
+    const today = etDay(new Date());
+    for (const r of list) {
+      if (r.result === "open" || r.pl == null) { s.open++; continue; }
+      if (r.result === "won") s.w++; else if (r.result === "lost") s.l++; else s.sold++;
+      s.staked += r.stake; s.pl += r.pl;
+      if (r.day_et === today) s.today += r.pl;
+    }
+    s.roi = s.staked ? s.pl / s.staked : 0;
+    s.rec = `${s.w}-${s.l}` + (s.sold ? ` (${s.sold} sold)` : "");
+    return s;
+  }
+
+  function setMsg(t, err) { const m = $("msg"); m.textContent = t || ""; m.className = "msg" + (err ? " err" : ""); }
+
+  function showSetup(note) {
+    $("setup").hidden = false; $("main").hidden = !rows.length;
+    $("forget").hidden = !token; $("setupmsg").textContent = note || "";
+  }
+
+  async function load(force) {
+    if (!token) { showSetup(); return; }
+    if (loading || (!force && Date.now() - lastLoad < 60000)) return;
+    loading = true; setMsg(rows.length ? "" : "Loading…");
+    const h = { Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28" };
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}?ref=main&_=${Date.now()}`,
+                            { headers: { ...h, Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+      if (r.status === 401) { showSetup("GitHub didn't accept that token. Make a new one and paste it again."); setMsg(""); return; }
+      if (r.status === 403 || r.status === 404) { showSetup("That token can't read tennis-bot. Check it has tennis-bot with Contents: Read-only."); setMsg(""); return; }
+      if (!r.ok) throw new Error("GitHub answered " + r.status);
+      rows = parseCSV(await r.text()); lastLoad = Date.now();
+      $("setup").hidden = true; $("main").hidden = false; setMsg("");
+      render();
+      try {
+        const c = await fetch(`https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(PATH)}&per_page=1`, { headers: { ...h, Accept: "application/vnd.github+json" }, cache: "no-store" });
+        const j = c.ok ? await c.json() : [];
+        const at = j[0] && j[0].commit && j[0].commit.committer && j[0].commit.committer.date;
+        if (at) $("updated").textContent = "Bots saved new data " + ago(Date.parse(at)) + " · checked " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      } catch {}
+    } catch (e) {
+      setMsg("Couldn't load: " + (e && e.message ? e.message : e) + ". Tap ↻ to try again.", true);
+    } finally { loading = false; }
+  }
+
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    const h = Math.round(m / 60); return h < 48 ? h + " h ago" : Math.round(h / 24) + " days ago";
+  }
+
+  function render() {
+    // overview
+    const ov = $("overview"); ov.replaceChildren();
+    for (const b of BOTS) {
+      const L = stats(rows.filter((r) => r.bot === b && r.mode === "live"));
+      const P = stats(rows.filter((r) => r.bot === b && r.mode === "paper"));
+      const tr = el("tr", "pick" + (b === bot ? " sel" : ""));
+      tr.append(el("td", "", b));
+      const tl = el("td", "n"); if (L.n) { tl.append(el("span", tone(L.pl), money(L.pl))); tl.append(el("div", "sub", L.rec)); } else tl.append(el("span", "sub", "—"));
+      const tp = el("td", "n"); if (P.n) { tp.append(el("span", tone(P.pl), money(P.pl))); tp.append(el("div", "sub", P.rec + " · " + pct(P.roi))); } else tp.append(el("span", "sub", "—"));
+      tr.append(tl, tp); tr.addEventListener("click", () => pick(b)); ov.append(tr);
+    }
+    // tabs
+    const tabs = $("tabs"); tabs.replaceChildren();
+    for (const b of BOTS) { const t = el("button", "", b); t.setAttribute("aria-pressed", String(b === bot)); t.addEventListener("click", () => pick(b)); tabs.append(t); }
+    const mine = rows.filter((r) => r.bot === bot);
+    card($("livecard"), "Live — real money", mine.filter((r) => r.mode === "live"), "var(--live)");
+    card($("papercard"), "Paper — $1 a bet", mine.filter((r) => r.mode === "paper"), "var(--paper)");
+    chart(mine);
+    daily(mine);
+    recent(mine);
+  }
+
+  function pick(b) { bot = b; store.set("bot", b); render(); }
+
+  function card(box, title, list, color) {
+    box.replaceChildren();
+    const k = el("div", "k"); const d = el("i", "dot"); d.style.background = color; k.append(d, document.createTextNode(title)); box.append(k);
+    if (!list.length) { box.append(el("div", "big sub", "—"), el("div", "sub", bot === "TT sets" && title.startsWith("Live") ? "Paper only" : "No bets yet")); return; }
+    const s = stats(list);
+    box.append(el("div", "big " + tone(s.pl), money(s.pl)));
+    const row = (a, b, cls) => { const r = el("div", "row"); r.append(el("span", "", a), el("span", cls || "", b)); box.append(r); };
+    row("Record", s.rec);
+    row("ROI", pct(s.roi), tone(s.roi));
+    row("Today", money(s.today), tone(s.today));
+    row("Staked", "$" + s.staked.toFixed(2));
+    if (s.open) row("Open", String(s.open));
+  }
+
+  function series(list) {
+    const pts = []; let c = 0;
+    for (const r of list.filter((r) => r.pl != null && r.result !== "open").sort((a, b) => a.t - b.t)) { c += r.pl; pts.push({ t: r.t, v: c, r }); }
+    return pts;
+  }
+
+  function nice(lo, hi, n) {
+    const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= n) || 10 * mag;
+    const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6)); return out;
+  }
+
+  let chartState = null;
+  function chart(mine) {
+    const svg = $("chart"), box = $("chartbox"), tip = $("tip");
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    svg.replaceChildren(); tip.hidden = true;
+    const S = [{ name: "Live", color: "var(--live)", pts: series(mine.filter((r) => r.mode === "live")) },
+               { name: "Paper", color: "var(--paper)", pts: series(mine.filter((r) => r.mode === "paper")) }].filter((s) => s.pts.length);
+    const W = box.clientWidth || 320, H = 230; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if (!S.length) { const t = mk("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--muted)", "font-size": 13 }); t.textContent = "No settled bets yet"; svg.append(t); svg.setAttribute("aria-label", "No settled bets yet"); chartState = null; return; }
+    const all = S.flatMap((s) => s.pts);
+    const t0 = Math.min(...all.map((p) => p.t)), t1 = Math.max(...all.map((p) => p.t), t0 + 3600e3);
+    let lo = Math.min(0, ...all.map((p) => p.v)), hi = Math.max(0, ...all.map((p) => p.v));
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const ticks = nice(lo, hi, 4);
+    const labs = ticks.map((v) => (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(Math.abs(hi - lo) < 8 ? 1 : 0));
+    const ml = Math.max(...labs.map((s) => s.length)) * 7 + 8, mr = 8, mt = 8, mb = 22;
+    const x = (t) => ml + (t - t0) / (t1 - t0) * (W - ml - mr), y = (v) => mt + (hi - v) / (hi - lo) * (H - mt - mb);
+    ticks.forEach((v, i) => {
+      svg.append(mk("line", { x1: ml, x2: W - mr, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--muted)" : "var(--line)", "stroke-width": v === 0 ? 1 : 1, "stroke-dasharray": v === 0 ? "3 3" : "" }));
+      const t = mk("text", { x: ml - 6, y: y(v) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 }); t.textContent = labs[i]; svg.append(t);
+    });
+    const days = Math.max(1, Math.round((t1 - t0) / 864e5)), nx = Math.min(4, days + 1);
+    for (let i = 0; i < nx; i++) {
+      const tt = t0 + (t1 - t0) * (nx === 1 ? 0 : i / (nx - 1));
+      const lab = new Date(tt).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+      const t = mk("text", { x: x(tt), y: H - 6, "text-anchor": i === 0 ? "start" : i === nx - 1 ? "end" : "middle", fill: "var(--muted)", "font-size": 11 });
+      t.textContent = lab; svg.append(t);
+    }
+    for (const s of S) {
+      const d = [[x(s.pts[0].t), y(0)], ...s.pts.map((p) => [x(p.t), y(p.v)])].map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+      svg.append(mk("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round" }));
+    }
+    const guide = mk("line", { y1: mt, y2: H - mb, stroke: "var(--muted)", "stroke-width": 1, opacity: 0 }); svg.append(guide);
+    const dots = S.map((s) => { const c = mk("circle", { r: 4, fill: s.color, opacity: 0 }); svg.append(c); return c; });
+    svg.setAttribute("aria-label", "Running profit: " + S.map((s) => s.name + " " + money(s.pts[s.pts.length - 1].v)).join(", "));
+    chartState = { S, x, y, t0, t1, ml, mr, W, guide, dots };
+
+    const move = (ev) => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+      const t = t0 + (Math.min(Math.max(px, ml), W - mr) - ml) / (W - ml - mr) * (t1 - t0);
+      guide.setAttribute("x1", x(t)); guide.setAttribute("x2", x(t)); guide.setAttribute("opacity", 0.5);
+      tip.replaceChildren(el("div", "sub", new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })));
+      S.forEach((s, i) => {
+        let p = null; for (const q of s.pts) { if (q.t <= t) p = q; else break; }
+        const v = p ? p.v : 0; dots[i].setAttribute("cx", x(p ? p.t : s.pts[0].t)); dots[i].setAttribute("cy", y(v)); dots[i].setAttribute("opacity", 1);
+        const line = el("div"); const d = el("i", "dot"); d.style.background = s.color;
+        line.append(d, document.createTextNode(s.name + " "), el("b", tone(v), money(v))); tip.append(line);
+      });
+      tip.hidden = false;
+      const bw = box.clientWidth, tw = tip.offsetWidth, cx = x(t) * (r.width / W);
+      tip.style.left = Math.max(0, Math.min(bw - tw, cx + 12 > bw - tw ? cx - tw - 12 : cx + 12)) + "px"; tip.style.top = "4px";
+    };
+    svg.onpointermove = move; svg.onpointerdown = move;
+    svg.onpointerleave = () => { tip.hidden = true; guide.setAttribute("opacity", 0); dots.forEach((d) => d.setAttribute("opacity", 0)); };
+  }
+
+  function daily(mine) {
+    const tb = $("daily"); tb.replaceChildren();
+    const by = {};
+    for (const r of mine) {
+      if (r.pl == null) continue;
+      const d = (by[r.day_et] ||= { live: { n: 0, pl: 0 }, paper: { n: 0, pl: 0 } });
+      d[r.mode].n++; d[r.mode].pl += r.pl;
+    }
+    const keys = Object.keys(by).sort().reverse().slice(0, 14);
+    if (!keys.length) { const tr = el("tr"); const td = el("td", "sub", "No settled bets yet"); td.colSpan = 3; tr.append(td); tb.append(tr); return; }
+    for (const k of keys) {
+      const tr = el("tr"); tr.append(el("td", "", dayLabel(k)));
+      for (const m of ["live", "paper"]) {
+        const td = el("td", "n"); const v = by[k][m];
+        if (v.n) { td.append(el("span", tone(v.pl), money(v.pl))); td.append(el("div", "sub", v.n + (v.n === 1 ? " bet" : " bets"))); } else td.append(el("span", "sub", "—"));
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+  }
+
+  function recent(mine) {
+    const ul = $("recent"); ul.replaceChildren();
+    const list = mine.slice().sort((a, b) => b.t - a.t).slice(0, 30);
+    if (!list.length) { ul.append(el("li", "sub", "No bets yet")); return; }
+    for (const r of list) {
+      const li = el("li"); const l1 = el("div", "l1"); const l2 = el("div", "l2");
+      const left = el("b"); left.append(el("span", "tag " + r.mode, r.mode === "live" ? "LIVE" : "PAPER"), document.createTextNode(r.pick + (r.odds ? "  " + r.odds : "")));
+      const right = r.pl == null ? el("span", "sub", "open") : el("b", tone(r.pl), money(r.pl));
+      l1.append(left, right);
+      const what = r.result === "open" ? "open" : r.result;
+      l2.textContent = etTime(r.time_utc) + " · $" + r.stake.toFixed(2) + " · " + what;
+      li.append(l1, l2); ul.append(li);
+    }
+  }
+
+  $("save").addEventListener("click", () => {
+    const v = $("tok").value.trim();
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { $("setupmsg").textContent = "That doesn't look like a GitHub token (it starts with github_pat_)."; return; }
+    token = v; store.set("gh_token", v); $("tok").value = ""; load(true);
+  });
+  $("forget").addEventListener("click", () => { token = ""; store.set("gh_token", ""); rows = []; $("main").hidden = true; showSetup("Token removed from this phone."); });
+  $("gear").addEventListener("click", () => { const s = $("setup"); if (s.hidden) showSetup(); else s.hidden = !token ? false : true; });
+  $("refresh").addEventListener("click", () => load(true));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false); });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => rows.length && render(), 150); });
+  setInterval(() => { if (!document.hidden) load(true); }, 5 * 60 * 1000);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  load(true);
+})();
+</script>
+</body>
+</html>
