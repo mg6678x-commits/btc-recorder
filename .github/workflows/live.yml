@@ -27,7 +27,9 @@ jobs:
           python-version: "3.12"
       - run: pip install requests cryptography
       - name: Run the bot (about 5h50m)
-        run: timeout 351m python3 live.py || true
+        # autosave.py: saves data/live every 30 min and restarts the bot by itself (only when it holds
+        # nothing) within ~5 min when live.py or BTC_LIVE_ON changes on main (Dec 29 2026)
+        run: timeout 351m python3 autosave.py --name btc-live --seconds 21000 --save data/live --watch live.py --watch BTC_LIVE_ON --grace 900 -- python3 live.py || true
         env:
           RUN_SECONDS: "21000"
           LIVE_MODE: ${{ vars.LIVE_MODE }}
@@ -41,5 +43,5 @@ jobs:
           git config user.name "btc-live"
           git config user.email "actions@users.noreply.github.com"
           git add data/live || true
-          git commit -m "btc live log $(date -u +%Y-%m-%d_%H%M)" || exit 0
+          git commit -m "btc live log $(date -u +%Y-%m-%d_%H%M)" || true
           for i in 1 2 3; do git pull --rebase --autostash && git push && break; sleep 5; done

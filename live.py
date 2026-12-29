@@ -70,6 +70,24 @@ def record(**row):
         w.writerow({"time_utc": datetime.now(timezone.utc).isoformat(), "mode": MODE, **row})
 
 
+STOP_FILE = ".stop_requested"   # Dec 29 2026: autosave.py asks for a restart (new code); we stop only when flat
+
+
+def day_pl_so_far():
+    """Today's realised P/L from earlier runs in this mode, so a restart can't reset the daily stop."""
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    tot = 0.0
+    try:
+        with open(TRADES) as f:
+            for r in csv.DictReader(f):
+                if r.get("mode") == MODE and r.get("event") in ("sell", "settle") \
+                        and (r.get("time_utc") or "")[:10] == today and r.get("result"):
+                    tot += float(r["result"])
+    except (FileNotFoundError, ValueError):
+        pass
+    return {today: round(tot, 4)} if tot else {}
+
+
 def gw(path, timeout=3):
     r = S.get(GATEWAY + path, timeout=timeout)
     r.raise_for_status()
@@ -195,8 +213,14 @@ def main():
     win = None            # current window state
     hist = []             # (t, mid, btc) for the 60 s move
     pending = []          # held positions waiting for settlement: dict(slug, side, shares, cost, rule)
-    day_pl = {}           # UTC day -> realised P/L ($)
+    day_pl = day_pl_so_far()   # UTC day -> realised P/L ($), including earlier runs today
+    if day_pl:
+        log("today's P/L so far", day_pl)
+    first = True
     while time.time() < t_end:
+        if os.path.exists(STOP_FILE) and not (win and win.get("pos")) and not pending:
+            log("restart asked for and no open position: stopping")
+            break
         tick = time.time()
         start = int(tick) // 300 * 300
         slug = f"cpc-btc-updown-5m-{datetime.fromtimestamp(start, timezone.utc):%Y-%m-%d-%H%Mz}"
@@ -206,6 +230,9 @@ def main():
                 if win and win.get("pos"):
                     pending.append(win["pos"])
                 win = dict(slug=slug, start=start, target=None, sigma=None, tried_a=False, tried_b=False, pos=None)
+                if first and elapsed > 55:      # started mid-window (e.g. a restart): sit this window out
+                    win["tried_a"] = win["tried_b"] = True
+                first = False
                 hist = []
             if win["target"] is None:
                 p = gw(f"/v1/market/slug/{slug}?t={time.time_ns()}")["market"]["assetPriceTerms"].get("priceToBeat")
