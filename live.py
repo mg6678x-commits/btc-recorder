@@ -74,6 +74,10 @@ def record(**row):
 # and over 16 days of replay it was only break-even (+0.4%) while rule A made +2.5%. Paper B rows are
 # written with mode "off" and don't count toward the daily stop. BTC_RULE_B_LIVE=1 puts it back.
 RULE_B_LIVE = os.environ.get("BTC_RULE_B_LIVE", "0") == "1"
+# Dec 30 2026 (user OK): very calm markets (BTC moving under $1.50 per sqrt-second over the last 30 min) are
+# paper only: -0.6% in the 16-day replay, while medium-busy markets made +5.0% at every price and in both
+# halves. BTC_CALM_SIGMA=0 turns it off.
+CALM_SIGMA = float(os.environ.get("BTC_CALM_SIGMA", "") or 1.5)
 STOP_FILE = ".stop_requested"   # Dec 29 2026: autosave.py asks for a restart (new code); we stop only when flat
 
 
@@ -288,9 +292,11 @@ def main():
                     name, side, s_ask = rule
                     limit = round(s_ask + .01, 2)
                     qty = qty_for(limit)
-                    paper = name == "B" and not RULE_B_LIVE and MODE == "live"
+                    calm = win["sigma"] is not None and win["sigma"] < CALM_SIGMA
+                    paper = MODE == "live" and ((name == "B" and not RULE_B_LIVE) or calm)
                     if paper:
-                        filled, px, note = None, None, "paper (rule B is paper only)"
+                        filled, px, note = None, None, ("paper (calm market, sigma %.2f)" % win["sigma"]) if calm \
+                            else "paper (rule B is paper only)"
                     else:
                         filled, px, note = send(slug, side, True, limit, qty)
                     if filled is None:          # paper or preview: assume the paper fill at the seen ask
