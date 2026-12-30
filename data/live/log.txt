@@ -1772,3 +1772,18 @@
 07:41:01 CHECK A -0740z up ask 0.85 down ask 0.16 gap +38.7 -> A Up
 07:41:01 BUY A Up ask 0.85 limit 0.86 filled 1.16 @ 0.85 live 200 px=0.86 qty=1.16
 07:41:36 run ending with an open position; it settles on its own: {'slug': 'cpc-btc-updown-5m-2026-12-30-0740z', 'side': 'Up', 'shares': 1.16, 'cost': 0.85, 'rule': 'A'}
+07:41:58 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+07:41:58 today's P/L so far {'2026-12-30': -0.301}
+07:42:00 CHECK B -0740z up ask 0.85 down ask 0.16 gap +34.0 -> no trade
+07:46:00 CHECK A -0745z up ask 0.24 down ask 0.77 gap -18.2 -> no trade
+07:47:00 CHECK B -0745z up ask 0.34 down ask 0.68 gap -18.8 -> no trade
+07:51:00 CHECK A -0750z up ask 0.48 down ask 0.53 gap +1.3 -> no trade
+07:52:00 CHECK B -0750z up ask 0.14 down ask 0.87 gap -15.3 -> no trade
+07:56:00 CHECK A -0755z up ask 0.39 down ask 0.62 gap -1.7 -> no trade
+07:57:00 CHECK B -0755z up ask 0.30 down ask 0.71 gap -18.1 -> no trade
+08:01:00 CHECK A -0800z up ask 0.86 down ask 0.15 gap +23.6 -> A Up
+08:01:00 BUY A Up ask 0.86 limit 0.87 filled 1.14 @ 0.85 live 200 px=0.87 qty=1.14
+08:05:31 SETTLE A Up WON P/L +0.16 day -0.14
+08:06:00 CHECK A -0805z up ask 0.49 down ask 0.52 gap +9.2 -> no trade
+08:07:00 CHECK B -0805z up ask 0.30 down ask 0.71 gap -11.3 -> no trade
+08:11:00 CHECK A -0810z up ask 0.17 down ask 0.84 gap -14.8 -> no trade
