@@ -1758,3 +1758,17 @@
 07:16:00 CHECK A -0715z up ask 0.36 down ask 0.65 gap +1.9 -> no trade
 07:17:00 CHECK B -0715z up ask 0.29 down ask 0.72 gap -20.7 -> no trade
 07:21:00 CHECK A -0720z up ask 0.34 down ask 0.67 gap +0.5 -> no trade
+07:22:00 CHECK B -0720z up ask 0.35 down ask 0.66 gap +0.9 -> no trade
+07:26:00 CHECK A -0725z up ask 0.46 down ask 0.55 gap -7.6 -> no trade
+07:27:00 CHECK B -0725z up ask 0.28 down ask 0.73 gap -1.3 -> no trade
+07:31:00 CHECK A -0730z up ask 0.39 down ask 0.62 gap -0.5 -> no trade
+07:32:00 CHECK B -0730z up ask 0.09 down ask 0.92 gap -16.0 -> B Down
+07:32:01 BUY B Down ask 0.92 limit 0.93 filled 1.07 @ 0.92 live 200 px=0.07 qty=1.07
+07:35:17 SETTLE B Down WON P/L +0.08 day -0.35
+07:36:00 CHECK A -0735z up ask 0.97 down ask 0.04 gap +46.7 -> no trade
+07:37:01 CHECK B -0735z up ask 0.95 down ask 0.06 gap +89.4 -> B Up
+07:37:01 BUY B Up ask 0.95 limit 0.96 filled 1.04 @ 0.95 live 200 px=0.96 qty=1.04
+07:40:17 SETTLE B Up WON P/L +0.05 day -0.30
+07:41:01 CHECK A -0740z up ask 0.85 down ask 0.16 gap +38.7 -> A Up
+07:41:01 BUY A Up ask 0.85 limit 0.86 filled 1.16 @ 0.85 live 200 px=0.86 qty=1.16
+07:41:36 run ending with an open position; it settles on its own: {'slug': 'cpc-btc-updown-5m-2026-12-30-0740z', 'side': 'Up', 'shares': 1.16, 'cost': 0.85, 'rule': 'A'}
