@@ -70,6 +70,10 @@ def record(**row):
         w.writerow({"time_utc": datetime.now(timezone.utc).isoformat(), "mode": MODE, **row})
 
 
+# Dec 30 2026 (user OK): rule B is paper only. Live, its stop sold 3 dips that came back (about -$1.58)
+# and over 16 days of replay it was only break-even (+0.4%) while rule A made +2.5%. Paper B rows are
+# written with mode "off" and don't count toward the daily stop. BTC_RULE_B_LIVE=1 puts it back.
+RULE_B_LIVE = os.environ.get("BTC_RULE_B_LIVE", "0") == "1"
 STOP_FILE = ".stop_requested"   # Dec 29 2026: autosave.py asks for a restart (new code); we stop only when flat
 
 
@@ -284,14 +288,19 @@ def main():
                     name, side, s_ask = rule
                     limit = round(s_ask + .01, 2)
                     qty = qty_for(limit)
-                    filled, px, note = send(slug, side, True, limit, qty)
+                    paper = name == "B" and not RULE_B_LIVE and MODE == "live"
+                    if paper:
+                        filled, px, note = None, None, "paper (rule B is paper only)"
+                    else:
+                        filled, px, note = send(slug, side, True, limit, qty)
                     if filled is None:          # paper or preview: assume the paper fill at the seen ask
                         filled, px = qty, s_ask
                     record(slug=slug, rule=name, side=side, event="buy", seen_ask=s_ask, limit=limit, shares=filled,
-                           price=px, btc_gap=round(gap, 2), model_p=round(p_up, 3) if p_up else "", note=note)
+                           price=px, btc_gap=round(gap, 2), model_p=round(p_up, 3) if p_up else "", note=note,
+                           **({"mode": "off"} if paper else {}))
                     log("BUY", name, side, f"ask {s_ask:.2f} limit {limit:.2f} filled {filled} @ {px}", note[:120])
                     if filled and px:
-                        win["pos"] = dict(slug=slug, side=side, shares=filled, cost=px, rule=name)
+                        win["pos"] = dict(slug=slug, side=side, shares=filled, cost=px, rule=name, paper=paper)
                         win["tried_b"] = True       # one trade per window
             elif pos:
                 s_ask, s_bid = side_view(pos["side"], bid, ask)
@@ -300,17 +309,21 @@ def main():
                            (pos["rule"] == "B" and s_bid <= pos["cost"] - .10 and s_p is not None and s_p <= s_bid)
                 if exit_now and s_bid > 0:
                     floor = max(.01, round(s_bid - .03, 2))     # accept up to 3c under the bid to get out
-                    filled, px, note = send(slug, pos["side"], False, floor, pos["shares"])
+                    if pos.get("paper"):
+                        filled, px, note = None, None, "paper (rule B is paper only)"
+                    else:
+                        filled, px, note = send(slug, pos["side"], False, floor, pos["shares"])
                     if filled is None:
                         filled, px = pos["shares"], s_bid
                     pl = 0.0
                     if filled and px:
                         pl = filled * (px - pos["cost"]) - FEE * filled * (pos["cost"] * (1 - pos["cost"]) + px * (1 - px))
-                        day_pl[today] = day_pl.get(today, 0) + pl
+                        if not pos.get("paper"):
+                            day_pl[today] = day_pl.get(today, 0) + pl
                         pos["shares"] = round(pos["shares"] - filled, 2)
                     record(slug=slug, rule=pos["rule"], side=pos["side"], event="sell", seen_ask=s_bid, limit=floor,
                            shares=filled, price=px, btc_gap=round(gap, 2), model_p=round(p_up, 3) if p_up else "",
-                           result=round(pl, 4), note=note)
+                           result=round(pl, 4), note=note, **({"mode": "off"} if pos.get("paper") else {}))
                     log("SELL", pos["rule"], pos["side"], f"bid {s_bid:.2f} filled {filled} @ {px} P/L {pl:+.2f}", note[:120])
                     if pos["shares"] <= 0.001:
                         win["pos"] = None
@@ -328,9 +341,10 @@ def main():
             won = v if pos["side"] == "Up" else 1 - v
             pl = pos["shares"] * (won - pos["cost"]) - FEE * pos["shares"] * pos["cost"] * (1 - pos["cost"])
             day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            day_pl[day] = day_pl.get(day, 0) + pl
+            if not pos.get("paper"):
+                day_pl[day] = day_pl.get(day, 0) + pl
             record(slug=pos["slug"], rule=pos["rule"], side=pos["side"], event="settle", shares=pos["shares"],
-                   price=won, result=round(pl, 4))
+                   price=won, result=round(pl, 4), **({"mode": "off"} if pos.get("paper") else {}))
             log("SETTLE", pos["rule"], pos["side"], f"{'WON' if won else 'LOST'} P/L {pl:+.2f} day {day_pl[day]:+.2f}")
             pending.remove(pos)
         time.sleep(max(0.05, 1 - (time.time() - tick)))
