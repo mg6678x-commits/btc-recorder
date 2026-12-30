@@ -2184,3 +2184,18 @@
 21:51:00 CHECK A -2150z up ask 0.47 down ask 0.54 gap +16.6 -> no trade
 21:52:00 CHECK B -2150z up ask 0.08 down ask 0.93 gap -46.0 -> B Down
 21:52:00 BUY B Down ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (rule B is paper only)
+21:55:32 SETTLE B Down WON P/L +0.07 day -0.55
+21:56:00 CHECK A -2155z up ask 0.14 down ask 0.87 gap -124.5 -> A Down
+21:56:01 BUY A Down ask 0.87 limit 0.88 filled 1.13 @ 0.87 live 200 px=0.12 qty=1.13
+22:00:32 SETTLE A Down WON P/L +0.14 day -0.41
+22:01:00 CHECK A -2200z up ask 0.37 down ask 0.64 gap -13.6 -> no trade
+22:02:00 CHECK B -2200z up ask 0.52 down ask 0.49 gap -15.2 -> no trade
+22:06:00 CHECK A -2205z up ask 0.86 down ask 0.15 gap +60.4 -> A Up
+22:06:00 BUY A Up ask 0.86 limit 0.87 filled 1.14 @ 0.86 live 200 px=0.87 qty=1.14
+22:10:32 SETTLE A Up WON P/L +0.15 day -0.26
+22:11:00 CHECK A -2210z up ask 0.98 down ask 0.03 gap +107.7 -> no trade
+22:12:00 CHECK B -2210z up ask 1.00 down ask 0.01 gap +600.0 -> no trade
+22:16:00 CHECK A -2215z up ask 0.32 down ask 0.69 gap -41.0 -> no trade
+22:17:00 CHECK B -2215z up ask 0.70 down ask 0.31 gap -14.7 -> no trade
+22:21:00 CHECK A -2220z up ask 0.32 down ask 0.69 gap -58.2 -> no trade
+22:22:00 CHECK B -2220z up ask 0.50 down ask 0.51 gap -96.2 -> no trade
