@@ -275,3 +275,6 @@ time_utc,slug,rule,side,event,seen_ask,limit,shares,price,btc_gap,model_p,result
 2026-12-30T00:45:17.255970+00:00,cpc-btc-updown-5m-2026-12-30-0040z,A,Up,settle,,,1.06,1.0,,,0.0794,live,
 2026-12-30T00:56:00.450726+00:00,cpc-btc-updown-5m-2026-12-30-0055z,A,Up,buy,0.87,0.88,1.13,0.85,23.2,0.872,,live,live 200 px=0.88 qty=1.13
 2026-12-30T01:00:31.410395+00:00,cpc-btc-updown-5m-2026-12-30-0055z,A,Up,settle,,,1.13,1.0,,,0.1595,live,
+2026-12-30T01:41:00.991626+00:00,cpc-btc-updown-5m-2026-12-30-0140z,A,Up,buy,0.87,0.88,0.0,,42.28,0.866,,live,live 200 px=0.88 qty=1.13
+2026-12-30T01:47:01.035420+00:00,cpc-btc-updown-5m-2026-12-30-0145z,B,Down,buy,0.93,0.94,1.06,0.93,-43.03,0.07,,live,live 200 px=0.06 qty=1.06
+2026-12-30T01:50:16.888701+00:00,cpc-btc-updown-5m-2026-12-30-0145z,B,Down,settle,,,1.06,1.0,,,0.0694,live,
