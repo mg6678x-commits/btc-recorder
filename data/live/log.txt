@@ -2022,3 +2022,16 @@
 15:57:00 CHECK B -1555z up ask 0.66 down ask 0.35 gap +28.1 -> no trade
 16:01:01 CHECK A -1600z up ask 0.36 down ask 0.65 gap -21.3 -> no trade
 16:02:01 CHECK B -1600z up ask 0.22 down ask 0.79 gap -31.2 -> no trade
+16:06:01 CHECK A -1605z up ask 0.55 down ask 0.46 gap +22.6 -> no trade
+16:07:01 CHECK B -1605z up ask 0.67 down ask 0.34 gap +25.1 -> no trade
+16:11:01 CHECK A -1610z up ask 0.31 down ask 0.70 gap -10.6 -> no trade
+16:12:01 CHECK B -1610z up ask 0.28 down ask 0.73 gap -49.4 -> no trade
+16:16:01 CHECK A -1615z up ask 0.44 down ask 0.57 gap -34.9 -> no trade
+16:17:01 CHECK B -1615z up ask 0.75 down ask 0.26 gap +18.8 -> no trade
+16:21:01 CHECK A -1620z up ask 0.82 down ask 0.19 gap +27.4 -> no trade
+16:22:01 CHECK B -1620z up ask 0.88 down ask 0.13 gap +65.3 -> no trade
+16:26:00 CHECK A -1625z up ask 0.69 down ask 0.33 gap +10.4 -> no trade
+16:27:00 CHECK B -1625z up ask 0.84 down ask 0.17 gap +43.3 -> no trade
+16:30:00 skip ValueError('no usable quote (target None, btc age 1s, 0.08/0.91)')
+16:31:00 CHECK A -1630z up ask 0.33 down ask 0.68 gap -41.8 -> no trade
+16:32:00 CHECK B -1630z up ask 0.29 down ask 0.72 gap -21.9 -> no trade
