@@ -356,3 +356,7 @@ time_utc,slug,rule,side,event,seen_ask,limit,shares,price,btc_gap,model_p,result
 2026-12-30T17:05:16.706600+00:00,cpc-btc-updown-5m-2026-12-30-1700z,B,Down,settle,,,1.05,1.0,,,0.0589,off,
 2026-12-30T17:27:00.836598+00:00,cpc-btc-updown-5m-2026-12-30-1725z,B,Up,buy,0.91,0.92,1.08,0.91,36.79,0.913,,off,"paper (calm market, sigma 1.25)"
 2026-12-30T17:30:16.992524+00:00,cpc-btc-updown-5m-2026-12-30-1725z,B,Up,settle,,,1.08,1.0,,,0.0911,off,
+2026-12-30T18:11:00.740378+00:00,cpc-btc-updown-5m-2026-12-30-1810z,A,Down,buy,0.92,0.93,1.07,0.9,-22.43,0.08,,live,live 200 px=0.07 qty=1.07
+2026-12-30T18:15:31.654014+00:00,cpc-btc-updown-5m-2026-12-30-1810z,A,Down,settle,,,1.07,1.0,,,0.1003,live,
+2026-12-30T18:21:00.767811+00:00,cpc-btc-updown-5m-2026-12-30-1820z,A,Up,buy,0.85,0.86,1.16,0.85,50.0,0.851,,live,live 200 px=0.86 qty=1.16
+2026-12-30T18:25:16.709563+00:00,cpc-btc-updown-5m-2026-12-30-1820z,A,Up,settle,,,1.16,1.0,,,0.1637,live,
