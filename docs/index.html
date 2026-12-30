@@ -185,8 +185,10 @@
       else if (c !== "\r") f += c;
     }
     if (f || row.length) { row.push(f); out.push(row); }
-    const h = out.shift() || [];
-    return out.filter((r) => r.length === h.length).map((r) => {
+    const h = out.shift() || [], seen = new Set();
+    return out.filter((r) => r.length === h.length).filter((r) => {   // one row per bet, even if the file repeats one
+      const k = r.slice(1).join("|"); if (seen.has(k)) return false; seen.add(k); return true;
+    }).map((r) => {
       const o = Object.fromEntries(h.map((k, i) => [k, r[i]]));
       o.stake = parseFloat(o.stake) || 0; o.pl = o.pl === "" ? null : parseFloat(o.pl); o.price = parseFloat(o.price);
       o.t = Date.parse(o.time_utc); return o;
