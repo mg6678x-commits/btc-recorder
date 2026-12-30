@@ -1599,3 +1599,19 @@
 01:47:01 BUY B Down ask 0.93 limit 0.94 filled 1.06 @ 0.93 live 200 px=0.06 qty=1.06
 01:50:16 SETTLE B Down WON P/L +0.07 day +0.38
 01:51:00 CHECK A -0150z up ask 0.61 down ask 0.40 gap +10.7 -> no trade
+01:51:37 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+01:51:37 today's P/L so far {'2026-12-30': 0.3777}
+01:52:00 CHECK B -0150z up ask 0.60 down ask 0.41 gap +12.3 -> no trade
+01:56:00 CHECK A -0155z up ask 0.52 down ask 0.49 gap +0.3 -> no trade
+01:57:00 CHECK B -0155z up ask 0.46 down ask 0.55 gap -3.4 -> no trade
+02:01:00 CHECK A -0200z up ask 0.51 down ask 0.50 gap +5.5 -> no trade
+02:02:00 CHECK B -0200z up ask 0.47 down ask 0.55 gap -16.4 -> no trade
+02:06:00 CHECK A -0205z up ask 0.49 down ask 0.52 gap -2.3 -> no trade
+02:07:00 CHECK B -0205z up ask 0.25 down ask 0.77 gap -6.5 -> no trade
+02:11:00 CHECK A -0210z up ask 0.65 down ask 0.36 gap +17.1 -> no trade
+02:12:00 CHECK B -0210z up ask 0.52 down ask 0.49 gap +14.1 -> no trade
+02:16:00 CHECK A -0215z up ask 0.76 down ask 0.25 gap +29.2 -> no trade
+02:17:00 CHECK B -0215z up ask 0.95 down ask 0.06 gap +60.4 -> B Up
+02:17:01 BUY B Up ask 0.95 limit 0.96 filled 1.04 @ 0.95 live 200 px=0.96 qty=1.04
+02:20:47 SETTLE B Up WON P/L +0.05 day +0.43
+02:21:00 CHECK A -0220z up ask 0.46 down ask 0.55 gap +2.7 -> no trade
