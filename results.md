@@ -1,6 +1,6 @@
 # Paper results
 
-Updated 2026-12-31 01:06 UTC. 6486 windows traded. No real money.
+Updated 2026-12-31 03:07 UTC. 6518 windows traded. No real money.
 Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.
 
 **Realistic** = 2s order delay, limit 1c above the price seen (else missed), full fee with no rebate. Its trade count can cover a few more windows than the first column.
@@ -17,61 +17,61 @@ Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result
 | 15m, 3 min left, 90-95c, BTC $50+ | 109 | 100 | -$0.80 | 88 | -$1.63 |  | -$1.16 | -$4.50 |
 | 5m, 4 min left, 85-95c, 08-12 UTC | 92 | 83 | +$1.71 | 69 | -$0.99 |  | +$3.56 | +$6.22 |
 | 5m, 4 min left, 60-75c, 04-08 UTC | 296 | 200 | -$0.41 | 198 | -$6.10 |  | +$13.02 | +$4.44 |
-| 5m underdog, 2 min left, 25-40c | 372 | 114 | +$1.61 | 242 | -$15.40 |  | -$12.77 | +$11.33 |
+| 5m underdog, 2 min left, 25-40c | 374 | 114 | -$0.42 | 244 | -$17.51 |  | -$16.83 | +$6.25 |
 | 5m volatility gap 3 sigma, 4 min left | 107 | 100 | +$5.22 | 85 | +$3.62 |  | +$25.49 | +$28.08 |
-| 15m momentum, 11 min left | 1215 | 745 | +$4.36 | 1029 | -$17.91 |  | +$2.83 | -$37.86 |
+| 15m momentum, 11 min left | 1219 | 748 | +$3.56 | 1033 | -$18.75 |  | +$1.15 | -$41.93 |
 | 15m fade, 1 min left | 111 | 45 | +$3.43 | 83 | +$7.27 |  | -$36.40 | -$70.11 |
-| 15m BTC-only model, 2 min left, 12c edge | 264 | 71 | +$3.26 | 192 | -$31.63 |  | +$17.80 | +$8.35 |
+| 15m BTC-only model, 2 min left, 12c edge | 265 | 71 | +$2.24 | 192 | -$31.63 |  | +$16.78 | +$7.33 |
 | 5m full model 2c edge, sell +50% / -50% | 3 | 2 | +$0.26 | 1 | +$0.32 |  | -$0.29 | -$0.29 |
-| 5m early exit, 4 min left, 85-95c, stop 30c | 559 | 494 | +$18.16 | 449 | +$11.80 |  | +$73.10 | +$89.38 |
-| 5m buy the 15c dip, sell +10% | 4442 | 3220 | -$492.73 | 3806 | -$771.18 |  | -$1394.61 | -$2120.92 |
-| JUMP, sell when bid beats model [Up] | 1722 | 1187 | -$29.41 | 1230 | -$32.72 | -$95.17 | -$97.17 | -$120.74 |
-| JUMP, sell when bid beats model [No] | 1708 | 1074 | +$0.13 | 1267 | -$20.13 | +$33.61 | +$3.97 | +$23.88 |
-| JUMP, sell when bid beats model [Both] | 2976 | 1995 | -$24.58 | 2249 | -$38.83 | -$36.61 | -$68.47 | -$92.77 |
-| JUMP, sell +50% / -50% [Up] | 1722 | 1236 | -$29.07 | 1230 | -$47.62 | -$102.97 | -$54.33 | -$108.88 |
-| JUMP, sell +50% / -50% [No] | 1708 | 1242 | -$12.58 | 1267 | -$16.32 | +$3.53 | -$16.64 | -$31.05 |
-| JUMP, sell +50% / -50% [Both] | 2976 | 2186 | -$27.41 | 2249 | -$47.43 | -$60.30 | -$15.98 | -$108.06 |
-| JUMP, hold to end [Up] | 1730 | 1358 | -$53.74 | 1237 | -$57.15 | -$164.15 | -$203.41 | -$232.86 |
-| JUMP, hold to end [No] | 1720 | 1373 | -$4.72 | 1273 | -$1.43 | +$43.64 | +$27.47 | -$23.19 |
-| JUMP, hold to end [Both] | 2992 | 2404 | -$49.78 | 2260 | -$54.06 | -$110.17 | -$144.82 | -$234.27 |
-| JUMP any second, sell when bid beats model [Up] | 3207 | 1759 | -$59.26 | 3191 | -$129.22 | -$58.41 | -$134.29 | -$209.01 |
-| JUMP any second, sell when bid beats model [No] | 3148 | 1455 | -$39.46 | 3128 | -$113.93 | -$33.60 | -$87.11 | -$91.83 |
-| JUMP any second, sell when bid beats model [Both] | 4594 | 2516 | -$65.10 | 4576 | -$149.73 | -$49.32 | -$203.19 | -$221.45 |
-| stream copy: lock at 92%+ | 4101 | 3798 | -$11.85 | 4076 | -$17.70 |  | -$59.60 | -$56.40 |
-| stream copy: 92%+ or call at 1:00 | 4838 | 4318 | -$30.09 | 4792 | -$25.53 |  | -$84.21 | -$130.35 |
+| 5m early exit, 4 min left, 85-95c, stop 30c | 566 | 501 | +$18.88 | 454 | +$12.38 |  | +$76.69 | +$92.97 |
+| 5m buy the 15c dip, sell +10% | 4463 | 3234 | -$497.07 | 3825 | -$777.67 |  | -$1403.67 | -$2140.18 |
+| JUMP, sell when bid beats model [Up] | 1730 | 1193 | -$28.95 | 1236 | -$31.18 | -$94.65 | -$98.71 | -$119.11 |
+| JUMP, sell when bid beats model [No] | 1716 | 1080 | +$1.21 | 1273 | -$19.68 | +$37.04 | +$4.74 | +$28.56 |
+| JUMP, sell when bid beats model [Both] | 2990 | 2006 | -$22.94 | 2260 | -$37.40 | -$31.89 | -$66.26 | -$85.48 |
+| JUMP, sell +50% / -50% [Up] | 1730 | 1243 | -$27.92 | 1236 | -$46.13 | -$101.77 | -$49.73 | -$103.24 |
+| JUMP, sell +50% / -50% [No] | 1716 | 1248 | -$12.02 | 1273 | -$16.59 | +$5.49 | -$17.42 | -$28.97 |
+| JUMP, sell +50% / -50% [Both] | 2990 | 2198 | -$25.55 | 2260 | -$46.72 | -$56.31 | -$12.10 | -$99.37 |
+| JUMP, hold to end [Up] | 1738 | 1365 | -$52.87 | 1243 | -$55.60 | -$163.56 | -$199.88 | -$228.62 |
+| JUMP, hold to end [No] | 1728 | 1380 | -$3.87 | 1279 | -$1.16 | +$45.24 | +$27.51 | -$19.32 |
+| JUMP, hold to end [Both] | 3006 | 2417 | -$47.63 | 2271 | -$52.82 | -$106.54 | -$137.93 | -$223.80 |
+| JUMP any second, sell when bid beats model [Up] | 3220 | 1765 | -$61.29 | 3204 | -$131.50 | -$60.56 | -$137.64 | -$216.25 |
+| JUMP any second, sell when bid beats model [No] | 3164 | 1466 | -$38.05 | 3144 | -$112.91 | -$31.82 | -$86.04 | -$86.01 |
+| JUMP any second, sell when bid beats model [Both] | 4616 | 2531 | -$64.75 | 4598 | -$149.70 | -$46.66 | -$202.07 | -$220.19 |
+| stream copy: lock at 92%+ | 4122 | 3819 | -$10.38 | 4097 | -$16.31 |  | -$52.29 | -$49.08 |
+| stream copy: 92%+ or call at 1:00 | 4862 | 4341 | -$28.58 | 4816 | -$24.21 |  | -$77.36 | -$122.84 |
 | stream copy: 92%+ and 2c under model | 0 | 0 | +$0.00 | 0 | +$0.00 |  | +$0.00 | +$0.00 |
-| SL 5m, 2 min left, fav 90-97c, no stop | 888 | 834 | +$5.35 | 713 | +$5.06 |  | +$11.72 | +$23.83 |
-| SL 5m, 2 min left, fav 90-97c, stop -10c | 883 | 617 | -$0.47 | 709 | -$2.15 |  | -$4.14 | -$0.62 |
-| SL 5m, 2 min left, fav 90-97c, stop -20c | 883 | 722 | +$3.19 | 709 | -$0.76 |  | +$9.18 | +$12.38 |
-| SL 5m, 2 min left, fav 90-97c, stop -10c + BTC crossed | 883 | 824 | +$3.50 | 709 | +$3.37 |  | -$1.48 | +$13.97 |
-| SL 5m, 2 min left, fav 90-97c, stop -10c held 10s | 883 | 744 | +$7.75 | 709 | +$3.27 |  | +$24.62 | +$34.82 |
-| SL 5m, 2 min left, fav 90-97c, stop -10c + model agrees | 883 | 798 | +$8.30 | 709 | +$3.50 |  | +$21.66 | +$37.74 |
-| SL 5m, 2 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 883 | 828 | +$4.82 | 709 | +$4.28 |  | +$7.70 | +$21.11 |
-| SL 5m, 2 min left, fav 90-97c, stop -10c, not in last 20s | 883 | 617 | -$0.50 | 709 | -$2.15 |  | -$4.30 | -$0.78 |
-| SL 5m, 3 min left, fav 90-97c, no stop | 723 | 685 | +$13.34 | 633 | +$12.74 |  | +$52.97 | +$63.17 |
-| SL 5m, 3 min left, fav 90-97c, stop -10c | 718 | 506 | +$5.38 | 630 | +$5.52 |  | +$15.23 | +$21.68 |
-| SL 5m, 3 min left, fav 90-97c, stop -20c | 718 | 599 | +$11.04 | 630 | +$8.29 |  | +$33.95 | +$50.49 |
-| SL 5m, 3 min left, fav 90-97c, stop -10c + BTC crossed | 718 | 674 | +$11.13 | 630 | +$11.86 |  | +$42.66 | +$52.29 |
-| SL 5m, 3 min left, fav 90-97c, stop -10c held 10s | 718 | 588 | +$10.81 | 630 | +$9.36 |  | +$37.36 | +$50.06 |
-| SL 5m, 3 min left, fav 90-97c, stop -10c + model agrees | 718 | 641 | +$10.06 | 630 | +$8.97 |  | +$31.56 | +$46.90 |
-| SL 5m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 718 | 678 | +$12.67 | 630 | +$11.86 |  | +$48.13 | +$59.68 |
-| SL 5m, 3 min left, fav 90-97c, stop -10c, not in last 20s | 718 | 506 | +$5.38 | 630 | +$5.52 |  | +$15.23 | +$21.68 |
-| SL 15m, 3 min left, fav 90-97c, no stop | 274 | 252 | -$3.85 | 236 | -$3.92 |  | -$25.34 | -$20.77 |
-| SL 15m, 3 min left, fav 90-97c, stop -10c | 273 | 180 | -$1.43 | 236 | -$0.63 |  | -$6.42 | -$6.61 |
-| SL 15m, 3 min left, fav 90-97c, stop -20c | 273 | 214 | -$1.69 | 236 | -$2.54 |  | -$7.60 | -$11.12 |
-| SL 15m, 3 min left, fav 90-97c, stop -10c + BTC crossed | 273 | 249 | -$1.73 | 236 | -$1.60 |  | -$14.37 | -$10.44 |
-| SL 15m, 3 min left, fav 90-97c, stop -10c held 10s | 273 | 209 | -$4.73 | 236 | -$5.05 |  | -$22.65 | -$25.80 |
-| SL 15m, 3 min left, fav 90-97c, stop -10c + model agrees | 273 | 233 | -$3.05 | 236 | -$2.67 |  | -$14.53 | -$17.52 |
-| SL 15m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 273 | 250 | -$2.62 | 236 | -$2.98 |  | -$20.12 | -$14.78 |
-| SL 15m, 3 min left, fav 90-97c, stop -10c, not in last 20s | 273 | 180 | -$1.43 | 236 | -$0.63 |  | -$6.42 | -$6.61 |
-| SL 15m, 5 min left, fav 90-97c, no stop | 299 | 289 | +$10.19 | 274 | +$10.02 |  | +$43.00 | +$49.47 |
-| SL 15m, 5 min left, fav 90-97c, stop -10c | 297 | 210 | +$3.37 | 272 | +$2.50 |  | +$7.80 | +$13.16 |
-| SL 15m, 5 min left, fav 90-97c, stop -20c | 297 | 251 | +$5.58 | 272 | +$5.15 |  | +$17.99 | +$27.40 |
-| SL 15m, 5 min left, fav 90-97c, stop -10c + BTC crossed | 297 | 282 | +$8.30 | 272 | +$7.82 |  | +$30.51 | +$39.61 |
-| SL 15m, 5 min left, fav 90-97c, stop -10c held 10s | 297 | 235 | +$2.74 | 272 | +$2.63 |  | +$3.65 | +$10.89 |
-| SL 15m, 5 min left, fav 90-97c, stop -10c + model agrees | 297 | 269 | +$7.09 | 272 | +$6.53 |  | +$23.62 | +$33.01 |
-| SL 15m, 5 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 297 | 282 | +$8.56 | 272 | +$7.68 |  | +$31.72 | +$40.90 |
-| SL 15m, 5 min left, fav 90-97c, stop -10c, not in last 20s | 297 | 210 | +$3.37 | 272 | +$2.50 |  | +$7.80 | +$13.16 |
+| SL 5m, 2 min left, fav 90-97c, no stop | 891 | 837 | +$5.62 | 716 | +$5.31 |  | +$13.06 | +$25.17 |
+| SL 5m, 2 min left, fav 90-97c, stop -10c | 886 | 620 | -$0.20 | 712 | -$1.89 |  | -$3.34 | +$0.18 |
+| SL 5m, 2 min left, fav 90-97c, stop -20c | 886 | 725 | +$3.45 | 712 | -$0.50 |  | +$9.99 | +$13.72 |
+| SL 5m, 2 min left, fav 90-97c, stop -10c + BTC crossed | 886 | 827 | +$3.77 | 712 | +$3.63 |  | -$0.14 | +$15.31 |
+| SL 5m, 2 min left, fav 90-97c, stop -10c held 10s | 886 | 747 | +$8.02 | 712 | +$3.53 |  | +$25.42 | +$36.16 |
+| SL 5m, 2 min left, fav 90-97c, stop -10c + model agrees | 886 | 801 | +$8.57 | 712 | +$3.76 |  | +$22.47 | +$39.07 |
+| SL 5m, 2 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 886 | 831 | +$5.09 | 712 | +$4.54 |  | +$9.04 | +$22.45 |
+| SL 5m, 2 min left, fav 90-97c, stop -10c, not in last 20s | 886 | 620 | -$0.23 | 712 | -$1.89 |  | -$3.50 | +$0.02 |
+| SL 5m, 3 min left, fav 90-97c, no stop | 729 | 691 | +$13.80 | 639 | +$13.18 |  | +$55.01 | +$65.45 |
+| SL 5m, 3 min left, fav 90-97c, stop -10c | 724 | 511 | +$5.61 | 636 | +$5.72 |  | +$15.70 | +$22.76 |
+| SL 5m, 3 min left, fav 90-97c, stop -20c | 724 | 605 | +$11.49 | 636 | +$8.72 |  | +$36.00 | +$52.77 |
+| SL 5m, 3 min left, fav 90-97c, stop -10c + BTC crossed | 724 | 680 | +$11.58 | 636 | +$12.30 |  | +$44.71 | +$54.57 |
+| SL 5m, 3 min left, fav 90-97c, stop -10c held 10s | 724 | 594 | +$11.27 | 636 | +$9.80 |  | +$39.40 | +$52.33 |
+| SL 5m, 3 min left, fav 90-97c, stop -10c + model agrees | 724 | 647 | +$10.52 | 636 | +$9.40 |  | +$33.61 | +$49.18 |
+| SL 5m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 724 | 684 | +$13.12 | 636 | +$12.30 |  | +$50.18 | +$61.96 |
+| SL 5m, 3 min left, fav 90-97c, stop -10c, not in last 20s | 724 | 511 | +$5.61 | 636 | +$5.72 |  | +$15.70 | +$22.76 |
+| SL 15m, 3 min left, fav 90-97c, no stop | 276 | 254 | -$3.76 | 238 | -$3.81 |  | -$24.93 | -$20.36 |
+| SL 15m, 3 min left, fav 90-97c, stop -10c | 275 | 181 | -$1.68 | 238 | -$0.86 |  | -$7.24 | -$7.88 |
+| SL 15m, 3 min left, fav 90-97c, stop -20c | 275 | 215 | -$1.94 | 238 | -$2.76 |  | -$9.00 | -$12.39 |
+| SL 15m, 3 min left, fav 90-97c, stop -10c + BTC crossed | 275 | 251 | -$1.64 | 238 | -$1.49 |  | -$13.96 | -$10.03 |
+| SL 15m, 3 min left, fav 90-97c, stop -10c held 10s | 275 | 210 | -$5.04 | 238 | -$5.35 |  | -$24.41 | -$27.44 |
+| SL 15m, 3 min left, fav 90-97c, stop -10c + model agrees | 275 | 234 | -$3.30 | 238 | -$2.89 |  | -$15.93 | -$18.79 |
+| SL 15m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 275 | 252 | -$2.54 | 238 | -$2.87 |  | -$19.71 | -$14.37 |
+| SL 15m, 3 min left, fav 90-97c, stop -10c, not in last 20s | 275 | 181 | -$1.68 | 238 | -$0.86 |  | -$7.24 | -$7.88 |
+| SL 15m, 5 min left, fav 90-97c, no stop | 301 | 291 | +$10.35 | 276 | +$10.17 |  | +$43.40 | +$50.27 |
+| SL 15m, 5 min left, fav 90-97c, stop -10c | 299 | 211 | +$3.33 | 274 | +$2.45 |  | +$7.61 | +$12.96 |
+| SL 15m, 5 min left, fav 90-97c, stop -20c | 299 | 252 | +$5.38 | 274 | +$4.93 |  | +$17.34 | +$26.44 |
+| SL 15m, 5 min left, fav 90-97c, stop -10c + BTC crossed | 299 | 284 | +$8.46 | 274 | +$7.97 |  | +$30.92 | +$40.41 |
+| SL 15m, 5 min left, fav 90-97c, stop -10c held 10s | 299 | 236 | +$2.64 | 274 | +$2.51 |  | +$3.26 | +$10.36 |
+| SL 15m, 5 min left, fav 90-97c, stop -10c + model agrees | 299 | 271 | +$7.25 | 274 | +$6.68 |  | +$24.02 | +$33.81 |
+| SL 15m, 5 min left, fav 90-97c, stop -10c + crossed + held 10s + model | 299 | 284 | +$8.72 | 274 | +$7.84 |  | +$32.12 | +$41.70 |
+| SL 15m, 5 min left, fav 90-97c, stop -10c, not in last 20s | 299 | 211 | +$3.33 | 274 | +$2.45 |  | +$7.61 | +$12.96 |
 
 ## Resting orders (we post a price and wait)
 
@@ -79,10 +79,10 @@ A fill counts only if the market moved 1c past our price. Up and down are separa
 
 | Rule | Fills | Wins | Flat $1 |
 |---|---|---|---|
-| rest: at best bid | 9477 | 4619 | -$830.40 |
-| rest: favorite 70-90c | 5113 | 3623 | -$278.41 |
-| rest: 3c under model | 9269 | 4410 | -$860.51 |
-| rest: 15m at best bid | 3244 | 1621 | -$168.70 |
+| rest: at best bid | 9522 | 4640 | -$842.59 |
+| rest: favorite 70-90c | 5135 | 3641 | -$277.29 |
+| rest: 3c under model | 9311 | 4428 | -$874.51 |
+| rest: 15m at best bid | 3260 | 1629 | -$171.90 |
 
 ## Pair bot copies (10 shares a fill)
 
@@ -90,78 +90,78 @@ Resting bids on both sides. Matched = one Up plus one Down share, which always p
 
 | Rule | Fills | $ bought | Profit | Matched pairs | Avg pair cost |
 |---|---|---|---|---|---|
-| pair bot: at best bid | 39829 | $193086.50 | -$14946.50 | 165760 | 101c |
-| pair bot: bid and 2c under | 66407 | $329010.40 | -$25080.40 | 287580 | 103c |
-| pair bot: tight balance | 32790 | $165503.10 | -$11933.10 | 145560 | 104c |
-| pair bot: all window, no balancing | 208666 | $900714.20 | -$83514.20 | 791880 | 94c |
+| pair bot: at best bid | 40024 | $194002.40 | -$15062.40 | 166560 | 102c |
+| pair bot: bid and 2c under | 66706 | $330471.30 | -$25251.30 | 288850 | 103c |
+| pair bot: tight balance | 32955 | $166328.90 | -$12018.90 | 146280 | 104c |
+| pair bot: all window, no balancing | 209659 | $904813.50 | -$84573.50 | 794920 | 94c |
 
 ## Which results to trust (realistic fills, split by time)
 
 Rules are picked after seeing the data, so a good total alone proves little, and 'holding up' is not proof. Holding up needs 30+ realistic trades, 10+ in each half of the data, and profit in both halves. Rules that share an entry (the SL stop variants) trade the same windows, so count them as one idea.
 
-Holding up so far: 22 rule(s).
+Holding up so far: 23 rule(s).
 
 | Rule | Total | 1st half trades | 1st half $ | 2nd half trades | 2nd half $ | Verdict |
 |---|---|---|---|---|---|---|
-| SL 5m, 3 min left, fav 90-97c, no stop | +$12.74 | 317 | +$9.19 | 316 | +$3.55 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | +$11.86 | 315 | +$8.68 | 315 | +$3.18 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -10c + BTC crossed | +$11.86 | 315 | +$9.00 | 315 | +$2.86 | holding up |
-| 5m early exit, 4 min left, 85-95c, stop 30c | +$11.80 | 239 | +$8.66 | 210 | +$3.15 | holding up |
-| SL 15m, 5 min left, fav 90-97c, no stop | +$10.02 | 136 | +$2.83 | 138 | +$7.19 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -10c held 10s | +$9.36 | 315 | +$3.59 | 315 | +$5.78 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -10c + model agrees | +$8.97 | 315 | +$5.56 | 315 | +$3.41 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -20c | +$8.29 | 315 | +$2.74 | 315 | +$5.55 | holding up |
-| SL 15m, 5 min left, fav 90-97c, stop -10c + BTC crossed | +$7.82 | 135 | +$2.37 | 137 | +$5.45 | holding up |
-| SL 15m, 5 min left, fav 90-97c, stop -10c + crossed + held 10s + model | +$7.68 | 135 | +$2.24 | 137 | +$5.44 | holding up |
+| SL 5m, 3 min left, fav 90-97c, no stop | +$13.18 | 317 | +$9.19 | 322 | +$3.98 | holding up |
+| 5m early exit, 4 min left, 85-95c, stop 30c | +$12.38 | 239 | +$8.66 | 215 | +$3.72 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | +$12.30 | 315 | +$8.68 | 321 | +$3.61 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -10c + BTC crossed | +$12.30 | 315 | +$9.00 | 321 | +$3.30 | holding up |
+| SL 15m, 5 min left, fav 90-97c, no stop | +$10.17 | 137 | +$2.96 | 139 | +$7.21 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -10c held 10s | +$9.80 | 315 | +$3.59 | 321 | +$6.21 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -10c + model agrees | +$9.40 | 315 | +$5.56 | 321 | +$3.85 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -20c | +$8.72 | 315 | +$2.74 | 321 | +$5.98 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -10c + BTC crossed | +$7.97 | 136 | +$2.50 | 138 | +$5.47 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -10c + crossed + held 10s + model | +$7.84 | 136 | +$2.37 | 138 | +$5.47 | holding up |
 | 15m fade, 1 min left | +$7.27 | 45 | -$28.10 | 38 | +$35.37 | watch: only one half is positive |
-| SL 15m, 5 min left, fav 90-97c, stop -10c + model agrees | +$6.53 | 135 | +$2.86 | 137 | +$3.67 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -10c, not in last 20s | +$5.52 | 315 | +$0.93 | 315 | +$4.59 | holding up |
-| SL 5m, 3 min left, fav 90-97c, stop -10c | +$5.52 | 315 | +$0.93 | 315 | +$4.59 | holding up |
-| SL 15m, 5 min left, fav 90-97c, stop -20c | +$5.15 | 135 | +$1.85 | 137 | +$3.30 | holding up |
-| SL 5m, 2 min left, fav 90-97c, no stop | +$5.06 | 378 | +$1.11 | 335 | +$3.95 | holding up |
-| SL 5m, 2 min left, fav 90-97c, stop -10c + crossed + held 10s + model | +$4.28 | 377 | +$1.44 | 332 | +$2.84 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -10c + model agrees | +$6.68 | 136 | +$2.98 | 138 | +$3.70 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -10c, not in last 20s | +$5.72 | 315 | +$0.93 | 321 | +$4.79 | holding up |
+| SL 5m, 3 min left, fav 90-97c, stop -10c | +$5.72 | 315 | +$0.93 | 321 | +$4.79 | holding up |
+| SL 5m, 2 min left, fav 90-97c, no stop | +$5.31 | 380 | +$1.21 | 336 | +$4.10 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -20c | +$4.93 | 136 | +$1.98 | 138 | +$2.96 | holding up |
+| SL 5m, 2 min left, fav 90-97c, stop -10c + crossed + held 10s + model | +$4.54 | 378 | +$1.47 | 334 | +$3.07 | holding up |
+| SL 5m, 2 min left, fav 90-97c, stop -10c + model agrees | +$3.76 | 378 | +$1.54 | 334 | +$2.21 | holding up |
+| SL 5m, 2 min left, fav 90-97c, stop -10c + BTC crossed | +$3.63 | 378 | +$0.17 | 334 | +$3.46 | holding up |
 | 5m volatility gap 3 sigma, 4 min left | +$3.62 | 41 | +$2.75 | 44 | +$0.87 | holding up |
-| SL 5m, 2 min left, fav 90-97c, stop -10c + model agrees | +$3.50 | 377 | +$1.51 | 332 | +$1.99 | holding up |
-| SL 5m, 2 min left, fav 90-97c, stop -10c + BTC crossed | +$3.37 | 377 | +$0.14 | 332 | +$3.24 | holding up |
-| SL 5m, 2 min left, fav 90-97c, stop -10c held 10s | +$3.27 | 377 | +$3.40 | 332 | -$0.13 | watch: only one half is positive |
-| SL 15m, 5 min left, fav 90-97c, stop -10c held 10s | +$2.63 | 135 | +$2.00 | 137 | +$0.63 | holding up |
-| SL 15m, 5 min left, fav 90-97c, stop -10c, not in last 20s | +$2.50 | 135 | +$0.29 | 137 | +$2.22 | holding up |
-| SL 15m, 5 min left, fav 90-97c, stop -10c | +$2.50 | 135 | +$0.29 | 137 | +$2.22 | holding up |
+| SL 5m, 2 min left, fav 90-97c, stop -10c held 10s | +$3.53 | 378 | +$3.43 | 334 | +$0.09 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -10c held 10s | +$2.51 | 136 | +$2.13 | 138 | +$0.38 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -10c, not in last 20s | +$2.45 | 136 | +$0.42 | 138 | +$2.03 | holding up |
+| SL 15m, 5 min left, fav 90-97c, stop -10c | +$2.45 | 136 | +$0.42 | 138 | +$2.03 | holding up |
 | 5m full model 2c edge, sell +50% / -50% | +$0.32 | 0 | +$0.00 | 1 | +$0.32 | unproven: under 30 trades |
-| SL 15m, 3 min left, fav 90-97c, stop -10c, not in last 20s | -$0.63 | 115 | -$0.27 | 121 | -$0.36 | losing |
-| SL 15m, 3 min left, fav 90-97c, stop -10c | -$0.63 | 115 | -$0.27 | 121 | -$0.36 | losing |
-| SL 5m, 2 min left, fav 90-97c, stop -20c | -$0.76 | 377 | +$1.10 | 332 | -$1.86 | losing |
+| SL 5m, 2 min left, fav 90-97c, stop -20c | -$0.50 | 378 | +$1.13 | 334 | -$1.63 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -10c, not in last 20s | -$0.86 | 116 | -$0.16 | 122 | -$0.70 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -10c | -$0.86 | 116 | -$0.16 | 122 | -$0.70 | losing |
 | 5m, 4 min left, 85-95c, 08-12 UTC | -$0.99 | 35 | +$1.31 | 34 | -$2.30 | losing |
-| JUMP, hold to end [No] | -$1.43 | 633 | +$2.02 | 640 | -$3.44 | losing |
-| SL 15m, 3 min left, fav 90-97c, stop -10c + BTC crossed | -$1.60 | 115 | -$0.34 | 121 | -$1.26 | losing |
+| JUMP, hold to end [No] | -$1.16 | 637 | +$3.42 | 642 | -$4.58 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -10c + BTC crossed | -$1.49 | 116 | -$0.23 | 122 | -$1.26 | losing |
 | 15m, 3 min left, 90-95c, BTC $50+ | -$1.63 | 51 | -$1.35 | 37 | -$0.28 | losing |
 | 15m, 3 min left, 90-95c, BTC $30+ | -$1.85 | 68 | +$0.13 | 67 | -$1.98 | losing |
-| SL 5m, 2 min left, fav 90-97c, stop -10c, not in last 20s | -$2.15 | 377 | +$1.50 | 332 | -$3.65 | losing |
-| SL 5m, 2 min left, fav 90-97c, stop -10c | -$2.15 | 377 | +$1.50 | 332 | -$3.65 | losing |
-| SL 15m, 3 min left, fav 90-97c, stop -20c | -$2.54 | 115 | -$1.27 | 121 | -$1.27 | losing |
-| SL 15m, 3 min left, fav 90-97c, stop -10c + model agrees | -$2.67 | 115 | -$1.96 | 121 | -$0.70 | losing |
-| SL 15m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | -$2.98 | 115 | -$1.55 | 121 | -$1.43 | losing |
-| SL 15m, 3 min left, fav 90-97c, no stop | -$3.92 | 115 | -$2.53 | 121 | -$1.39 | losing |
-| SL 15m, 3 min left, fav 90-97c, stop -10c held 10s | -$5.05 | 115 | -$1.68 | 121 | -$3.36 | losing |
+| SL 5m, 2 min left, fav 90-97c, stop -10c, not in last 20s | -$1.89 | 378 | +$1.53 | 334 | -$3.42 | losing |
+| SL 5m, 2 min left, fav 90-97c, stop -10c | -$1.89 | 378 | +$1.53 | 334 | -$3.42 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -20c | -$2.76 | 116 | -$1.16 | 122 | -$1.60 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -10c + crossed + held 10s + model | -$2.87 | 116 | -$1.44 | 122 | -$1.43 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -10c + model agrees | -$2.89 | 116 | -$1.86 | 122 | -$1.03 | losing |
+| SL 15m, 3 min left, fav 90-97c, no stop | -$3.81 | 116 | -$2.42 | 122 | -$1.38 | losing |
+| SL 15m, 3 min left, fav 90-97c, stop -10c held 10s | -$5.35 | 116 | -$1.58 | 122 | -$3.77 | losing |
 | 5m, 4 min left, 60-75c, 04-08 UTC | -$6.10 | 106 | -$3.65 | 92 | -$2.45 | losing |
 | near close underdog 5m | -$9.59 | 6 | -$6.40 | 3 | -$3.20 | unproven: under 30 trades |
-| 5m underdog, 2 min left, 25-40c | -$15.40 | 126 | +$0.18 | 116 | -$15.58 | losing |
-| JUMP, sell +50% / -50% [No] | -$16.32 | 631 | -$1.73 | 636 | -$14.59 | losing |
-| stream copy: lock at 92%+ | -$17.70 | 2035 | -$18.30 | 2041 | +$0.60 | losing |
-| 15m momentum, 11 min left | -$17.91 | 517 | -$6.75 | 512 | -$11.16 | losing |
-| JUMP, sell when bid beats model [No] | -$20.13 | 631 | -$5.10 | 636 | -$15.03 | losing |
-| stream copy: 92%+ or call at 1:00 | -$25.53 | 2380 | -$30.24 | 2412 | +$4.71 | losing |
+| stream copy: lock at 92%+ | -$16.31 | 2043 | -$17.65 | 2054 | +$1.35 | losing |
+| JUMP, sell +50% / -50% [No] | -$16.59 | 634 | -$1.82 | 639 | -$14.77 | losing |
+| 5m underdog, 2 min left, 25-40c | -$17.51 | 127 | -$0.86 | 117 | -$16.65 | losing |
+| 15m momentum, 11 min left | -$18.75 | 519 | -$8.86 | 514 | -$9.90 | losing |
+| JUMP, sell when bid beats model [No] | -$19.68 | 634 | -$5.63 | 639 | -$14.06 | losing |
+| stream copy: 92%+ or call at 1:00 | -$24.21 | 2391 | -$28.58 | 2425 | +$4.37 | losing |
+| JUMP, sell when bid beats model [Up] | -$31.18 | 593 | -$30.23 | 643 | -$0.95 | losing |
 | 15m BTC-only model, 2 min left, 12c edge | -$31.63 | 101 | -$23.25 | 91 | -$8.38 | losing |
-| JUMP, sell when bid beats model [Up] | -$32.72 | 590 | -$30.25 | 640 | -$2.48 | losing |
-| JUMP, sell when bid beats model [Both] | -$38.83 | 1090 | -$24.02 | 1159 | -$14.81 | losing |
-| JUMP, sell +50% / -50% [Both] | -$47.43 | 1090 | -$21.79 | 1159 | -$25.64 | losing |
-| JUMP, sell +50% / -50% [Up] | -$47.62 | 590 | -$31.08 | 640 | -$16.54 | losing |
-| JUMP, hold to end [Both] | -$54.06 | 1095 | -$27.50 | 1165 | -$26.56 | losing |
-| JUMP, hold to end [Up] | -$57.15 | 594 | -$43.50 | 643 | -$13.64 | losing |
-| JUMP any second, sell when bid beats model [No] | -$113.93 | 1584 | -$46.63 | 1544 | -$67.30 | losing |
-| JUMP any second, sell when bid beats model [Up] | -$129.22 | 1589 | -$84.81 | 1602 | -$44.41 | losing |
-| JUMP any second, sell when bid beats model [Both] | -$149.73 | 2277 | -$84.44 | 2299 | -$65.29 | losing |
-| 5m buy the 15c dip, sell +10% | -$771.18 | 1884 | -$347.11 | 1922 | -$424.07 | losing |
+| JUMP, sell when bid beats model [Both] | -$37.40 | 1096 | -$24.53 | 1164 | -$12.87 | losing |
+| JUMP, sell +50% / -50% [Up] | -$46.13 | 593 | -$31.07 | 643 | -$15.06 | losing |
+| JUMP, sell +50% / -50% [Both] | -$46.72 | 1096 | -$21.87 | 1164 | -$24.85 | losing |
+| JUMP, hold to end [Both] | -$52.82 | 1102 | -$26.45 | 1169 | -$26.37 | losing |
+| JUMP, hold to end [Up] | -$55.60 | 597 | -$43.85 | 646 | -$11.75 | losing |
+| JUMP any second, sell when bid beats model [No] | -$112.91 | 1592 | -$47.75 | 1552 | -$65.15 | losing |
+| JUMP any second, sell when bid beats model [Up] | -$131.50 | 1596 | -$83.69 | 1608 | -$47.81 | losing |
+| JUMP any second, sell when bid beats model [Both] | -$149.70 | 2287 | -$85.62 | 2311 | -$64.07 | losing |
+| 5m buy the 15c dip, sell +10% | -$777.67 | 1893 | -$346.88 | 1932 | -$430.79 | losing |
 
 ## Combos (several rules at once, one bet per window)
 
@@ -169,9 +169,9 @@ The first rule listed gets the window when more than one fires. Biggest drop = l
 
 | Combo | Fill | Trades | Wins | Profit $1 | Biggest drop | Lowest |
 |---|---|---|---|---|---|---|
-| COMBO: 5m underdog, else early exit | simple | 901 | 588 | +$23.79 | -$22.24 | -$2.64 |
-| COMBO: 5m underdog, else early exit | realistic | 673 | 444 | -$1.11 | -$26.50 | -$4.88 |
-| COMBO + pause underdog 1h after 6 losses | simple | 889 | 584 | +$23.21 | -$20.21 | -$2.64 |
-| COMBO + pause underdog 1h after 6 losses | realistic | 665 | 444 | +$4.88 | -$27.06 | -$1.62 |
-| COMBO + no underdog 06-12 UTC (1-7 AM ET) | simple | 831 | 575 | +$45.76 | -$15.30 | -$2.64 |
-| COMBO + no underdog 06-12 UTC (1-7 AM ET) | realistic | 625 | 437 | +$23.51 | -$14.90 | -$1.62 |
+| COMBO: 5m underdog, else early exit | simple | 910 | 595 | +$22.48 | -$22.24 | -$2.64 |
+| COMBO: 5m underdog, else early exit | realistic | 680 | 449 | -$2.64 | -$26.50 | -$4.88 |
+| COMBO + pause underdog 1h after 6 losses | simple | 898 | 591 | +$21.90 | -$20.21 | -$2.64 |
+| COMBO + pause underdog 1h after 6 losses | realistic | 672 | 449 | +$3.34 | -$27.06 | -$1.62 |
+| COMBO + no underdog 06-12 UTC (1-7 AM ET) | simple | 840 | 582 | +$44.45 | -$15.30 | -$2.64 |
+| COMBO + no underdog 06-12 UTC (1-7 AM ET) | realistic | 632 | 442 | +$21.97 | -$14.90 | -$1.62 |
