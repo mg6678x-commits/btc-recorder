@@ -2796,3 +2796,15 @@
 17:47:00 CHECK B -1745z up ask 0.25 down ask 0.76 gap -22.0 -> no trade
 17:51:00 CHECK A -1750z up ask 0.38 down ask 0.63 gap -24.6 -> no trade
 17:52:00 CHECK B -1750z up ask 0.45 down ask 0.56 gap -24.8 -> no trade
+17:56:00 CHECK A -1755z up ask 0.17 down ask 0.84 gap -26.2 -> no trade
+17:57:00 CHECK B -1755z up ask 0.12 down ask 0.89 gap -66.5 -> no trade
+18:01:00 CHECK A -1800z up ask 0.80 down ask 0.21 gap +26.1 -> no trade
+18:02:00 CHECK B -1800z up ask 0.87 down ask 0.14 gap +54.4 -> no trade
+18:06:00 CHECK A -1805z up ask 0.42 down ask 0.59 gap +0.7 -> no trade
+18:07:00 CHECK B -1805z up ask 0.64 down ask 0.37 gap +5.3 -> no trade
+18:11:00 CHECK A -1810z up ask 0.45 down ask 0.56 gap +5.2 -> no trade
+18:12:00 CHECK B -1810z up ask 0.65 down ask 0.36 gap +5.8 -> no trade
+18:16:00 CHECK A -1815z up ask 0.38 down ask 0.63 gap -7.2 -> no trade
+18:17:00 CHECK B -1815z up ask 0.61 down ask 0.40 gap -8.6 -> no trade
+18:21:00 CHECK A -1820z up ask 0.90 down ask 0.11 gap +25.0 -> A Up
+18:21:00 BUY A Up ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (calm market, sigma 1.21)
