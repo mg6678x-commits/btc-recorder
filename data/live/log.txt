@@ -2955,3 +2955,18 @@
 23:26:00 CHECK A -2325z up ask 0.21 down ask 0.80 gap -18.5 -> no trade
 23:27:00 CHECK B -2325z up ask 0.11 down ask 0.90 gap -44.1 -> B Down
 23:27:00 BUY B Down ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (rule B is paper only)
+23:27:39 SELL B Down bid 0.62 filled 1.09 @ 0.62 P/L -0.33 paper (rule B is paper only)
+23:31:00 CHECK A -2330z up ask 0.58 down ask 0.43 gap -0.9 -> no trade
+23:32:00 CHECK B -2330z up ask 0.56 down ask 0.46 gap +8.4 -> no trade
+23:36:00 CHECK A -2335z up ask 0.68 down ask 0.33 gap +16.7 -> no trade
+23:37:00 CHECK B -2335z up ask 0.42 down ask 0.59 gap -15.4 -> no trade
+23:41:01 CHECK A -2340z up ask 0.48 down ask 0.53 gap -1.2 -> no trade
+23:42:01 CHECK B -2340z up ask 0.72 down ask 0.30 gap +3.1 -> no trade
+23:46:01 CHECK A -2345z up ask 0.56 down ask 0.45 gap +14.1 -> no trade
+23:47:01 CHECK B -2345z up ask 0.63 down ask 0.38 gap +7.3 -> no trade
+23:50:00 skip ValueError('no usable quote (target None, btc age 1s, 0.68/0.69)')
+23:51:00 CHECK A -2350z up ask 0.75 down ask 0.26 gap +48.7 -> no trade
+23:52:00 CHECK B -2350z up ask 0.76 down ask 0.25 gap +24.5 -> no trade
+23:55:00 skip ValueError('no usable quote (target 49340.03, btc age 0s, 0.0/1.0)')
+23:56:00 CHECK A -2355z up ask 0.69 down ask 0.32 gap +10.2 -> no trade
+23:57:00 CHECK B -2355z up ask 0.40 down ask 0.61 gap +1.9 -> no trade
