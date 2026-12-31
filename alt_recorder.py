@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Record Polymarket US 5-minute up/down prices for the other coins (Dec 29 2026).
-Places no trades, needs no keys. Same idea as recorder.py (BTC), every 2 seconds.
+"""Record Polymarket US up/down prices for the other coins (Dec 29 2026; 15-minute and 1-hour added Dec 31).
+Places no trades, needs no keys. Same idea as recorder.py (BTC).
 
-Coins: ETH, SOL, XRP, BNB, DOGE, HYPE, ZEC.
-Writes data/alts/YYYY-MM-DD.csv:
-  time, coin, slug, seconds_left, bid, ask, bid_depth, ask_depth, price, price_time, price_to_beat
+Coins: ETH, SOL, XRP, BNB, DOGE, HYPE, ZEC: 5-minute (every 2 s), 15-minute (every 4 s), 1-hour (every 10 s).
+BTC: 1-hour only (recorder.py already has BTC 5m and 15m).
+Writes data/alts/multi-YYYY-MM-DD.csv (before Dec 31: data/alts/YYYY-MM-DD.csv, 5-minute only, no minutes column):
+  time, coin, minutes, slug, seconds_left, bid, ask, bid_depth, ask_depth, price, price_time, price_to_beat
 """
 import csv
 import json
@@ -16,7 +17,9 @@ from datetime import datetime, timezone
 
 GATEWAY = "https://gateway.polymarket.us"
 COINS = os.environ.get("ALT_COINS", "eth,sol,xrp,bnb,doge,hype,zec").split(",")
-FIELDS = ["time", "coin", "slug", "seconds_left", "bid", "ask", "bid_depth", "ask_depth", "price", "price_time",
+WINDOWS = {5: 1, 15: 2, 60: 5}      # minutes -> record every Nth 2-second tick
+BTC_WINDOWS = (60,)
+FIELDS = ["time", "coin", "minutes", "slug", "seconds_left", "bid", "ask", "bid_depth", "ask_depth", "price", "price_time",
           "price_to_beat"]
 STEP = float(os.environ.get("ALT_STEP", "2"))
 
@@ -36,10 +39,13 @@ prices = {}          # coin -> (price, time) latest 1-second close
 last_price_pull = {}
 
 
-def coin_row(coin, tick):
-    start = int(tick) // 300 * 300
-    slug = f"cpc{coin}-{coin}-updown-5m-{utc(start, '%Y-%m-%d-%H%Mz')}"
-    row = dict(time=round(tick, 2), coin=coin, slug=slug, seconds_left=round(start + 300 - tick, 1))
+def coin_row(coin, tick, minutes=5):
+    secs = minutes * 60
+    start = int(tick) // secs * secs
+    prefix = "cpc-btc" if coin == "btc" else f"cpc{coin}-{coin}"
+    label = "1h" if minutes == 60 else f"{minutes}m"
+    slug = f"{prefix}-updown-{label}-{utc(start, '%Y-%m-%d-%H%Mz')}"
+    row = dict(time=round(tick, 2), coin=coin, minutes=minutes, slug=slug, seconds_left=round(start + secs - tick, 1))
     try:
         if tick - last_price_pull.get(coin, 0) >= 2:
             s = get(f"/v1/asset-prices/history?assets=crypto:{coin}&from={int(tick) - 8}&bucket=ASSET_PRICE_BUCKET_1S")
@@ -67,20 +73,24 @@ def coin_row(coin, tick):
 def main():
     os.makedirs("data/alts", exist_ok=True)
     end = time.time() + float(os.environ.get("RUN_SECONDS", 10**9))
-    pool = ThreadPoolExecutor(len(COINS))
-    print("recording", COINS, flush=True)
+    pool = ThreadPoolExecutor(32)
+    print("recording", COINS, WINDOWS, "+ btc", BTC_WINDOWS, flush=True)
+    i = 0
     while time.time() < end:
         tick = time.time()
-        rows = list(pool.map(lambda c: coin_row(c, tick), COINS))
-        path = f"data/alts/{utc(tick, '%Y-%m-%d')}.csv"
+        tasks = [(c, m) for m, every in WINDOWS.items() if i % every == 0 for c in COINS]
+        tasks += [("btc", m) for m in BTC_WINDOWS if i % WINDOWS.get(m, 1) == 0]
+        i += 1
+        rows = list(pool.map(lambda cm: coin_row(cm[0], tick, cm[1]), tasks))
+        path = f"data/alts/multi-{utc(tick, '%Y-%m-%d')}.csv"
         new = not os.path.exists(path)
         with open(path, "a", newline="") as f:
             w = csv.DictWriter(f, FIELDS)
             if new:
                 w.writeheader()
             w.writerows(rows)
-        if len(targets) > 500:
-            for k in list(targets)[:250]:
+        if len(targets) > 2000:
+            for k in list(targets)[:1000]:
                 targets.pop(k, None)
         time.sleep(max(0, STEP - (time.time() - tick)))
 
