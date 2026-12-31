@@ -96,6 +96,35 @@ def day_pl_so_far():
     return {today: round(tot, 4)} if tot else {}
 
 
+def window_end(slug):
+    """End of a market's 5 minutes, from its name (cpc-btc-updown-5m-2026-12-30-0740z)."""
+    d = datetime.strptime(slug[-16:], "%Y-%m-%d-%H%Mz").replace(tzinfo=timezone.utc)
+    return d.timestamp() + 300
+
+
+def unfinished():
+    """Dec 31 2026 (user OK): bets an earlier run bought but never wrote a result for, because the run ended
+    first. Only the result gets recorded (at the time the market ended); nothing is bought or sold."""
+    held = {}
+    try:
+        with open(TRADES) as f:
+            for r in csv.DictReader(f):
+                k = (r.get("mode"), r.get("slug"))
+                try:
+                    if r["event"] == "buy" and float(r["shares"] or 0) > 0 and r["price"]:
+                        held[k] = dict(slug=r["slug"], side=r["side"], shares=float(r["shares"]), cost=float(r["price"]),
+                                       rule=r["rule"], mode=r["mode"], ended=window_end(r["slug"]))
+                    elif r["event"] == "sell" and k in held:
+                        held[k]["shares"] = round(held[k]["shares"] - float(r["shares"] or 0), 2)
+                    elif r["event"] == "settle":
+                        held.pop(k, None)
+                except (KeyError, ValueError):
+                    continue
+    except FileNotFoundError:
+        pass
+    return [p for p in held.values() if p["shares"] > 0.001 and p["mode"] in ("live", "off")]
+
+
 def gw(path, timeout=3):
     r = S.get(GATEWAY + path, timeout=timeout)
     r.raise_for_status()
@@ -220,13 +249,15 @@ def main():
     t_end = time.time() + RUN_SECONDS
     win = None            # current window state
     hist = []             # (t, mid, btc) for the 60 s move
-    pending = []          # held positions waiting for settlement: dict(slug, side, shares, cost, rule)
+    pending = unfinished()   # held positions waiting for settlement: dict(slug, side, shares, cost, rule)
+    if pending:
+        log("bets from earlier runs still missing a result:", ", ".join(p["slug"][-16:] for p in pending))
     day_pl = day_pl_so_far()   # UTC day -> realised P/L ($), including earlier runs today
     if day_pl:
         log("today's P/L so far", day_pl)
     first = True
     while time.time() < t_end:
-        if os.path.exists(STOP_FILE) and not (win and win.get("pos")) and not pending:
+        if os.path.exists(STOP_FILE) and not (win and win.get("pos")) and all("ended" in p for p in pending):
             log("restart asked for and no open position: stopping")
             break
         tick = time.time()
@@ -346,12 +377,15 @@ def main():
                 continue
             won = v if pos["side"] == "Up" else 1 - v
             pl = pos["shares"] * (won - pos["cost"]) - FEE * pos["shares"] * pos["cost"] * (1 - pos["cost"])
-            day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            if not pos.get("paper"):
+            when = datetime.fromtimestamp(pos["ended"], timezone.utc) if "ended" in pos else datetime.now(timezone.utc)
+            day = when.strftime("%Y-%m-%d")
+            if pos.get("mode", MODE) == MODE and not pos.get("paper"):
                 day_pl[day] = day_pl.get(day, 0) + pl
+            extra = {"mode": pos["mode"], "time_utc": when.isoformat(), "note": "result added after a restart"} \
+                if "ended" in pos else {"mode": "off"} if pos.get("paper") else {}
             record(slug=pos["slug"], rule=pos["rule"], side=pos["side"], event="settle", shares=pos["shares"],
-                   price=won, result=round(pl, 4), **({"mode": "off"} if pos.get("paper") else {}))
-            log("SETTLE", pos["rule"], pos["side"], f"{'WON' if won else 'LOST'} P/L {pl:+.2f} day {day_pl[day]:+.2f}")
+                   price=won, result=round(pl, 4), **extra)
+            log("SETTLE", pos["rule"], pos["side"], f"{'WON' if won else 'LOST'} P/L {pl:+.2f} day {day_pl.get(day, 0):+.2f}")
             pending.remove(pos)
         time.sleep(max(0.05, 1 - (time.time() - tick)))
     if win and win.get("pos"):
