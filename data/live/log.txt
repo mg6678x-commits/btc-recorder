@@ -2882,3 +2882,22 @@
 20:57:00 CHECK B -2055z up ask 0.71 down ask 0.30 gap +7.8 -> no trade
 20:57:06 SETTLE B Down WON P/L +0.07 day +1.27
 20:57:07 restart asked for and no open position: stopping
+20:57:10 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+20:57:10 bets from earlier runs still missing a result: 2026-12-28-1850z, 2026-12-29-1655z, 2026-12-30-0740z, 2026-12-31-0700z
+20:57:10 today's P/L so far {'2026-12-31': 1.2718}
+20:57:11 SETTLE A Down WON P/L +0.13 day +0.00
+20:57:11 SETTLE B Down WON P/L +0.05 day +0.00
+20:57:11 SETTLE A Up WON P/L +0.16 day +0.16
+20:57:11 SETTLE B Down WON P/L +0.05 day +1.27
+21:01:00 CHECK A -2100z up ask 0.77 down ask 0.24 gap +45.3 -> no trade
+21:02:00 CHECK B -2100z up ask 0.65 down ask 0.36 gap +29.2 -> no trade
+21:06:00 CHECK A -2105z up ask 0.39 down ask 0.62 gap +3.9 -> no trade
+21:07:00 CHECK B -2105z up ask 0.63 down ask 0.38 gap -4.7 -> no trade
+21:11:00 CHECK A -2110z up ask 0.17 down ask 0.84 gap -25.2 -> no trade
+21:12:00 CHECK B -2110z up ask 0.35 down ask 0.67 gap -31.1 -> no trade
+21:16:00 CHECK A -2115z up ask 0.57 down ask 0.44 gap +2.0 -> no trade
+21:17:00 CHECK B -2115z up ask 0.38 down ask 0.63 gap +5.9 -> no trade
+21:21:01 CHECK A -2120z up ask 0.97 down ask 0.04 gap +43.4 -> no trade
+21:22:01 CHECK B -2120z up ask 0.99 down ask 0.02 gap +111.9 -> no trade
+21:26:01 CHECK A -2125z up ask 0.38 down ask 0.63 gap -25.8 -> no trade
+21:27:01 CHECK B -2125z up ask 0.26 down ask 0.75 gap -11.1 -> no trade
