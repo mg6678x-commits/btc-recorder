@@ -2286,3 +2286,19 @@
 01:07:00 CHECK B -0105z up ask 0.15 down ask 0.86 gap -94.4 -> no trade
 01:11:00 CHECK A -0110z up ask 0.71 down ask 0.30 gap +22.2 -> no trade
 01:12:00 CHECK B -0110z up ask 0.68 down ask 0.33 gap +60.8 -> no trade
+01:13:18 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+01:13:18 today's P/L so far {'2026-12-31': 0.2871}
+01:16:00 CHECK A -0115z up ask 0.84 down ask 0.17 gap +68.4 -> no trade
+01:17:00 CHECK B -0115z up ask 0.87 down ask 0.14 gap +100.9 -> no trade
+01:21:00 CHECK A -0120z up ask 0.52 down ask 0.49 gap -14.9 -> no trade
+01:22:00 CHECK B -0120z up ask 0.13 down ask 0.88 gap -48.3 -> no trade
+01:26:00 CHECK A -0125z up ask 0.55 down ask 0.46 gap -18.6 -> no trade
+01:27:00 CHECK B -0125z up ask 0.62 down ask 0.39 gap +23.5 -> no trade
+01:31:00 CHECK A -0130z up ask 0.13 down ask 0.88 gap -56.2 -> A Down
+01:31:01 BUY A Down ask 0.88 limit 0.89 filled 0.0 @ None live 200 px=0.11 qty=1.12
+01:32:00 CHECK B -0130z up ask 0.02 down ask 0.99 gap -176.2 -> no trade
+01:36:00 CHECK A -0135z up ask 0.44 down ask 0.57 gap -23.5 -> no trade
+01:37:00 CHECK B -0135z up ask 0.42 down ask 0.59 gap -11.4 -> no trade
+01:41:00 CHECK A -0140z up ask 0.30 down ask 0.71 gap -35.3 -> no trade
+01:42:00 CHECK B -0140z up ask 0.08 down ask 0.93 gap -54.3 -> B Down
+01:42:00 BUY B Down ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (rule B is paper only)
