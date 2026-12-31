@@ -2648,3 +2648,18 @@
 12:47:00 CHECK B -1245z up ask 0.43 down ask 0.58 gap -7.0 -> no trade
 12:51:00 CHECK A -1250z up ask 0.67 down ask 0.34 gap +6.1 -> no trade
 12:52:00 CHECK B -1250z up ask 0.45 down ask 0.56 gap -1.7 -> no trade
+12:53:58 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+12:53:58 today's P/L so far {'2026-12-31': 1.0644}
+12:56:00 CHECK A -1255z up ask 0.49 down ask 0.52 gap +7.7 -> no trade
+12:57:00 CHECK B -1255z up ask 0.68 down ask 0.34 gap +11.3 -> no trade
+13:01:00 CHECK A -1300z up ask 0.77 down ask 0.24 gap +37.5 -> no trade
+13:02:00 CHECK B -1300z up ask 0.83 down ask 0.18 gap +20.9 -> no trade
+13:06:00 CHECK A -1305z up ask 0.50 down ask 0.51 gap +0.3 -> no trade
+13:07:00 CHECK B -1305z up ask 0.53 down ask 0.48 gap -5.4 -> no trade
+13:11:00 CHECK A -1310z up ask 0.51 down ask 0.50 gap -8.2 -> no trade
+13:12:00 CHECK B -1310z up ask 0.43 down ask 0.58 gap -18.3 -> no trade
+13:16:00 CHECK A -1315z up ask 0.94 down ask 0.08 gap +69.7 -> A Up
+13:16:00 BUY A Up ask 0.94 limit 0.95 filled 1.05 @ 0.94 paper (calm market, sigma 1.04)
+13:19:03 SELL A Up bid 0.17 filled 1.05 @ 0.17 P/L -0.82 paper (rule B is paper only)
+13:21:00 CHECK A -1320z up ask 0.50 down ask 0.51 gap -11.9 -> no trade
+13:22:00 CHECK B -1320z up ask 0.74 down ask 0.27 gap +11.4 -> no trade
