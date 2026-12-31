@@ -2818,3 +2818,19 @@
 18:40:31 SETTLE A Down WON P/L +0.15 day +1.27
 18:41:00 CHECK A -1840z up ask 0.59 down ask 0.42 gap +1.2 -> no trade
 18:42:00 CHECK B -1840z up ask 0.80 down ask 0.21 gap +15.5 -> no trade
+18:44:15 start mode=live keys=yes stake=$1.0 daily_stop=$5.0
+18:44:15 today's P/L so far {'2026-12-31': 1.2718}
+18:46:01 CHECK A -1845z up ask 0.28 down ask 0.73 gap -24.7 -> no trade
+18:47:01 CHECK B -1845z up ask 0.28 down ask 0.73 gap -27.2 -> no trade
+18:50:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-31-18
+18:51:00 CHECK A -1850z up ask 0.70 down ask 0.31 gap +15.3 -> no trade
+18:52:00 CHECK B -1850z up ask 0.50 down ask 0.51 gap +10.3 -> no trade
+18:56:00 CHECK A -1855z up ask 0.37 down ask 0.64 gap -13.2 -> no trade
+18:57:00 CHECK B -1855z up ask 0.25 down ask 0.76 gap -11.6 -> no trade
+19:00:00 skip ValueError('no usable quote (target None, btc age 1s, 0.36/0.38)')
+19:01:00 CHECK A -1900z up ask 0.55 down ask 0.46 gap -8.5 -> no trade
+19:02:00 CHECK B -1900z up ask 0.76 down ask 0.25 gap +4.3 -> no trade
+19:06:00 CHECK A -1905z up ask 0.28 down ask 0.73 gap -18.0 -> no trade
+19:07:00 CHECK B -1905z up ask 0.18 down ask 0.83 gap -27.2 -> no trade
+19:11:00 CHECK A -1910z up ask 0.29 down ask 0.72 gap -13.8 -> no trade
+19:12:00 CHECK B -1910z up ask 0.03 down ask 0.98 gap -34.0 -> no trade
