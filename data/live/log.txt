@@ -2756,3 +2756,16 @@
 16:17:00 CHECK B -1615z up ask 0.25 down ask 0.76 gap -31.3 -> no trade
 16:21:00 CHECK A -1620z up ask 0.63 down ask 0.38 gap +3.4 -> no trade
 16:22:00 CHECK B -1620z up ask 0.27 down ask 0.74 gap -42.1 -> no trade
+16:26:00 CHECK A -1625z up ask 0.55 down ask 0.46 gap +17.0 -> no trade
+16:27:00 CHECK B -1625z up ask 0.61 down ask 0.40 gap +5.3 -> no trade
+16:31:00 CHECK A -1630z up ask 0.28 down ask 0.73 gap -38.1 -> no trade
+16:32:00 CHECK B -1630z up ask 0.84 down ask 0.17 gap -0.9 -> no trade
+16:36:00 CHECK A -1635z up ask 0.22 down ask 0.79 gap -11.7 -> no trade
+16:37:00 CHECK B -1635z up ask 0.04 down ask 0.97 gap -112.8 -> no trade
+16:41:00 CHECK A -1640z up ask 0.58 down ask 0.43 gap +7.9 -> no trade
+16:42:00 CHECK B -1640z up ask 0.27 down ask 0.74 gap -9.3 -> no trade
+16:46:00 CHECK A -1645z up ask 0.31 down ask 0.70 gap -49.2 -> no trade
+16:47:00 CHECK B -1645z up ask 0.36 down ask 0.65 gap -40.2 -> no trade
+16:51:00 CHECK A -1650z up ask 0.75 down ask 0.26 gap +26.1 -> no trade
+16:52:00 CHECK B -1650z up ask 0.07 down ask 0.95 gap -111.7 -> B Down
+16:52:00 BUY B Down ask 0.95 limit 0.96 filled 1.04 @ 0.95 paper (rule B is paper only)
