@@ -2552,3 +2552,18 @@
 09:30:17 SETTLE A Down WON P/L +0.10 day +0.94
 09:31:01 CHECK A -0930z up ask 0.25 down ask 0.77 gap -47.3 -> no trade
 09:32:01 CHECK B -0930z up ask 0.80 down ask 0.21 gap +22.2 -> no trade
+09:35:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2026-12-31-09
+09:36:00 CHECK A -0935z up ask 0.62 down ask 0.39 gap +21.1 -> no trade
+09:37:00 CHECK B -0935z up ask 0.81 down ask 0.20 gap +16.9 -> no trade
+09:41:00 CHECK A -0940z up ask 0.47 down ask 0.54 gap +30.2 -> no trade
+09:42:00 CHECK B -0940z up ask 0.20 down ask 0.81 gap -23.7 -> no trade
+09:46:00 CHECK A -0945z up ask 0.55 down ask 0.46 gap -1.7 -> no trade
+09:47:00 CHECK B -0945z up ask 0.34 down ask 0.67 gap -1.0 -> no trade
+09:51:00 CHECK A -0950z up ask 0.82 down ask 0.19 gap +29.7 -> no trade
+09:52:00 CHECK B -0950z up ask 0.90 down ask 0.11 gap +49.7 -> B Up
+09:52:00 BUY B Up ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (rule B is paper only)
+09:55:16 SETTLE B Up WON P/L +0.10 day +0.94
+09:56:00 CHECK A -0955z up ask 0.42 down ask 0.59 gap -9.3 -> no trade
+09:57:00 CHECK B -0955z up ask 0.27 down ask 0.74 gap -20.8 -> no trade
+10:01:00 CHECK A -1000z up ask 0.36 down ask 0.65 gap -4.9 -> no trade
+10:02:00 CHECK B -1000z up ask 0.69 down ask 0.32 gap +20.9 -> no trade
