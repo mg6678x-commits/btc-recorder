@@ -94,7 +94,7 @@
                   box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s; }
   .switch input:checked { background: var(--paper); }
   .switch input:checked::after { left: 21px; }
-  .nopaper .papercol, .nopaper #papercard, .noconf .confcol { display: none; }
+  .nopaper .papercol, .nopaper #papercard, .noconf .confcol, [hidden].papercol { display: none; }
   .nopaper .cards { grid-template-columns: 1fr; }
   @media (max-width: 380px) { .card .big { font-size: 22px; } td { font-size: 13px; } }
 </style>
@@ -155,6 +155,16 @@
         </table>
       </div>
       <div class="msg" id="formmsg"></div>
+    </div>
+
+    <div class="papercol" id="ideabox" hidden>
+      <h2>Tennis ideas on trial <span class="sub">· paper, since Jan 1, 6 PM</span></h2>
+      <div class="panel" style="padding:4px 6px">
+        <table>
+          <thead><tr><th>Idea</th><th class="n">Won</th><th class="n">$1 a bet</th><th class="n confcol">Confident</th></tr></thead>
+          <tbody id="ideas"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="papercol" id="lastbox">
@@ -442,17 +452,21 @@
     } catch { $("formmsg").textContent = "No results saved yet. Tap ↻ to check again."; }
     if (rows.length) render();
   }
+  function formRow(name, g, rule, note) {          // one line: won, $1 a bet, sized by confidence
+    const tr = el("tr", rule ? "pick" + (bot === FORM ? " sel" : "") : ""), a = el("td", "", name), b = el("td", "n"), c = el("td", "n"), e = el("td", "n confcol");
+    if (note != null) a.append(el("div", "sub", note));
+    if (g && g.bets) {
+      b.append(el("span", "", Math.round(100 * g.won / g.bets) + "%"), el("div", "sub", g.bets + (g.bets === 1 ? " bet" : " bets")));
+      c.append(el("span", tone(g.profit), money(g.profit)), el("div", "sub", (g.profit < 0 ? "−" : "+") + Math.abs(100 * g.profit / g.bets).toFixed(1) + "%"));
+      if (g.conf_staked) e.append(el("span", tone(g.conf), money(g.conf)), el("div", "sub", (g.conf < 0 ? "−" : "+") + Math.abs(100 * g.conf / g.conf_staked).toFixed(1) + "%")); else e.append(el("span", "sub", "—"));
+    } else for (const q of [b, c, e]) q.append(el("span", "sub", "—"));
+    tr.append(a, b, c, e); if (rule) tr.addEventListener("click", () => pick(FORM)); return tr;
+  }
   function formOverview() {
+    const ib = $("ideas"), list = (formData && formData.ideas) || []; ib.replaceChildren(...list.map((g) => formRow(g.name, g))); $("ideabox").hidden = !list.length;
     const tb = $("forms"), d = formData, live = (k, s) => tstreamData && tstreamData[k] && tstreamData[k].delays[s]; tb.replaceChildren();
     for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs], ["Lessons version", d && d.lessons], ["Opponent back from a break", d && d.rust], ["Taught on our own data", d && d.own], ["Our own data + lessons", d && d.own_lessons], ["With court speed", d && d.court], ["Picky version", d && d.picky], ["Live stream, bought in 0.2 s", live("any", "0.2")], ["Same bets, 1 minute later", live("any", "60")], ["Live stream, game just ended", live("fresh", "0.2")], ["Live stream, our own data", live("own", "0.2")], ["Live stream, points + server", live("points", "0.2")]]) {
-      const tr = el("tr", rule ? "pick" + (bot === FORM ? " sel" : "") : ""), a = el("td", "", name), b = el("td", "n"), c = el("td", "n"), e = el("td", "n confcol");
-      if (rule) a.append(el("div", "sub", !d ? "" : "saved " + ago(d.updated * 1000)));
-      if (g && g.bets) {
-        b.append(el("span", "", Math.round(100 * g.won / g.bets) + "%"), el("div", "sub", g.bets + (g.bets === 1 ? " bet" : " bets")));
-        c.append(el("span", tone(g.profit), money(g.profit)), el("div", "sub", (g.profit < 0 ? "−" : "+") + Math.abs(100 * g.profit / g.bets).toFixed(1) + "%"));
-        if (g.conf_staked) e.append(el("span", tone(g.conf), money(g.conf)), el("div", "sub", (g.conf < 0 ? "−" : "+") + Math.abs(100 * g.conf / g.conf_staked).toFixed(1) + "%")); else e.append(el("span", "sub", "—"));
-      } else for (const q of [b, c, e]) q.append(el("span", "sub", "—"));
-      tr.append(a, b, c, e); if (rule) tr.addEventListener("click", () => pick(FORM)); tb.append(tr);
+      tb.append(formRow(name, g, rule, rule ? (!d ? "" : "saved " + ago(d.updated * 1000)) : null));
     }
   }
   function gapOverview() {
