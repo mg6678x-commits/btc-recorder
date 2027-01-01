@@ -3497,3 +3497,16 @@
 17:45:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-01-17
 17:46:00 CHECK A -1745z up ask 0.46 down ask 0.55 gap +15.6 -> no trade
 17:47:00 CHECK B -1745z up ask 0.26 down ask 0.75 gap +12.0 -> no trade
+17:51:00 CHECK A -1750z up ask 0.58 down ask 0.43 gap -3.0 -> no trade
+17:52:00 CHECK B -1750z up ask 0.55 down ask 0.46 gap +1.5 -> no trade
+17:56:00 CHECK A -1755z up ask 0.36 down ask 0.65 gap -31.5 -> no trade
+17:57:00 CHECK B -1755z up ask 0.67 down ask 0.34 gap -23.2 -> no trade
+18:00:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-01-18
+18:01:00 CHECK A -1800z up ask 0.37 down ask 0.64 gap -4.4 -> no trade
+18:02:00 CHECK B -1800z up ask 0.62 down ask 0.39 gap -7.7 -> no trade
+18:06:00 CHECK A -1805z up ask 0.74 down ask 0.27 gap +5.4 -> no trade
+18:07:00 CHECK B -1805z up ask 0.28 down ask 0.73 gap +6.0 -> no trade
+18:11:00 CHECK A -1810z up ask 0.50 down ask 0.51 gap -4.4 -> no trade
+18:12:00 CHECK B -1810z up ask 0.13 down ask 0.88 gap -18.9 -> no trade
+18:16:00 CHECK A -1815z up ask 0.29 down ask 0.72 gap -24.7 -> no trade
+18:17:00 CHECK B -1815z up ask 0.15 down ask 0.86 gap -32.4 -> no trade
