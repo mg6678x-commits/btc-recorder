@@ -34,3 +34,19 @@ def test_coin_markets():
 
 def test_no_order_code():
     src = open(P.__file__).read(); assert "/order" not in src and "requests.post" not in src
+
+
+def test_injury_changes_only(monkeypatch):
+    x, lists = P.Tape(), [{"A": "Out", "B": "Day-To-Day"}, {"A": "Out", "B": "Out"}, {"A": "Out"}]
+    now = {}
+    monkeypatch.setattr(P, "get", lambda u, **k: None if now.get("down") else {"injuries": [{"displayName": "T", "injuries": [{"athlete": {"displayName": n}, "status": s, "date": "d"} for n, s in now["l"].items()]}]} if "/nba/" in u else {"injuries": []})
+    for l in lists:
+        now.update(l=l, down=True); x.injuries(); now["down"] = False; x.injuries()
+    assert [(r[1], r[4], r[5]) for r in x.rows["news"]] == [(1, "A", "Out"), (1, "B", "Day-To-Day"), (0, "B", "Out"), (0, "B", "off the list")]
+
+
+def test_games_before_the_start(monkeypatch):
+    ev = {"events": [{"slug": "nba-x", "startTime": "s", "markets": [{"slug": "m1", "sportsMarketType": "basketball_team_full_game_winner", "marketSides": [{"description": "A", "long": True}, {"description": "B"}]}, {"slug": "m2", "sportsMarketType": "basketball_total"}]}]}
+    monkeypatch.setattr(P, "get", lambda *a, **k: ev); x = P.Tape(); x.upcoming()
+    assert list(x.soon) == ["m1"] and x.rows["info"][0][5:7] == ("A", "B")
+    x.message(lite("m1", .5, .52), 100); x.message(lite("m1", .51, .52), 102); assert len(x.rows["quotes"]) == 1 and "m1" in x.held

@@ -9,6 +9,9 @@ What goes into each half-hour file (times are unix seconds, when we received it)
   feed.csv     the fast score feed, every sport, with points and server in tennis
   info.csv     one row per market: names, start, league, tournament, and the price to beat for coins
   results.csv  how each market settled
+  news.csv     injury status changes in NBA, NHL, NFL, college football and WNBA, with the time we first saw them (ESPN's public list,
+               status only). first=1 rows are what was already known when the recorder started
+Games are followed from 3 hours before the start (at most one price every 3 seconds until they begin).
 Files go to this repo's Releases page (tape-YYYY-wNN), not into the code, so the other bots stay quick to start."""
 import csv, io, json, os, signal, subprocess, sys, threading, time, zipfile
 from datetime import datetime, timezone
@@ -18,9 +21,10 @@ import tstream as T
 from tstream import get, js, log, val
 
 COLS = dict(quotes="ts slug bid ask bid_orders ask_orders last".split(), trades="ts slug price shares taker traded_at".split(), scores="ts event score period clock spread total".split(),
-            feed="ts league game slug home away score period clock live ended extra".split(), info="ts slug event league type long short start tournament game target".split(), results="ts slug settlement".split())
+            feed="ts league game slug home away score period clock live ended extra".split(), info="ts slug event league type long short start tournament game target".split(), results="ts slug settlement".split(), news="ts first league team player status reported".split())
 COINS, KINDS, HOURLY = "btc eth sol xrp doge bnb zec hype".split(), {"5m": 300, "15m": 900, "1h": 3600, "1d": 86400}, ("btc", "eth", "sol", "xrp")
-SAVE_EVERY, CHUNK = 1800, 90
+SAVE_EVERY, CHUNK, AHEAD = 1800, 90, 3 * 3600
+NEWS = {"nba": "basketball/nba", "nhl": "hockey/nhl", "nfl": "football/nfl", "cfb": "football/college-football", "wnba": "basketball/wnba"}
 
 
 def coin_markets(now):
@@ -40,6 +44,7 @@ def coin_markets(now):
 class Tape:
     def __init__(self):
         self.lock, self.quit, self.rows = threading.RLock(), False, {k: [] for k in COLS}
+        self.soon, self.hurt = {}, None
         self.want, self.coins, self.last, self.held, self.score, self.feed, self.known, self.ended, self.settled = {}, {}, {}, {}, {}, {}, set(), {}, set()
         self.count, self.errors, self.scores_at, self.conns = {k: 0 for k in COLS}, {}, 0, {}
 
@@ -73,19 +78,63 @@ class Tape:
                         self.add("scores", round(now, 1), v["slug"], k[0], k[1], s.get("elapsed"), k[2], k[3])
                     for m in ms:
                         live[m["slug"]] = 1
-                        if m["slug"] not in self.known:
-                            self.known.add(m["slug"])
-                            sd = m.get("marketSides") or []
-                            a = next((x for x in sd if x.get("long")), sd[0] if sd else {})
-                            b = next((x for x in sd if x is not a), {})
-                            self.add("info", round(now, 1), m["slug"], v["slug"], v["slug"].split("-")[0], m["sportsMarketType"], a.get("description"), b.get("description"), v.get("startTime"),
-                                     (s.get("tennisState") or {}).get("tournamentName") or "", s.get("gameId") or "", "")
+                        self.meet(v, m, now)
             if len(e) < 100:
                 break
         with self.lock:
             for s in set(self.want) - set(live):
                 self.ended[s] = now
             self.want = live
+            for s in live:
+                self.soon.pop(s, None)
+
+    def meet(self, v, m, now):
+        """First time we see a market: save who plays, when, and where."""
+        if m["slug"] in self.known:
+            return
+        self.known.add(m["slug"])
+        s, sd = v.get("eventState") or {}, m.get("marketSides") or []
+        a = next((x for x in sd if x.get("long")), sd[0] if sd else {})
+        b = next((x for x in sd if x is not a), {})
+        self.add("info", round(now, 1), m["slug"], v["slug"], v["slug"].split("-")[0], m["sportsMarketType"], a.get("description"), b.get("description"), v.get("startTime"),
+                 (s.get("tennisState") or {}).get("tournamentName") or "", s.get("gameId") or "", "")
+
+    def upcoming(self):
+        now, iso, out = time.time(), lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), {}
+        for off in range(0, 1000, 100):
+            d = get(T.US + "/events", closed="false", active="true", limit=100, offset=off, startTimeMin=iso(now - 1800), startTimeMax=iso(now + AHEAD), _=time.time_ns())
+            if d is None:
+                return
+            e = d.get("events") or []
+            for v in e:
+                for m in v.get("markets") or []:
+                    if "winner" in str(m.get("sportsMarketType")) and not m.get("closed"):
+                        out[m["slug"]] = 1
+                        with self.lock:
+                            self.meet(v, m, now)
+            if len(e) < 100:
+                break
+        with self.lock:
+            self.soon = {s: 1 for s in out if s not in self.want}
+
+    def injuries(self):
+        new = {}
+        for lg, path in NEWS.items():
+            d = get(f"https://site.api.espn.com/apis/site/v2/sports/{path}/injuries", tries=2)
+            if d is None:
+                return                                                      # all lists or none, so a miss never looks like a recovery
+            for t in d.get("injuries") or []:
+                for p in t.get("injuries") or []:
+                    new[(lg, t.get("displayName") or "", (p.get("athlete") or {}).get("displayName") or "")] = (p.get("status") or "", p.get("date") or "")
+        now = round(time.time(), 1)
+        with self.lock:
+            old = self.hurt or {}
+            for k, v in new.items():
+                if old.get(k) != v:
+                    self.add("news", now, int(self.hurt is None), *k, *v)
+            for k in set(old) - set(new):
+                self.add("news", now, 0, *k, "off the list", "")
+            self.hurt = new
 
     def coin_round(self):
         now, c = time.time(), coin_markets(time.time())
@@ -141,7 +190,7 @@ class Tape:
             self.held.pop(s, None)
             return
         c = self.coins.get(s)
-        gap = (0 if c[2] - now < 90 else 2) if c else .5
+        gap = (0 if c[2] - now < 90 else 2) if c else 3 if s in self.soon else .5
         if now - t < gap:
             self.held[s] = (v, t + gap)
             return
@@ -168,7 +217,7 @@ class Tape:
                 while not self.quit and time.time() - born < 3600:
                     now = time.time()
                     with self.lock:
-                        new = [s for s in (self.coins if n else self.want) if s not in have]
+                        new = [s for s in (self.coins if n else {**self.want, **self.soon}) if s not in have]
                     for i in range(0, len(new), CHUNK):
                         for k in ("MARKET_DATA_LITE", "TRADE"):
                             w.send(json.dumps({"subscribe": {"requestId": f"{k[:1]}{time.time_ns()}", "subscriptionType": "SUBSCRIPTION_TYPE_" + k, "marketSlugs": new[i:i + CHUNK]}}))
@@ -292,6 +341,8 @@ class Tape:
         stop, save_at = time.time() + seconds, time.time() + 420                 # the first file soon, to see that it works
         self.every(20, self.events, "events")
         self.every(3, self.coin_round, "coins")
+        self.every(180, self.upcoming, "upcoming")
+        self.every(240, self.injuries, "news")
         self.every(30, self.settle, "results")
         self.every(.25, self.release, "release")
         for f, a in ((self.listen, ()), (self.prices, (0,)), (self.prices, (1,))):
