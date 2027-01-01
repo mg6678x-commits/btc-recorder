@@ -3546,3 +3546,19 @@
 19:26:00 CHECK A -1925z up ask 0.33 down ask 0.68 gap +0.2 -> no trade
 19:27:00 CHECK B -1925z up ask 0.29 down ask 0.72 gap -15.4 -> no trade
 19:30:29 restart asked for and no open position: stopping
+19:30:32 start mode= keys=yes stake=$1.0 daily_stop=$5.0
+19:31:00 CHECK A -1930z up ask 0.82 down ask 0.19 gap +9.8 -> no trade
+19:32:00 CHECK B -1930z up ask 0.95 down ask 0.06 gap +29.4 -> B Up
+19:32:00 BUY B Up ask 0.95 limit 0.96 filled 1.04 @ 0.95 paper (no order sent)
+19:35:32 SETTLE B Up WON P/L +0.05 day +0.05
+19:36:00 CHECK A -1935z up ask 0.12 down ask 0.89 gap -23.5 -> A Down
+19:36:00 BUY A Down ask 0.89 limit 0.90 filled 1.11 @ 0.89 paper (no order sent)
+19:40:17 SETTLE A Down WON P/L +0.11 day +0.16
+19:41:00 CHECK A -1940z up ask 0.44 down ask 0.57 gap -1.8 -> no trade
+19:42:00 CHECK B -1940z up ask 0.46 down ask 0.55 gap -3.2 -> no trade
+19:46:00 CHECK A -1945z up ask 0.25 down ask 0.76 gap -4.7 -> no trade
+19:47:00 CHECK B -1945z up ask 0.33 down ask 0.68 gap -11.3 -> no trade
+19:51:00 CHECK A -1950z up ask 0.36 down ask 0.65 gap -8.7 -> no trade
+19:52:01 CHECK B -1950z up ask 0.16 down ask 0.85 gap -20.0 -> no trade
+19:56:01 CHECK A -1955z up ask 0.34 down ask 0.67 gap -11.2 -> no trade
+19:57:01 CHECK B -1955z up ask 0.20 down ask 0.81 gap -21.4 -> no trade
