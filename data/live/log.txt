@@ -3481,3 +3481,19 @@
 17:12:00 CHECK B -1710z up ask 0.40 down ask 0.62 gap -13.9 -> no trade
 17:16:00 CHECK A -1715z up ask 0.45 down ask 0.56 gap +13.2 -> no trade
 17:17:00 CHECK B -1715z up ask 0.21 down ask 0.80 gap -21.2 -> no trade
+17:21:00 CHECK A -1720z up ask 0.44 down ask 0.57 gap -8.3 -> no trade
+17:22:00 CHECK B -1720z up ask 0.25 down ask 0.76 gap -8.3 -> no trade
+17:26:00 CHECK A -1725z up ask 0.67 down ask 0.34 gap -15.3 -> no trade
+17:27:00 CHECK B -1725z up ask 0.62 down ask 0.39 gap -3.8 -> no trade
+17:31:00 CHECK A -1730z up ask 0.82 down ask 0.19 gap +43.0 -> no trade
+17:32:00 CHECK B -1730z up ask 0.93 down ask 0.08 gap +56.9 -> B Up
+17:32:00 BUY B Up ask 0.93 limit 0.94 filled 1.06 @ 0.93 paper (calm market, sigma 1.28)
+17:35:17 SETTLE B Up WON P/L +0.07 day -0.46
+17:36:01 CHECK A -1735z up ask 0.34 down ask 0.68 gap -18.0 -> no trade
+17:37:00 CHECK B -1735z up ask 0.21 down ask 0.80 gap -18.4 -> no trade
+17:40:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-01-17
+17:41:00 CHECK A -1740z up ask 0.27 down ask 0.74 gap -25.6 -> no trade
+17:42:00 CHECK B -1740z up ask 0.24 down ask 0.77 gap -24.3 -> no trade
+17:45:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-01-17
+17:46:00 CHECK A -1745z up ask 0.46 down ask 0.55 gap +15.6 -> no trade
+17:47:00 CHECK B -1745z up ask 0.26 down ask 0.75 gap +12.0 -> no trade
