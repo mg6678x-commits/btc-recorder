@@ -132,6 +132,17 @@
       <div class="msg" id="mememsg"></div>
     </div>
 
+    <div class="papercol" id="gapbox">
+      <h2>Gap bot <span class="sub">· paper, 5-minute coins</span></h2>
+      <div class="panel" style="padding:4px 6px">
+        <table>
+          <thead><tr><th>Offers</th><th class="n">Filled</th><th class="n">Profit</th></tr></thead>
+          <tbody id="gaps"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="gapmsg"></div>
+    </div>
+
     <div class="tabs" id="tabs"></div>
 
     <div class="cards">
@@ -173,7 +184,8 @@
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
       <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
       <p><b>Memecoin wallets</b> = three $10 paper wallets, in real wallet dollars (not $1 a bet), after trading costs and including coins still held. SOL's own price moves aren't counted. "Coins it skipped" is a rough check of whether each no was right; a minus average means skipping saved money.</p>
-      <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes, the memecoin wallets every 5 to 15.</p>
+      <p><b>Gap bot</b> = paper offers posted between the buy and sell price on 5-minute coin markets, up to 5 shares each, no fee, held to the end. A fill only counts when real trades or prices show it would have happened. It can't place real orders.</p>
+      <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes, the memecoin wallets every 5 to 15. The gap bot saves every 30.</p>
     </details>
   </main>
   <div class="msg" id="msg"></div>
@@ -185,7 +197,9 @@
   const BOTS = ["Tennis edge", "Pre-match favs", "TT match", "TT sets", "BTC 5-min"];
   const MEME_URL = "https://raw.githubusercontent.com/mg6678x-commits/memebot/main/data/";
   const MEMES = [{ name: "Meme main", key: "paper", live: "live" }, { name: "Meme dip", key: "paper_dip" }, { name: "Meme Second Wind", key: "paper_wind" }];
-  const START = 10, ALL = [...BOTS, ...MEMES.map((m) => m.name)];
+  const GAP = "Gap bot", GAP_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/gap/app.json";
+  const START = 10, ALL = [...BOTS, ...MEMES.map((m) => m.name), GAP];
+  let gapData = null;    // { totals, rows, updated } from the public market-recorder repo
   const isMeme = (b) => MEMES.some((m) => m.name === b);
   const memeData = {};   // wallet name -> { paper: {state, rows, pl}, live: … }
   const $ = (id) => document.getElementById(id);
@@ -269,6 +283,38 @@
     $("mememsg").textContent = failed ? "Couldn't load some memecoin data. Tap ↻ to try again." : "";
     if (rows.length) render();
   }
+  // ---- gap bot (paper only) ----
+  const american = (p) => p >= 0.5 ? "−" + Math.round(100 * p / (1 - p)) : "+" + Math.round(100 * (1 - p) / p);
+  async function loadGap() {
+    try {
+      const r = await fetch(GAP_URL + "?_=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+      if (!r.ok) throw new Error("GitHub answered " + r.status);
+      const j = await r.json();
+      const line = (f, open) => {
+        const t = Date.parse(f.time_utc), pl = open ? null : +f.profit;
+        return { mode: "paper", pick: f.coin.toUpperCase() + " " + f.side, odds: american(+f.price), stake: f.shares * f.price, time_utc: f.time_utc, t,
+                 day_et: etDay(new Date(t)), pl, result: open ? "open" : pl > 0 ? "won" : "lost" };
+      };
+      gapData = { ...j, rows: [...j.fills.map((f) => line(f)), ...j.open.map((f) => line(f, true))] };
+      $("gapmsg").textContent = "";
+    } catch { $("gapmsg").textContent = "Couldn't load the gap bot. Tap ↻ to try again."; }
+    if (rows.length) render();
+  }
+  function gapOverview() {
+    const tb = $("gaps"); tb.replaceChildren();
+    for (const [k, name] of [["wide", "Gap 10¢ or more"], ["narrow", "Gap 5–10¢"]]) {
+      const d = gapData && gapData.totals[k] && gapData.totals[k].all, rule = k === "wide";
+      const tr = el("tr", rule ? "pick" + (bot === GAP ? " sel" : "") : ""), a = el("td", "", name), b = el("td", "n"), c = el("td", "n");
+      const late = gapData && Date.now() / 1000 - gapData.updated > 5400;
+      a.append(el("div", "sub", !rule ? "just to compare, all coins" : !gapData ? "" : (late ? "no update for " + ago(gapData.updated * 1000).replace(" ago", "") : "the rule · saved " + ago(gapData.updated * 1000))));
+      if (d) {
+        const per = d.shares ? d.profit / d.shares * 100 : 0;
+        b.append(el("span", "", String(d.fills)), el("div", "sub", "of " + d.offers));
+        c.append(el("span", tone(d.profit), money(d.profit)), el("div", "sub", (per < 0 ? "−" : "+") + Math.abs(per).toFixed(1) + "¢ a share"));
+      } else { b.append(el("span", "sub", "—")); c.append(el("span", "sub", "—")); }
+      tr.append(a, b, c); if (rule) tr.addEventListener("click", () => pick(GAP)); tb.append(tr);
+    }
+  }
   function memeStatus(st) {
     if (st.halted) return "buying stopped";
     if (st.pause_until * 1000 > Date.now()) return "paused after 3 stops";
@@ -336,7 +382,7 @@
       rows = parseCSV(await r.text()); lastLoad = Date.now();
       $("setup").hidden = true; $("main").hidden = false; setMsg("");
       render();
-      loadMemes();
+      loadMemes(); loadGap();
       try {
         const c = await fetch(`https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(PATH)}&per_page=1`, { headers: { ...h, Accept: "application/vnd.github+json" }, cache: "no-store" });
         const j = c.ok ? await c.json() : [];
@@ -368,18 +414,19 @@
     }
     // tabs
     const tabs = $("tabs"); tabs.replaceChildren();
-    memeOverview();
+    memeOverview(); gapOverview();
     for (const b of ALL) { const t = el("button", "", b); t.setAttribute("aria-pressed", String(b === bot)); t.addEventListener("click", () => pick(b)); tabs.append(t); }
     $("main").classList.toggle("nopaper", !showPaper);
     $("showpaper").checked = showPaper;
-    const meme = isMeme(bot), md = memeData[bot] || {}, all = meme ? ["live", "paper"].flatMap((k) => md[k] ? md[k].rows : []) : rows.filter((r) => r.bot === bot);
+    const gap = bot === GAP;
+    const meme = isMeme(bot), md = memeData[bot] || {}, all = gap ? (gapData ? gapData.rows : []) : meme ? ["live", "paper"].flatMap((k) => md[k] ? md[k].rows : []) : rows.filter((r) => r.bot === bot);
     const mine = all.filter((r) => showPaper || r.mode === "live");
-    $("paperlegend").textContent = meme ? "Paper ($10 wallet)" : "Paper ($1 a bet)";
-    $("paperday").textContent = meme ? "Paper" : "Paper ($1)";
+    $("paperlegend").textContent = gap ? "Paper (5 shares a fill)" : meme ? "Paper ($10 wallet)" : "Paper ($1 a bet)";
+    $("paperday").textContent = meme || gap ? "Paper" : "Paper ($1)";
     $("recenth").textContent = meme ? "Recent coins" : "Recent bets";
     memeSkips(meme && showPaper ? md.paper : null);
     card($("livecard"), "Live — real money", mine.filter((r) => r.mode === "live"), "var(--live)", md.live);
-    card($("papercard"), meme ? "Paper — $10 wallet" : "Paper — $1 a bet", mine.filter((r) => r.mode === "paper"), "var(--paper)", md.paper);
+    card($("papercard"), gap ? "Paper — 5 shares a fill" : meme ? "Paper — $10 wallet" : "Paper — $1 a bet", mine.filter((r) => r.mode === "paper"), "var(--paper)", md.paper);
     chart(mine);
     daily(mine);
     recent(mine);
