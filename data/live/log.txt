@@ -3114,3 +3114,16 @@
 05:14:40 SETTLE B Up WON P/L +0.07 day +0.00
 05:16:00 CHECK A -0515z up ask 0.31 down ask 0.70 gap -15.4 -> no trade
 05:17:00 CHECK B -0515z up ask 0.12 down ask 0.89 gap -30.5 -> no trade
+05:21:00 CHECK A -0520z up ask 0.67 down ask 0.34 gap +5.3 -> no trade
+05:21:31 SETTLE B Up WON P/L +0.08 day +0.00
+05:22:00 CHECK B -0520z up ask 0.65 down ask 0.36 gap +6.0 -> no trade
+05:26:00 CHECK A -0525z up ask 0.60 down ask 0.42 gap -1.4 -> no trade
+05:27:00 CHECK B -0525z up ask 0.67 down ask 0.34 gap +5.8 -> no trade
+05:31:01 CHECK A -0530z up ask 0.63 down ask 0.38 gap -0.3 -> no trade
+05:32:01 CHECK B -0530z up ask 0.77 down ask 0.24 gap +19.9 -> no trade
+05:36:01 CHECK A -0535z up ask 0.65 down ask 0.36 gap +7.1 -> no trade
+05:37:01 CHECK B -0535z up ask 0.59 down ask 0.42 gap -1.5 -> no trade
+05:41:01 CHECK A -0540z up ask 0.63 down ask 0.38 gap +8.3 -> no trade
+05:42:01 CHECK B -0540z up ask 0.58 down ask 0.43 gap +10.4 -> no trade
+05:46:01 CHECK A -0545z up ask 0.55 down ask 0.46 gap -0.5 -> no trade
+05:47:01 CHECK B -0545z up ask 0.62 down ask 0.40 gap -1.5 -> no trade
