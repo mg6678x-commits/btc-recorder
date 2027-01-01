@@ -3648,3 +3648,20 @@
 22:26:00 CHECK A -2225z up ask 0.13 down ask 0.88 gap -26.3 -> A Down
 22:26:00 BUY A Down ask 0.88 limit 0.89 filled 1.12 @ 0.88 paper (no order sent)
 22:30:33 SETTLE A Down WON P/L +0.13 day -2.71
+22:31:00 CHECK A -2230z up ask 0.12 down ask 0.89 gap -56.4 -> A Down
+22:31:00 BUY A Down ask 0.89 limit 0.90 filled 1.11 @ 0.89 paper (no order sent)
+22:35:33 SETTLE A Down WON P/L +0.11 day -2.60
+22:36:01 CHECK A -2235z up ask 0.82 down ask 0.19 gap +37.7 -> no trade
+22:37:01 CHECK B -2235z up ask 0.95 down ask 0.06 gap +57.3 -> B Up
+22:37:01 BUY B Up ask 0.95 limit 0.96 filled 1.04 @ 0.95 paper (no order sent)
+22:38:01 SELL B Up bid 0.51 filled 1.04 @ 0.51 P/L -0.48 paper (no order sent)
+22:41:01 CHECK A -2240z up ask 0.16 down ask 0.85 gap -21.6 -> A Down
+22:41:01 BUY A Down ask 0.85 limit 0.86 filled 1.16 @ 0.85 paper (no order sent)
+22:45:32 SETTLE A Down WON P/L +0.16 day -2.91
+22:46:01 CHECK A -2245z up ask 0.57 down ask 0.44 gap +21.2 -> no trade
+22:47:01 CHECK B -2245z up ask 0.53 down ask 0.48 gap -26.0 -> no trade
+22:51:01 CHECK A -2250z up ask 0.52 down ask 0.49 gap +20.8 -> no trade
+22:52:01 CHECK B -2250z up ask 0.75 down ask 0.26 gap +34.5 -> no trade
+22:56:01 CHECK A -2255z up ask 0.81 down ask 0.20 gap +70.3 -> no trade
+22:57:00 CHECK B -2255z up ask 0.75 down ask 0.26 gap +57.0 -> no trade
+23:00:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-01-23
