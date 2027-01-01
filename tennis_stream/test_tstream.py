@@ -25,7 +25,7 @@ def test_bets_on_the_player_who_is_ahead(tmp_path):
     b = bot(tmp_path)
     b.on_book(book(.58, .60))
     b.on_score(score("6-3, 1-0"))                 # first score we see: not a game that just ended
-    assert sorted(sigs(b)) == ["any", "own"]
+    assert sorted(set(sigs(b)) - {"points"}) == ["any", "own"]
     b.on_score(score("6-3, 2-0"))
     assert sorted(sigs(b)) == ["any", "fresh", "own"]
 
@@ -35,7 +35,7 @@ def test_other_side_when_home_is_second_on_us(tmp_path):
     b.on_book(book(.40, .42))                     # second player costs 1 - .40
     assert b.side(b.M["utr-x"], True)[:2] == (.58, .60)
     b.on_score(score("6-3, 1-0"))
-    assert sorted(sigs(b)) == ["any", "own"]
+    assert sorted(set(sigs(b)) - {"points"}) == ["any", "own"]
 
 
 def test_no_bet_when_price_is_fair_closed_or_wide(tmp_path):
@@ -73,3 +73,23 @@ def test_names_scores_levels():
     assert T.parse("7-6(7-4), 2-1") == [(7, 6), (2, 1)] and T.parse("2-1") is None and T.parse("3-1") == [(3, 1)]
     assert T.level_of("itfwo-a-b", "Pune Open ITF Womens W35 Tennis Tournament") == "W35" and T.level_of("utr-a-b", "UTR Nashville W01") == "UTR"
     assert T.tour_of("utr-a", "UTR Nashville W01") == "women" and T.tour_of("itf-a", "M25 Bali") == "men"
+
+
+def test_points_and_server():
+    import numpy as np
+    p = np.array([.6]); g = lambda a, b: float(T.game_from(a, b, p)[0])
+    assert abs(g(0, 0) - float(T.Model(.6, .05).ha[40])) < 1e-6 and g(3, 0) > g(2, 1) > g(0, 0) > g(0, 3) and g(4, 3) > g(3, 3) > g(3, 4)
+    f = lambda pts, srv, z=((6, 3), (2, 2)): T.with_points("men", .5, list(z), pts, srv)
+    assert f("40-0", "home") > f("0-0", "home") > f("0-40", "home") and f("0-0", "home") > 0 and f("0-40", "away") < f("0-0", "away") < f("40-0", "away")
+    assert abs((f("0-0", "home") + f("0-0", "away")) / 2 - T.chance("men", .5, [(6, 3), (2, 2)])) < .01       # not knowing who serves = the plain model
+    swap = T.with_points("men", .5, [(3, 6), (2, 2)], "0-40", "away"); assert abs(f("40-0", "home") - (1 - swap)) < 1e-6    # same from the other side
+    assert f("7-3", "home") is None and f("", "home") is None and f("0-0", "") is None and f("0-0", "home", ((6, 3), (6, 6))) is None
+
+
+def test_points_rule_looks_when_a_point_is_played(tmp_path):
+    b = bot(tmp_path)
+    tn = lambda h, a, sv: dict(liveState=dict(tennis=dict(homePoints=h, awayPoints=a, serving=sv)))
+    b.on_book(book(.83, .85))
+    b.on_score(score("6-3, 2-2", **tn("0", "40", "home"))); assert "points" not in sigs(b)
+    b.on_score(score("6-3, 2-2", **tn("40", "0", "home")))
+    b.on_book(book(.70, .72)); assert "points" in sigs(b)

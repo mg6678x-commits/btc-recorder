@@ -5,16 +5,18 @@ the market-data stream (see sign_in). Same model and same betting rule as the lo
   - scores and prices are pushed to us the moment they change, instead of one look a minute
   - the prices are Polymarket US's own book, the one a real bet would go to
   - each bet is pretended to reach the book after 0.2, 1, 5 and 60 seconds, so we see how many get away and what speed is worth
-Three rules side by side, one $1 bet a match each:
+Four rules side by side, one $1 bet a match each:
   any    the first time a side priced 50-95c has a 5%+ edge after the fee, whenever that happens
   fresh  the same, but only at the moment a game has just ended. The model doesn't know the points inside a game and the
          market does, so some "edges" in the middle of a game are really just the market knowing more.
-  own    like "any", with the model taught only on matches our own bot recorded (own.json, from market-recorder form/own.py)"""
+  own    like "any", with the model taught only on matches our own bot recorded (own.json, from market-recorder form/own.py)
+  points like "any" from Jan 1, 6 PM ET, but the chance also counts the points in the current game and who is serving (see with_points)"""
 import base64, csv, json, os, random, re, signal, statistics, subprocess, threading, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import requests
-from model import Model
+import numpy as np
+from model import G, Model
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = f"{HERE}/data"
@@ -22,7 +24,7 @@ WS_HOST, WS_PATH = "wss://api.polymarket.us", "/v1/ws/markets"
 SCORES = "wss://sports-api.polymarket.com/ws"
 GAMMA, HISTORY, US = "https://gamma-api.polymarket.com", "https://data-api.polymarket.com/v2/prices-history", "https://gateway.polymarket.us/v1"
 EDGE, LOW, HIGH, SLIP, SPREAD = .05, .5, .95, .0101, .12           # same as the locked version
-DELAYS, RULES, SAVE_EVERY = (.2, 1, 5, 60), ("any", "fresh", "own"), 600
+DELAYS, RULES, SAVE_EVERY = (.2, 1, 5, 60), ("any", "fresh", "own", "points"), 600
 MODELS = {"men": Model(.62, .055), "women": Model(.56, .055)}
 OWN = {g: Model(v["base"], v["spread"]) for g, v in json.load(open(f"{HERE}/own.json"))["groups"].items()}
 COLS = ["rule", "time_utc", "slug", "us_slug", "match", "pick", "side", "level", "tour", "group", "score", "points", "serving", "score_age", "prior", "seen", "ordinary", "chance", "edge",
@@ -91,6 +93,47 @@ def chance(tour, prior, z, own=None, memo={}):
         cur = z[-1] if len(z) > len(done) else (0, 0)
         ok = tour in MODELS and max(cur) <= 6 and len(done) < 3 and len(z) - len(done) <= 1
         memo[k] = (OWN[own] if own else MODELS[tour]).chance(min(max(prior, .03), .97), done, cur) if ok else None
+    return memo[k]
+
+
+def game_from(a, b, p):
+    """Server's chance to win the game from a-b points (0-4, 4 = advantage) when each point is won with chance p (numpy array)."""
+    if a >= 3 and b >= 3:
+        d = p * p / (p * p + (1 - p) ** 2)                          # from deuce
+        return d if a == b else p + (1 - p) * d if a > b else p * d
+    if a >= 4:
+        return np.ones_like(p)
+    if b >= 4:
+        return np.zeros_like(p)
+    return p * game_from(a + 1, b, p) + (1 - p) * game_from(a, b + 1, p)
+
+
+POINTS = {"0": 0, "15": 1, "30": 2, "40": 3, "A": 4, "AD": 4, "ADV": 4}
+
+
+def with_points(tour, prior, z, pts, srv, memo={}):
+    """Home's chance when the points and the server are known, else None. Same model: what each player's level today might be is
+    learned from the score, then the current game is played out from the points it is at. No tiebreaks, no games just over."""
+    h, _, a = (pts or "").upper().partition("-")
+    done = [s for s in z if over(*s)]
+    cur = z[-1] if len(z) > len(done) else (0, 0)
+    if tour not in MODELS or h not in POINTS or a not in POINTS or srv not in ("home", "away") or cur == (6, 6) or max(cur) > 6 or len(done) > 2 or len(z) - len(done) > 1:
+        return None
+    k = (tour, round(prior, 3), tuple(z), h, a, srv)
+    if k not in memo:
+        m, home = MODELS[tour], srv == "home"
+        w = m.post(min(max(prior, .03), .97), done, cur)
+        p = np.clip(m.base + (G if home else -G) / 2, .02, .98)     # chance the server wins a point, for each possible level
+        mine, other = (POINTS[h], POINTS[a]) if home else (POINTS[a], POINTS[h])
+        w = w * p ** min(mine, 3) * (1 - p) ** min(other, 3)        # points already played also say who is stronger today
+        w /= w.sum()
+        g = game_from(mine, other, p)
+        g = g if home else 1 - g                                    # chance home wins this game
+        first = int(not home) if sum(cur) % 2 == 0 else int(home)   # who served first in this set: 0 = home
+        v = g * m.V[first][cur[0] + 1, cur[1]] + (1 - g) * m.V[first][cur[0], cur[1] + 1]
+        sa = sum(x > y for x, y in done)
+        sb = len(done) - sa
+        memo[k] = float((w * (v * m.M[sa + 1, sb] + (1 - v) * m.M[sa, sb + 1])).sum())
     return memo[k]
 
 
@@ -268,10 +311,12 @@ class Bot:
                 m["over"] = m["over"] or bool(g.get("ended"))
                 return
             z, t = parse(g.get("score")), (g.get("liveState") or {}).get("tennis") or {}
-            m["pts"], m["srv"] = f"{t.get('homePoints', '')}-{t.get('awayPoints', '')}", t.get("serving") or ""
+            old, m["pts"], m["srv"] = (m["pts"], m["srv"]), f"{t.get('homePoints', '')}-{t.get('awayPoints', '')}", t.get("serving") or ""
             if z != m["z"]:
                 fresh, m["z"], m["at"] = m["z"] is not None, z, now
                 self.judge(m, now, fresh)
+            elif z and (m["pts"], m["srv"]) != old:
+                self.judge(m, now, False)
 
     def listen(self):
         import websocket
@@ -382,11 +427,15 @@ class Bot:
         if self.closing or not m["z"] or now - self.alive > 45 or now - self.scores_at > 60:
             return
         rules = [r for r in RULES if f"{r}|{m['slug']}" not in self.state["done"] and (r != "fresh" or fresh)]
-        plain = [r for r in rules if r != "own"]
+        plain = [r for r in rules if r in ("any", "fresh")]
         for group, some in ((None, plain), (f"{m['tour']} {'utr' if m['slug'].startswith('utr') else 'other'}", ["own"] if "own" in rules else [])):
             f = chance(m["tour"], m["prior"], m["z"], group) if some else None
             if f is not None:
                 self.look(m, now, f, some)
+        if "points" in rules:
+            f = with_points(m["tour"], m["prior"], m["z"], m["pts"], m["srv"])
+            if f is not None:
+                self.look(m, now, f, ["points"])
 
     def look(self, m, now, f, rules):
         for home, c in ((True, f), (False, 1 - f)):
@@ -465,7 +514,7 @@ class Bot:
         s, live = self.state, self.state["open"]
         out = ["# New tennis model on the live price stream (paper, no orders)", "", f"Since {s['since']}. $1 a bet, full fee, Polymarket US prices. Same model and rule as the locked version."]
         data = dict(updated=int(time.time()), since=s["since"], open=len(live))
-        names = (("any", "Any time", lambda r: r["rule"] == "any"), ("fresh", "Only when a game just ended", lambda r: r["rule"] == "fresh"), ("lessons", "Any time, without W15, W35 and set 3", lambda r: r["rule"] == "any" and lessons(r)), ("own", "Taught on our own data", lambda r: r["rule"] == "own"), ("own_lessons", "Our own data, without W15, W35 and set 3", lambda r: r["rule"] == "own" and lessons(r)))
+        names = (("any", "Any time", lambda r: r["rule"] == "any"), ("fresh", "Only when a game just ended", lambda r: r["rule"] == "fresh"), ("lessons", "Any time, without W15, W35 and set 3", lambda r: r["rule"] == "any" and lessons(r)), ("own", "Taught on our own data", lambda r: r["rule"] == "own"), ("points", "With the points and the server", lambda r: r["rule"] == "points"), ("points_lessons", "With points and server, without W15, W35 and set 3", lambda r: r["rule"] == "points" and lessons(r)), ("own_lessons", "Our own data, without W15, W35 and set 3", lambda r: r["rule"] == "own" and lessons(r)))
         for key, name, keep in names:
             R, L = [r for r in rows if keep(r)], [r for r in live if keep(r)]
             out += ["", f"## {name}", "", f"{len(R) + len(L)} signals: {len(R)} finished, {len(L)} still playing.", "", "| Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |", "|---|---|---|---|---|---|---|---|"]
