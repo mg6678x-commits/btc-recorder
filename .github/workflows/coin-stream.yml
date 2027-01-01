@@ -1,0 +1,36 @@
+name: coin-stream
+# Last-minute coin bot on Polymarket's live price stream. PAPER ONLY: the key is used only to open the price stream.
+on:
+  schedule:
+    - cron: "41 * * * *"   # queues the next shift; only one runs at a time
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: How long to run
+        default: "20400"
+permissions:
+  contents: write
+concurrency:
+  group: coin-stream
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests websocket-client cryptography
+      - run: |
+          git config user.name coin-stream
+          git config user.email actions@users.noreply.github.com
+          exec python coin_stream/stream.py
+        env:
+          GIT_SYNC: "1"
+          RUN_SECONDS: ${{ inputs.seconds || '20400' }}
+          PM_US_KEY_ID: ${{ secrets.PM_US_KEY_ID }}
+          PM_US_SECRET: ${{ secrets.PM_US_SECRET }}

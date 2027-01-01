@@ -1,0 +1,231 @@
+"""Last-minute coin bot on Polymarket's live price stream, PAPER ONLY. There is no code here that can place an order.
+
+The stream needs the account's API key even just to watch prices. The key is used for one thing: signing the request that
+opens the market-data stream (see sign_in). Everything else is fast.py / bot.py, with two changes:
+  - the order book is pushed to us the moment it changes, and coin trades too, so nothing is asked for on a timer
+  - an order is pretended to reach the book right away and after 0.1, 0.2, 0.5 and 1 second, using the streamed book"""
+import base64, csv, json, os, random, signal, statistics, subprocess, threading, time
+from datetime import datetime, timezone
+import bot as b
+import fast as f
+from bot import COINS, STAKE, WINDOW, decide, fee, log, val
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = f"{HERE}/data"
+WS_HOST, WS_PATH = "wss://api.polymarket.us", "/v1/ws/markets"
+f.DELAYS = DELAYS = (0, .1, .2, .5, 1.0)
+f.COLS = COLS = ["time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")]
+f.STREAM = "wss://data-stream.binance.vision/stream?streams=" + "/".join(f"{c}usdt@kline_1s/{c}usdt@aggTrade" for c in COINS)
+
+
+def sign_in():
+    """Headers that open the market-data stream, and nothing else."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    ts = str(int(time.time() * 1000))
+    key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(os.environ["PM_US_SECRET"])[:32])
+    return {"X-PM-Access-Key": os.environ["PM_US_KEY_ID"], "X-PM-Timestamp": ts, "X-PM-Signature": base64.b64encode(key.sign(f"{ts}GET{WS_PATH}".encode())).decode()}
+
+
+class Stream(f.Fast):
+    def __init__(self):
+        super().__init__()
+        os.makedirs(OUT, exist_ok=True)
+        self.state = self.read("data/state.json") or {"since": datetime.now(timezone.utc).isoformat(timespec="minutes"), "open": [], "windows": 0, "silent": 0, "msgs": 0, "lag": [], "same": 0, "differ": 0, "errors": {}}
+        self.books, self.looked, self.end = {}, {}, None
+
+    # coin prices: every trade, plus the one-second summaries the model learned on
+    def hear(self, text):
+        d = json.loads(text)["data"]
+        if d["e"] == "kline":
+            t, c, coin = d["k"]["t"], d["k"]["c"], d["k"]["s"]
+        else:
+            t, c, coin = d["T"], d["p"], d["s"]
+        coin = coin[:-4].lower()
+        with self.lock:
+            self.feeds[coin].add([[t, 0, 0, 0, c]])
+            self.heard = time.time()
+            self.judge(coin)
+
+    # Polymarket's book, pushed to us
+    def book(self, text, now=None):
+        d = (json.loads(text) or {}).get("marketData") or {}
+        slug = d.get("marketSlug")
+        if not slug:
+            return
+        now = now or time.time()
+        lv = lambda k: [(val(x["px"]), float(x["qty"])) for x in d.get(k) or [] if val(x["px"]) is not None and float(x["qty"]) > 0]
+        bids, offers = lv("bids"), lv("offers")
+        with self.lock:
+            self.state["msgs"] += 1
+            self.books[slug] = dict(bids=bids, offers=offers, bid=max((p for p, _ in bids), default=None), ask=min((p for p, _ in offers), default=None), at=now)
+            try:
+                at = datetime.fromisoformat(d["transactTime"].replace("Z", "+00:00").split(".")[0].replace("+00:00", "") + "+00:00").timestamp() + float("0." + (d["transactTime"].split(".")[1].rstrip("Z")[:6] if "." in d["transactTime"] else "0"))
+                if 0 < self.end - now < 70:
+                    self.state["lag"] = (self.state["lag"] + [round(now - at, 3)])[-400:]
+            except (KeyError, ValueError, AttributeError, TypeError):
+                pass
+            for c in COINS:
+                if slug == self.slug(c, self.end):
+                    self.judge(c, True)
+
+    def judge(self, coin, force=False):
+        """Called on every price change; the lock is already held."""
+        now = time.time()
+        if self.end is None or not 1.5 < self.end - now <= 61 or now - self.heard > 4 or (not force and now - self.looked.get(coin, 0) < .05):
+            return
+        self.looked[coin] = now
+        slug = self.slug(coin, self.end)
+        k = self.books.get(slug)
+        if k and k["bid"] and k["ask"]:
+            before = len(self.state["open"])
+            self.check({slug: (k["bid"], k["ask"])}, now, self.end)
+            if len(self.state["open"]) > before:
+                log("signal", coin, self.state["open"][-1]["side"], self.state["open"][-1]["seen"])
+
+    def levels(self, slug, side):
+        with self.lock:
+            k = self.books.get(slug) or {}
+            return [(p if side == "Up" else 1 - p, q) for p, q in k.get("offers" if side == "Up" else "bids", [])]
+
+    def watch(self, end):
+        """One connection per 5-minute market, opened just before its last minute."""
+        import websocket
+        slugs, got = [self.slug(c, end) for c in COINS], 0
+        while time.time() < end - 2 and not self.quit:
+            w = None
+            try:
+                w = websocket.create_connection(WS_HOST + WS_PATH, timeout=6, header=sign_in(), **self.proxy())
+                w.send(json.dumps({"subscribe": {"requestId": f"w{end}", "subscriptionType": "SUBSCRIPTION_TYPE_MARKET_DATA", "marketSlugs": slugs}}))
+                while time.time() < end and not self.quit:
+                    try:
+                        m = w.recv()
+                    except websocket.WebSocketTimeoutException:
+                        continue
+                    if m:
+                        if '"marketData"' in m:
+                            got += 1
+                        elif got == 0 and "error" in m.lower():
+                            self.trouble("stream said: " + m[:160])
+                        self.book(m)
+            except Exception as e:                               # never print the request: it holds the key id
+                self.trouble(f"{type(e).__name__} {getattr(e, 'status_code', '')}".strip())
+                time.sleep(2)
+            finally:
+                if w:
+                    w.close()
+        self.state["windows"] += 1
+        self.state["silent"] += got == 0
+
+    def trouble(self, what):
+        self.state["errors"][what] = self.state["errors"].get(what, 0) + 1
+        log("stream problem:", what)
+
+    def compare(self, end):
+        """Does the stream's best price match the ordinary one?"""
+        q = self.quotes([self.slug(c, end) for c in COINS])
+        with self.lock:
+            for s, (bid, ask) in q.items():
+                k = self.books.get(s)
+                if k and bid and ask and k["bid"] and k["ask"]:
+                    same = abs(k["bid"] - bid) < .011 and abs(k["ask"] - ask) < .011
+                    self.state["same" if same else "differ"] += 1
+
+    def settle(self):
+        f.HERE, keep = OUT, f.HERE
+        try:
+            super().settle()
+        finally:
+            f.HERE = keep
+
+    def save(self):
+        with open(f"{OUT}/state.json", "w") as h:
+            json.dump({**self.state, "updated": int(time.time())}, h)
+        rows = []
+        if os.path.exists(f"{OUT}/fast_bets.csv"):
+            with open(f"{OUT}/fast_bets.csv", newline="") as h:
+                rows = list(csv.DictReader(h))
+        s = self.state
+        out = ["# Last-minute coin bot on the live stream (paper, no orders)", "", f"Since {s['since']}. $1 a bet, full fee. {len(rows)} signals.", "", "| Order reaches the book | Filled | Won | Profit | Return | Range |", "|---|---|---|---|---|---|"]
+        js = dict(updated=int(time.time()), since=s["since"], signals=len(rows), delays={})
+        for d in DELAYS:
+            g = [r for r in rows if r[f"profit_{d}"] not in ("", None)]
+            n, pl = len(g), sum(float(r[f"profit_{d}"]) for r in g)
+            js["delays"][str(d)] = dict(bets=n, won=sum(float(r["won"]) for r in g), profit=round(pl, 2))
+            if n:
+                out.append(f"| {d} s | {n} of {len(rows)} | {100 * js['delays'][str(d)]['won'] / n:.0f}% | {pl:+.2f} | {100 * pl / n:+.1f}% | {b.spread([dict(time_utc=r['time_utc'], profit=r[f'profit_{d}']) for r in g])} |")
+        out += ["", f"Markets watched: {s['windows']} rounds, {s['silent']} with no stream. {s['msgs']} price updates" + (f", typically {1000 * statistics.median(s['lag']):.0f} ms after the exchange's own time stamp." if s["lag"] else ".")]
+        out.append(f"Same best price as the ordinary feed: {s['same']} of {s['same'] + s['differ']} checks.")
+        if s["errors"]:
+            out.append("Problems: " + "; ".join(f"{k} x{v}" for k, v in s["errors"].items()))
+        with open(f"{OUT}/STREAM.md", "w") as h:
+            h.write("\n".join(out) + "\n")
+        with open(f"{OUT}/stream.json", "w") as h:
+            json.dump(js, h)
+        self.save_at = time.time() + b.SAVE_EVERY
+        if not os.environ.get("GIT_SYNC"):
+            return
+        git = lambda *a: subprocess.run(["git", *a], cwd=OUT, capture_output=True, text=True, timeout=120)
+        try:
+            git("add", ".")
+            git("commit", "-qm", "coin stream (paper): save")
+            for _ in range(8):
+                if git("push", "-q").returncode == 0:
+                    return
+                git("pull", "-q", "--rebase")
+                time.sleep(random.uniform(1, 5))
+        except subprocess.TimeoutExpired:
+            pass
+        log("could not save to GitHub, will try again")
+
+    def run(self, seconds):
+        stop, ready, settled, anchored, compared, w = time.time() + seconds, None, 0, 0, 0, None
+        list(self.pool.map(lambda c: self.refill(c, time.time()), COINS))
+        threading.Thread(target=self.stream, daemon=True).start()
+        log("started, no orders possible;", {c: len(x.p) for c, x in self.feeds.items()})
+        while time.time() < stop and not self.quit:
+            now = time.time()
+            end = int(now) // WINDOW * WINDOW + WINDOW
+            left = end - now
+            try:
+                if left > 76:
+                    if now > settled + 20:
+                        self.settle()
+                        settled = now
+                    if now > self.save_at:
+                        self.save()
+                    time.sleep(min(5, max(.2, left - 76)))
+                elif ready != end:
+                    ready = end
+                    list(self.pool.map(lambda c: self.target(self.slug(c, end)), COINS))
+                    list(self.pool.map(lambda c: self.refill(c, time.time()), COINS))
+                    with self.lock:
+                        self.end, self.books = end, {}
+                        for d in (self.done, self.strike):
+                            for k in list(d)[:-64]:
+                                del d[k]
+                    w = threading.Thread(target=self.watch, args=(end,), daemon=True)
+                    w.start()
+                else:
+                    if now > anchored + 2:
+                        anchored = now
+                        for c in COINS:
+                            self.pool.submit(self.feeds[c].settle_feed, now)
+                    if now > compared + 7 and 3 < left < 60:
+                        compared = now
+                        self.pool.submit(self.compare, end)
+                    time.sleep(.1)
+            except Exception as e:
+                log("problem:", type(e).__name__)
+                time.sleep(.5)
+        if w:
+            w.join(5)
+        time.sleep(1.2)
+        self.settle()
+        self.save()
+
+
+if __name__ == "__main__":
+    x = Stream()
+    for g in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(g, lambda *_: setattr(x, "quit", True))
+    x.run(float(os.environ.get("RUN_SECONDS") or 340 * 60))
