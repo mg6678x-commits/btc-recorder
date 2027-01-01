@@ -13,3 +13,17 @@ def test_coin_trade_updates_this_second(monkeypatch, tmp_path):
 def test_key_only_opens_the_price_stream(monkeypatch):
     monkeypatch.setenv("PM_US_KEY_ID", "id"); monkeypatch.setenv("PM_US_SECRET", base64.b64encode(b"1" * 32).decode()); h = s.sign_in(); assert set(h) == {"X-PM-Access-Key", "X-PM-Timestamp", "X-PM-Signature"}
     src = open(s.__file__).read() + open(s.f.__file__).read() + open(b.__file__).read(); assert ".post(" not in src and "/orders" not in src and "requests.put" not in src and src.count("PM_US_SECRET") == 1 and re.findall(r'WS_PATH = .*"(/v1[^"]*)"', src) == ["/v1/ws/markets"]
+def test_picky_needs_all_five_signs(monkeypatch, tmp_path):
+    fresh(monkeypatch, tmp_path); x = s.Stream(); k = x.feeds["btc"]; k.p = [100.] * 3000; now = 1000.; go = lambda ch=.9, side="Up", bid=.70, ask=.72: x.picky("btc", "m", side, bid, ask, ch, now)
+    assert go() and not go(ch=.84) and go(ch=.1, side="Down", bid=.28, ask=.30)
+    x.hist["m"] = [(998., .71, 100., "Up", .01), (999., .71, 100., "Up", .04)]; assert go()
+    x.hist["m"] = [(998., .71, 100., "Up", .03), (999., .71, 100., "Up", .04)]; assert not go()                   # edge has been sitting there
+    x.hist["m"] = [(998., .73, 100., "Up", .01), (999., .71, 100., "Up", .0)]; assert not go()                     # odds fell on us
+    x.hist["m"] = [(998., .71, 100.01, "Up", .01), (999., .71, 100., "Up", .0)]; assert not go()                   # coin fell on us
+    x.hist["m"] = []; k.speed = lambda *a: 1.; assert not go()                                                    # wild market
+def test_edge_now_matches_decide():
+    for ch in (.2, .6, .97):
+        d, e = b.decide(.60, .62, ch, 40, .06), s.edge_now(.60, .62, ch, 40); assert d is None and e[1] <= b.EDGE or d[0] == e[0] and abs(d[3] - e[1]) < 1e-9
+def test_old_bets_are_kept_as_plain_rule(monkeypatch, tmp_path):
+    fresh(monkeypatch, tmp_path); old = [c for c in s.COLS if c != "rule"]; open(tmp_path / "fast_bets.csv", "w").write(",".join(old) + "\n" + ",".join(["1"] * len(old)) + "\n"); x = s.Stream(); x.upgrade(); x.save()
+    j = json.load(open(tmp_path / "stream.json")); assert j["signals"] == 1 and j["picky"]["signals"] == 0 and j["delays"]["0.1"]["bets"] == 1
