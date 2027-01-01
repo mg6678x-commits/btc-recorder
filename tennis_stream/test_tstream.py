@@ -1,0 +1,74 @@
+import json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tstream as T
+
+
+def bot(tmp_path, long=True):
+    b = T.Bot(str(tmp_path))
+    b.ordinary = lambda s: None
+    b.M["utr-x"] = dict(slug="utr-x", home="Moe, Kaya", away="Putilina, Anna", us=dict(slug="aec-x"), long=long, prior=.5, tour="women", level="UTR", z=None, at=0, pts="", srv="", over=False)
+    b.by_us["aec-x"] = "utr-x"
+    b.alive = b.scores_at = time.time()
+    return b
+
+
+def book(bid, ask, q=50, state="MARKET_STATE_OPEN"):
+    px = lambda v: {"value": str(v), "currency": "USD"}
+    return json.dumps({"marketData": {"marketSlug": "aec-x", "state": state, "transactTime": "2027-01-01T21:00:00.5Z", "bids": [{"px": px(bid), "qty": str(q)}], "offers": [{"px": px(ask), "qty": str(q)}]}})
+
+
+score = lambda s, **k: dict(leagueAbbreviation="utr", slug="utr-x", live=True, ended=False, score=s, **k)
+sigs = lambda b: [k.split("|")[0] for k in b.state["done"]]
+
+
+def test_bets_on_the_player_who_is_ahead(tmp_path):
+    b = bot(tmp_path)
+    b.on_book(book(.58, .60))
+    b.on_score(score("6-3, 1-0"))                 # first score we see: not a game that just ended
+    assert sigs(b) == ["any"]
+    b.on_score(score("6-3, 2-0"))
+    assert sorted(sigs(b)) == ["any", "fresh"]
+
+
+def test_other_side_when_home_is_second_on_us(tmp_path):
+    b = bot(tmp_path, long=False)
+    b.on_book(book(.40, .42))                     # second player costs 1 - .40
+    assert b.side(b.M["utr-x"], True)[:2] == (.58, .60)
+    b.on_score(score("6-3, 1-0"))
+    assert sigs(b) == ["any"]
+
+
+def test_no_bet_when_price_is_fair_closed_or_wide(tmp_path):
+    for k in (book(.80, .82), book(.58, .60, state="MARKET_STATE_SUSPENDED"), book(.40, .60)):
+        b = bot(tmp_path)
+        b.on_book(k)
+        b.on_score(score("6-3, 1-0"))
+        assert sigs(b) == []
+
+
+def test_no_bet_on_old_prices(tmp_path):
+    b = bot(tmp_path)
+    b.on_book(book(.58, .60))
+    b.alive = time.time() - 60
+    b.on_score(score("6-3, 1-0"))
+    assert sigs(b) == []
+
+
+def test_cost_and_profit(tmp_path, monkeypatch):
+    assert T.cost([(.60, 1), (.61, 50)], .6101) > .60 and T.cost([(.60, 1), (.70, 50)], .6101) is None and T.cost([], .6) is None
+    b = bot(tmp_path)
+    s = dict(rule="any", time_utc="2027-01-01T00:00:00+00:00", us_slug="aec-x", side="short", score="6-3 1-0", level="UTR", seen=.6, **{"price_0.2": .6, "price_1": None, "price_5": "cut", "price_60": .5})
+    b.state["open"].append(s)
+    monkeypatch.setattr(T, "get", lambda *a, **k: {"settlement": 0})
+    b.settle()
+    assert b.state["open"] == [] and abs(s["profit_0.2"] - (1 - .6 - T.fee(.6)) / .6) < 1e-4 and s["profit_1"] is None and s["profit_5"] is None
+    text, d = b.report()
+    assert d["any"]["delays"]["0.2"]["bets"] == 1 and d["any"]["delays"]["1"]["away"] == 1 and d["any"]["delays"]["5"] == dict(bets=0, away=0, won=0, profit=0)
+
+
+def test_names_scores_levels():
+    assert T.same_match(("Anna Putilina", "Kaya Moe"), "Moe, Kaya", "Putilina, Anna") is False
+    assert T.same_match(("Anna Putilina", "Kaya Moe"), "Moe, Kaya", "Smith, Jo") is None
+    assert T.parse("7-6(7-4), 2-1") == [(7, 6), (2, 1)] and T.parse("2-1") is None and T.parse("3-1") == [(3, 1)]
+    assert T.level_of("itfwo-a-b", "Pune Open ITF Womens W35 Tennis Tournament") == "W35" and T.level_of("utr-a-b", "UTR Nashville W01") == "UTR"
+    assert T.tour_of("utr-a", "UTR Nashville W01") == "women" and T.tour_of("itf-a", "M25 Bali") == "men"
