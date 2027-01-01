@@ -3042,3 +3042,15 @@
 02:42:00 CHECK B -0240z up ask 0.39 down ask 0.62 gap +9.8 -> no trade
 02:46:00 CHECK A -0245z up ask 0.41 down ask 0.60 gap -1.8 -> no trade
 02:47:00 CHECK B -0245z up ask 0.14 down ask 0.87 gap -17.6 -> no trade
+02:51:00 CHECK A -0250z up ask 0.42 down ask 0.59 gap +10.3 -> no trade
+02:52:00 CHECK B -0250z up ask 0.53 down ask 0.48 gap +7.0 -> no trade
+02:56:00 CHECK A -0255z up ask 0.75 down ask 0.26 gap +7.8 -> no trade
+02:57:00 CHECK B -0255z up ask 0.64 down ask 0.37 gap +4.4 -> no trade
+03:01:00 CHECK A -0300z up ask 0.41 down ask 0.60 gap +6.5 -> no trade
+03:02:00 CHECK B -0300z up ask 0.88 down ask 0.13 gap +9.4 -> no trade
+03:06:00 CHECK A -0305z up ask 0.58 down ask 0.43 gap +2.8 -> no trade
+03:07:00 CHECK B -0305z up ask 0.70 down ask 0.31 gap +9.3 -> no trade
+03:11:00 CHECK A -0310z up ask 0.29 down ask 0.72 gap -3.2 -> no trade
+03:12:00 CHECK B -0310z up ask 0.02 down ask 0.99 gap -46.7 -> no trade
+03:16:00 CHECK A -0315z up ask 0.37 down ask 0.64 gap -3.3 -> no trade
+03:17:00 CHECK B -0315z up ask 0.33 down ask 0.68 gap -7.7 -> no trade
