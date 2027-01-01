@@ -25,9 +25,9 @@ def test_bets_on_the_player_who_is_ahead(tmp_path):
     b = bot(tmp_path)
     b.on_book(book(.58, .60))
     b.on_score(score("6-3, 1-0"))                 # first score we see: not a game that just ended
-    assert sigs(b) == ["any"]
+    assert sorted(sigs(b)) == ["any", "own"]
     b.on_score(score("6-3, 2-0"))
-    assert sorted(sigs(b)) == ["any", "fresh"]
+    assert sorted(sigs(b)) == ["any", "fresh", "own"]
 
 
 def test_other_side_when_home_is_second_on_us(tmp_path):
@@ -35,11 +35,11 @@ def test_other_side_when_home_is_second_on_us(tmp_path):
     b.on_book(book(.40, .42))                     # second player costs 1 - .40
     assert b.side(b.M["utr-x"], True)[:2] == (.58, .60)
     b.on_score(score("6-3, 1-0"))
-    assert sigs(b) == ["any"]
+    assert sorted(sigs(b)) == ["any", "own"]
 
 
 def test_no_bet_when_price_is_fair_closed_or_wide(tmp_path):
-    for k in (book(.80, .82), book(.58, .60, state="MARKET_STATE_SUSPENDED"), book(.40, .60)):
+    for k in (book(.91, .93), book(.58, .60, state="MARKET_STATE_SUSPENDED"), book(.40, .60)):
         b = bot(tmp_path)
         b.on_book(k)
         b.on_score(score("6-3, 1-0"))

@@ -5,10 +5,11 @@ the market-data stream (see sign_in). Same model and same betting rule as the lo
   - scores and prices are pushed to us the moment they change, instead of one look a minute
   - the prices are Polymarket US's own book, the one a real bet would go to
   - each bet is pretended to reach the book after 0.2, 1, 5 and 60 seconds, so we see how many get away and what speed is worth
-Two rules side by side, one $1 bet a match each:
+Three rules side by side, one $1 bet a match each:
   any    the first time a side priced 50-95c has a 5%+ edge after the fee, whenever that happens
   fresh  the same, but only at the moment a game has just ended. The model doesn't know the points inside a game and the
-         market does, so some "edges" in the middle of a game are really just the market knowing more."""
+         market does, so some "edges" in the middle of a game are really just the market knowing more.
+  own    like "any", with the model taught only on matches our own bot recorded (own.json, from market-recorder form/own.py)"""
 import base64, csv, json, os, random, re, signal, statistics, subprocess, threading, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -21,8 +22,9 @@ WS_HOST, WS_PATH = "wss://api.polymarket.us", "/v1/ws/markets"
 SCORES = "wss://sports-api.polymarket.com/ws"
 GAMMA, HISTORY, US = "https://gamma-api.polymarket.com", "https://data-api.polymarket.com/v2/prices-history", "https://gateway.polymarket.us/v1"
 EDGE, LOW, HIGH, SLIP, SPREAD = .05, .5, .95, .0101, .12           # same as the locked version
-DELAYS, RULES, SAVE_EVERY = (.2, 1, 5, 60), ("any", "fresh"), 600
+DELAYS, RULES, SAVE_EVERY = (.2, 1, 5, 60), ("any", "fresh", "own"), 600
 MODELS = {"men": Model(.62, .055), "women": Model(.56, .055)}
+OWN = {g: Model(v["base"], v["spread"]) for g, v in json.load(open(f"{HERE}/own.json"))["groups"].items()}
 COLS = ["rule", "time_utc", "slug", "us_slug", "match", "pick", "side", "level", "tour", "group", "score", "points", "serving", "score_age", "prior", "seen", "ordinary", "chance", "edge",
         "payout"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "profit")]
 fee = lambda p: .0695 * p * (1 - p)
@@ -81,14 +83,14 @@ def parse(score):
     return z
 
 
-def chance(tour, prior, z, memo={}):
-    """Home's chance, or None if the score can't be used."""
-    k = (tour, round(prior, 3), tuple(z))
+def chance(tour, prior, z, own=None, memo={}):
+    """Home's chance, or None if the score can't be used. own = group of the model taught on our own matches."""
+    k = (tour, round(prior, 3), tuple(z), own)
     if k not in memo:
         done = [s for s in z if over(*s)]
         cur = z[-1] if len(z) > len(done) else (0, 0)
         ok = tour in MODELS and max(cur) <= 6 and len(done) < 3 and len(z) - len(done) <= 1
-        memo[k] = MODELS[tour].chance(min(max(prior, .03), .97), done, cur) if ok else None
+        memo[k] = (OWN[own] if own else MODELS[tour]).chance(min(max(prior, .03), .97), done, cur) if ok else None
     return memo[k]
 
 
@@ -378,10 +380,14 @@ class Bot:
         """Called on every new price and every finished game; the lock is already held."""
         if self.closing or not m["z"] or now - self.alive > 45 or now - self.scores_at > 60:
             return
-        rules = [r for r in RULES if f"{r}|{m['slug']}" not in self.state["done"] and (r == "any" or fresh)]
-        f = chance(m["tour"], m["prior"], m["z"]) if rules else None
-        if f is None:
-            return
+        rules = [r for r in RULES if f"{r}|{m['slug']}" not in self.state["done"] and (r != "fresh" or fresh)]
+        plain = [r for r in rules if r != "own"]
+        for group, some in ((None, plain), (f"{m['tour']} {'utr' if m['slug'].startswith('utr') else 'other'}", ["own"] if "own" in rules else [])):
+            f = chance(m["tour"], m["prior"], m["z"], group) if some else None
+            if f is not None:
+                self.look(m, now, f, some)
+
+    def look(self, m, now, f, rules):
         for home, c in ((True, f), (False, 1 - f)):
             b, a, _ = self.side(m, home)
             if a is None or b is None or not (LOW <= a <= HIGH and b >= .01 and 0 <= a - b <= SPREAD and c - a - fee(a) > EDGE):
@@ -458,7 +464,7 @@ class Bot:
         s, live = self.state, self.state["open"]
         out = ["# New tennis model on the live price stream (paper, no orders)", "", f"Since {s['since']}. $1 a bet, full fee, Polymarket US prices. Same model and rule as the locked version."]
         data = dict(updated=int(time.time()), since=s["since"], open=len(live))
-        names = (("any", "Any time", lambda r: r["rule"] == "any"), ("fresh", "Only when a game just ended", lambda r: r["rule"] == "fresh"), ("lessons", "Any time, without W15, W35 and set 3", lambda r: r["rule"] == "any" and lessons(r)))
+        names = (("any", "Any time", lambda r: r["rule"] == "any"), ("fresh", "Only when a game just ended", lambda r: r["rule"] == "fresh"), ("lessons", "Any time, without W15, W35 and set 3", lambda r: r["rule"] == "any" and lessons(r)), ("own", "Taught on our own data", lambda r: r["rule"] == "own"), ("own_lessons", "Our own data, without W15, W35 and set 3", lambda r: r["rule"] == "own" and lessons(r)))
         for key, name, keep in names:
             R, L = [r for r in rows if keep(r)], [r for r in live if keep(r)]
             out += ["", f"## {name}", "", f"{len(R) + len(L)} signals: {len(R)} finished, {len(L)} still playing.", "", "| Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |", "|---|---|---|---|---|---|---|---|"]
