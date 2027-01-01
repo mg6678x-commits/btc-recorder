@@ -132,6 +132,17 @@
       <div class="msg" id="mememsg"></div>
     </div>
 
+    <div class="papercol" id="formbox">
+      <h2>New tennis model <span class="sub">· paper, learns from the score, $1 a bet</span></h2>
+      <div class="panel" style="padding:4px 6px">
+        <table>
+          <thead><tr><th>Bets</th><th class="n">Won</th><th class="n">Profit</th></tr></thead>
+          <tbody id="forms"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="formmsg"></div>
+    </div>
+
     <div class="papercol" id="lastbox">
       <h2>Last-minute coin bot <span class="sub">· paper, 8 coins, $1 a bet</span></h2>
       <div class="panel" style="padding:4px 6px">
@@ -195,6 +206,7 @@
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
       <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
       <p><b>Memecoin wallets</b> = three $10 paper wallets, in real wallet dollars (not $1 a bet), after trading costs and including coins still held. SOL's own price moves aren't counted. "Coins it skipped" is a rough check of whether each no was right; a minus average means skipping saved money.</p>
+      <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. It can't place real orders.</p>
       <p><b>Last-minute bot</b> = one pretend $1 bet per 5-minute coin market, in the last minute, only when it sees a 3%+ edge and the price is still there a second later. It can't place real orders.</p>
       <p><b>Gap bot</b> = paper offers posted between the buy and sell price on 5-minute coin markets, up to 5 shares each, no fee, held to the end. A fill only counts when real trades or prices show it would have happened. It can't place real orders.</p>
       <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes, the memecoin wallets every 5 to 15. The gap and last-minute bots save every 30.</p>
@@ -211,8 +223,9 @@
   const MEMES = [{ name: "Meme main", key: "paper", live: "live" }, { name: "Meme dip", key: "paper_dip" }, { name: "Meme Second Wind", key: "paper_wind" }];
   const GAP = "Gap bot", GAP_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/gap/app.json";
   const LAST = "Last-minute bot", LAST_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/last60/app.json";
-  const START = 10, ALL = [...BOTS, LAST, ...MEMES.map((m) => m.name), GAP];
-  let lastData = null;
+  const FORM = "New tennis model", FORM_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/form/app.json";
+  const START = 10, ALL = [...BOTS, FORM, LAST, ...MEMES.map((m) => m.name), GAP];
+  let lastData = null, formData = null;
   let gapData = null;    // { totals, rows, updated } from the public market-recorder repo
   const isMeme = (b) => MEMES.some((m) => m.name === b);
   const memeData = {};   // wallet name -> { paper: {state, rows, pl}, live: … }
@@ -343,6 +356,34 @@
       tr.append(a, b, c); if (rule) tr.addEventListener("click", () => pick(LAST)); tb.append(tr);
     }
   }
+  // ---- new tennis model (paper only) ----
+  async function loadForm() {
+    try {
+      const r = await fetch(FORM_URL + "?_=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+      if (!r.ok) throw new Error("GitHub answered " + r.status);
+      const j = await r.json();
+      const line = (f, open) => {
+        const t = Date.parse(f.time_utc), pl = open ? null : +f.profit;
+        return { mode: "paper", pick: f.coin, odds: american(+f.price), stake: 1, time_utc: f.time_utc, t,
+                 day_et: etDay(new Date(t)), pl, result: open ? "open" : pl > 0 ? "won" : "lost" };
+      };
+      formData = { ...j, rows: [...j.fills.map((f) => line(f)), ...j.open.map((f) => line(f, true))] };
+      $("formmsg").textContent = j.bets ? "" : j.open.length ? j.open.length + " open, none finished yet." : "Just started, no finished bets yet.";
+    } catch { $("formmsg").textContent = "No results saved yet. Tap ↻ to check again."; }
+    if (rows.length) render();
+  }
+  function formOverview() {
+    const tb = $("forms"), d = formData; tb.replaceChildren();
+    for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs]]) {
+      const tr = el("tr", rule ? "pick" + (bot === FORM ? " sel" : "") : ""), a = el("td", "", name), b = el("td", "n"), c = el("td", "n");
+      if (rule) a.append(el("div", "sub", !d ? "" : "saved " + ago(d.updated * 1000)));
+      if (g && g.bets) {
+        b.append(el("span", "", Math.round(100 * g.won / g.bets) + "%"), el("div", "sub", g.bets + (g.bets === 1 ? " bet" : " bets")));
+        c.append(el("span", tone(g.profit), money(g.profit)), el("div", "sub", (g.profit < 0 ? "−" : "+") + Math.abs(100 * g.profit / g.bets).toFixed(1) + "%"));
+      } else { b.append(el("span", "sub", "—")); c.append(el("span", "sub", "—")); }
+      tr.append(a, b, c); if (rule) tr.addEventListener("click", () => pick(FORM)); tb.append(tr);
+    }
+  }
   function gapOverview() {
     const tb = $("gaps"); tb.replaceChildren();
     for (const [k, name] of [["wide", "Gap 10¢ or more"], ["narrow", "Gap 5–10¢"]]) {
@@ -425,7 +466,7 @@
       rows = parseCSV(await r.text()); lastLoad = Date.now();
       $("setup").hidden = true; $("main").hidden = false; setMsg("");
       render();
-      loadMemes(); loadGap(); loadLast();
+      loadMemes(); loadGap(); loadLast(); loadForm();
       try {
         const c = await fetch(`https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(PATH)}&per_page=1`, { headers: { ...h, Accept: "application/vnd.github+json" }, cache: "no-store" });
         const j = c.ok ? await c.json() : [];
@@ -457,15 +498,15 @@
     }
     // tabs
     const tabs = $("tabs"); tabs.replaceChildren();
-    memeOverview(); gapOverview(); lastOverview();
+    memeOverview(); gapOverview(); lastOverview(); formOverview();
     for (const b of ALL) { const t = el("button", "", b); t.setAttribute("aria-pressed", String(b === bot)); t.addEventListener("click", () => pick(b)); tabs.append(t); }
     $("main").classList.toggle("nopaper", !showPaper);
     $("showpaper").checked = showPaper;
     const gap = bot === GAP;
-    const meme = isMeme(bot), md = memeData[bot] || {}, all = bot === LAST ? (lastData ? lastData.rows : []) : gap ? (gapData ? gapData.rows : []) : meme ? ["live", "paper"].flatMap((k) => md[k] ? md[k].rows : []) : rows.filter((r) => r.bot === bot);
+    const meme = isMeme(bot), md = memeData[bot] || {}, all = bot === FORM ? (formData ? formData.rows : []) : bot === LAST ? (lastData ? lastData.rows : []) : gap ? (gapData ? gapData.rows : []) : meme ? ["live", "paper"].flatMap((k) => md[k] ? md[k].rows : []) : rows.filter((r) => r.bot === bot);
     const mine = all.filter((r) => showPaper || r.mode === "live");
     $("paperlegend").textContent = gap ? "Paper (5 shares a fill)" : meme ? "Paper ($10 wallet)" : "Paper ($1 a bet)";
-    $("paperday").textContent = meme || gap || bot === LAST ? "Paper" : "Paper ($1)";
+    $("paperday").textContent = meme || gap || bot === LAST || bot === FORM ? "Paper" : "Paper ($1)";
     $("recenth").textContent = meme ? "Recent coins" : "Recent bets";
     memeSkips(meme && showPaper ? md.paper : null);
     card($("livecard"), "Live — real money", mine.filter((r) => r.mode === "live"), "var(--live)", md.live);
