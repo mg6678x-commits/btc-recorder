@@ -3241,3 +3241,27 @@
 09:56:00 CHECK A -0955z up ask 0.06 down ask 0.95 gap -29.3 -> no trade
 09:57:00 CHECK B -0955z up ask 0.09 down ask 0.92 gap -36.6 -> B Down
 09:57:00 BUY B Down ask 0.92 limit 0.93 filled 1.07 @ 0.92 paper (calm market, sigma 0.78)
+10:00:32 SETTLE B Down WON P/L +0.08 day +0.00
+10:01:01 CHECK A -1000z up ask 0.58 down ask 0.43 gap +15.9 -> no trade
+10:02:01 CHECK B -1000z up ask 0.90 down ask 0.11 gap +18.4 -> B Up
+10:02:01 BUY B Up ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (calm market, sigma 0.83)
+10:05:17 SETTLE B Up WON P/L +0.10 day +0.00
+10:06:01 CHECK A -1005z up ask 0.79 down ask 0.22 gap +16.8 -> no trade
+10:07:01 CHECK B -1005z up ask 0.92 down ask 0.09 gap +16.5 -> B Up
+10:07:01 BUY B Up ask 0.92 limit 0.93 filled 1.07 @ 0.92 paper (calm market, sigma 0.82)
+10:10:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-01-10
+10:10:16 SETTLE B Up WON P/L +0.08 day +0.00
+10:11:00 CHECK A -1010z up ask 0.38 down ask 0.63 gap -2.8 -> no trade
+10:12:00 CHECK B -1010z up ask 0.11 down ask 0.90 gap -18.5 -> B Down
+10:12:00 BUY B Down ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (calm market, sigma 0.83)
+10:12:53 SELL B Down bid 0.51 filled 1.09 @ 0.51 P/L -0.45 paper (rule B is paper only)
+10:15:00 skip ValueError('no usable quote (target None, btc age 1s, 0.53/0.55)')
+10:16:00 CHECK A -1015z up ask 0.28 down ask 0.73 gap -14.2 -> no trade
+10:17:00 CHECK B -1015z up ask 0.29 down ask 0.74 gap -13.7 -> no trade
+10:20:00 skip ValueError('no usable quote (target 49502.56, btc age 2s, 0.0/1.0)')
+10:21:00 CHECK A -1020z up ask 0.13 down ask 0.88 gap -25.7 -> A Down
+10:21:00 BUY A Down ask 0.88 limit 0.89 filled 1.12 @ 0.88 paper (calm market, sigma 0.82)
+10:25:00 skip ValueError('no usable quote (target 49443.9, btc age 1s, 0.0/1.0)')
+10:25:16 SETTLE A Down WON P/L +0.13 day +0.00
+10:26:00 CHECK A -1025z up ask 0.12 down ask 0.89 gap -20.7 -> A Down
+10:26:00 BUY A Down ask 0.89 limit 0.90 filled 1.11 @ 0.89 paper (calm market, sigma 0.81)
