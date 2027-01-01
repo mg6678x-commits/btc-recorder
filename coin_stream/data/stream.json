@@ -1,0 +1,1 @@
+{"updated": 1798834101, "since": "2027-01-01T19:57+00:00", "signals": 5, "delays": {"0": {"bets": 4, "won": 3.0, "profit": 0.28}, "0.1": {"bets": 1, "won": 0.0, "profit": -1.02}, "0.2": {"bets": 1, "won": 0.0, "profit": -1.02}, "0.5": {"bets": 2, "won": 1.0, "profit": -0.2}, "1.0": {"bets": 3, "won": 2.0, "profit": 0.11}}}
