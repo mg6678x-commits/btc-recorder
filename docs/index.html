@@ -206,7 +206,7 @@
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
       <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
       <p><b>Memecoin wallets</b> = three $10 paper wallets, in real wallet dollars (not $1 a bet), after trading costs and including coins still held. SOL's own price moves aren't counted. "Coins it skipped" is a rough check of whether each no was right; a minus average means skipping saved money.</p>
-      <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. "With court speed" is a second version with the same rules that also knows how fast each event plays. "Lessons version" skips W15 and W35 events and set 3, where the first tennis bot lost most of its money. "Picky version" only bets on the player who just won set 1, on hard courts at bigger events, with a 5-8% edge. None of them can place real orders.</p>
+      <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. "With court speed" is a second version with the same rules that also knows how fast each event plays. The "live stream" rows use the same model on Polymarket US's own prices the moment they change, instead of one look a minute; they started Jan 1, evening. "Lessons version" skips W15 and W35 events and set 3, where the first tennis bot lost most of its money. "Picky version" only bets on the player who just won set 1, on hard courts at bigger events, with a 5-8% edge. None of them can place real orders.</p>
       <p><b>Last-minute bot</b> = one pretend $1 bet per 5-minute coin market, in the last minute, only when it sees a 3%+ edge and the price is still there a second later. It can't place real orders. "Live stream bot" gets Polymarket's prices pushed to it and reacts right away. "Picky version" bets less often: only in calm markets, when it's 85%+ sure, and with no warning signs. "1 of 3" means it could fill 1 of 3 signals.</p>
       <p><b>Gap bot</b> = paper offers posted between the buy and sell price on 5-minute coin markets, up to 5 shares each, no fee, held to the end. A fill only counts when real trades or prices show it would have happened. It can't place real orders.</p>
       <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes, the memecoin wallets every 5 to 15. The gap and last-minute bots save every 30.</p>
@@ -226,8 +226,9 @@
   const FORM = "New tennis model", FORM_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/form/app.json";
   const START = 10, ALL = [...BOTS, FORM, LAST, ...MEMES.map((m) => m.name), GAP];
   const FAST_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/last60/fast.json";
+  const TSTREAM_URL = "https://raw.githubusercontent.com/mg6678x-commits/btc-recorder/main/tennis_stream/data/stream.json";
   const STREAM_URL = "https://raw.githubusercontent.com/mg6678x-commits/btc-recorder/main/coin_stream/data/stream.json";
-  let lastData = null, formData = null, fastData = null, streamData = null;
+  let tstreamData = null, lastData = null, formData = null, fastData = null, streamData = null;
   let gapData = null;    // { totals, rows, updated } from the public market-recorder repo
   const isMeme = (b) => MEMES.some((m) => m.name === b);
   const memeData = {};   // wallet name -> { paper: {state, rows, pl}, live: … }
@@ -371,6 +372,7 @@
   // ---- new tennis model (paper only) ----
   async function loadForm() {
     try {
+      tstreamData = await fetch(TSTREAM_URL + "?_=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then((q) => q.ok ? q.json() : null).catch(() => null);
       const r = await fetch(FORM_URL + "?_=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
       if (!r.ok) throw new Error("GitHub answered " + r.status);
       const j = await r.json();
@@ -385,8 +387,8 @@
     if (rows.length) render();
   }
   function formOverview() {
-    const tb = $("forms"), d = formData; tb.replaceChildren();
-    for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs], ["Lessons version", d && d.lessons], ["With court speed", d && d.court], ["Picky version", d && d.picky]]) {
+    const tb = $("forms"), d = formData, live = (k, s) => tstreamData && tstreamData[k] && tstreamData[k].delays[s]; tb.replaceChildren();
+    for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs], ["Lessons version", d && d.lessons], ["With court speed", d && d.court], ["Picky version", d && d.picky], ["Live stream, bought in 0.2 s", live("any", "0.2")], ["Same bets, 1 minute later", live("any", "60")], ["Live stream, game just ended", live("fresh", "0.2")]]) {
       const tr = el("tr", rule ? "pick" + (bot === FORM ? " sel" : "") : ""), a = el("td", "", name), b = el("td", "n"), c = el("td", "n");
       if (rule) a.append(el("div", "sub", !d ? "" : "saved " + ago(d.updated * 1000)));
       if (g && g.bets) {
