@@ -152,6 +152,7 @@ class Bot:
             self.state = {"since": utc(time.time()), "open": [], "done": {}, "msgs": 0, "lag": [], "matches": 0, "errors": {}}
         self.M, self.by_us, self.books, self.tried, self.ids, self.ids_at, self.us, self.us_at = {}, {}, {}, {}, {}, 0, [], 0
         self.alive, self.scores_at, self.busy, self.pool, self.save_at, self.closing = 0, 0, 0, ThreadPoolExecutor(8), time.time() + SAVE_EVERY, False
+        self.extra = []
 
     def trouble(self, what):
         self.state["errors"][what] = self.state["errors"].get(what, 0) + 1
@@ -361,7 +362,7 @@ class Bot:
 
     def wanted(self):
         with self.lock:
-            return [m["us"]["slug"] for m in self.M.values() if not m["over"]]
+            return [m["us"]["slug"] for m in self.M.values() if not m["over"]] + self.extra
 
     def side(self, m, home):
         """(bid, ask, price levels) for buying this player on Polymarket US."""
@@ -534,8 +535,32 @@ class Bot:
         self.save()
 
 
+def probe(x):
+    """Test of the stream on matches that haven't started: 10 books, 10 more added on the same connection, then a price check."""
+    x.refresh_us()
+    near = [u["slug"] for u in sorted(x.us, key=lambda u: u["start"]) if u["start"] > utc(time.time())[:19]][:20]
+    x.extra = near[:10]
+    threading.Thread(target=x.watch, daemon=True).start()
+    time.sleep(20)
+    log("first 10:", len(x.books), "books")
+    x.extra = near
+    time.sleep(20)
+    same = []
+    for s in near:
+        d = (get(f"{US}/markets/{s}/book", _=time.time_ns()) or {}).get("marketData") or {}
+        k, lv = x.books.get(s), lambda n: sorted((val(p["px"]), float(p["qty"])) for p in d.get(n) or [] if float(p["qty"]) > 0)
+        same.append(None if not k else sorted(k["bids"]) == lv("bids") and sorted(k["offers"]) == lv("offers"))
+    log("after adding 10:", len(x.books), "books; same whole book as the ordinary page:", same.count(True), "different:", same.count(False), "missing:", same.count(None))
+    log("price updates", x.state["msgs"], "delay", statistics.median(x.state["lag"] or [0]), "problems", x.state["errors"])
+    x.quit = True
+    time.sleep(3)
+
+
 if __name__ == "__main__":
     x = Bot()
+    if os.environ.get("PROBE") == "yes":
+        probe(x)
+        raise SystemExit
     for g in (signal.SIGTERM, signal.SIGINT):
         signal.signal(g, lambda *_: setattr(x, "quit", True))
     x.run(float(os.environ.get("RUN_SECONDS") or 340 * 60))

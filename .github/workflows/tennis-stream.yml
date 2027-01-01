@@ -8,6 +8,9 @@ on:
       seconds:
         description: How long to run
         default: "20400"
+      probe:
+        description: yes = only test the stream for a minute
+        default: "no"
 permissions:
   contents: write
 concurrency:
@@ -31,6 +34,7 @@ jobs:
           exec python tennis_stream/tstream.py
         env:
           GIT_SYNC: "1"
+          PROBE: ${{ inputs.probe }}
           RUN_SECONDS: ${{ inputs.seconds || '20400' }}
           PM_US_KEY_ID: ${{ secrets.PM_US_KEY_ID }}
           PM_US_SECRET: ${{ secrets.PM_US_SECRET }}
