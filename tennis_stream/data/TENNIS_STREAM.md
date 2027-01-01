@@ -4,14 +4,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Any time
 
-2 signals: 0 finished, 2 still playing.
+3 signals: 1 finished, 2 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 2 | 0 | - | - | - | - | - |
-| 1 s | 2 | 0 | - | - | - | - | - |
-| 5 s | 2 | 0 | - | - | - | - | - |
-| 60 s | 0 | 2 | - | - | - | - | - |
+| 0.2 s | 3 | 0 | 100% of 1 | 0.61 | +0.61 | +61.2% | too few days yet |
+| 1 s | 3 | 0 | 100% of 1 | 0.61 | +0.61 | +61.2% | too few days yet |
+| 5 s | 3 | 0 | 100% of 1 | 0.61 | +0.61 | +61.2% | too few days yet |
+| 60 s | 1 | 2 | - | - | - | - | - |
 
 ## Only when a game just ended
 
@@ -26,14 +26,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Any time, without W15, W35 and set 3
 
-2 signals: 0 finished, 2 still playing.
+3 signals: 1 finished, 2 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 2 | 0 | - | - | - | - | - |
-| 1 s | 2 | 0 | - | - | - | - | - |
-| 5 s | 2 | 0 | - | - | - | - | - |
-| 60 s | 0 | 2 | - | - | - | - | - |
+| 0.2 s | 3 | 0 | 100% of 1 | 0.61 | +0.61 | +61.2% | too few days yet |
+| 1 s | 3 | 0 | 100% of 1 | 0.61 | +0.61 | +61.2% | too few days yet |
+| 5 s | 3 | 0 | 100% of 1 | 0.61 | +0.61 | +61.2% | too few days yet |
+| 60 s | 1 | 2 | - | - | - | - | - |
 
 ## Taught on our own data
 
@@ -48,47 +48,47 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Edge still there after 20 quiet seconds
 
-0 signals: 0 finished, 0 still playing.
+1 signals: 0 finished, 1 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 0 | 0 | - | - | - | - | - |
-| 1 s | 0 | 0 | - | - | - | - | - |
-| 5 s | 0 | 0 | - | - | - | - | - |
-| 60 s | 0 | 0 | - | - | - | - | - |
+| 0.2 s | 0 | 1 | - | - | - | - | - |
+| 1 s | 0 | 1 | - | - | - | - | - |
+| 5 s | 0 | 1 | - | - | - | - | - |
+| 60 s | 1 | 0 | - | - | - | - | - |
 
 ## After 20 quiet seconds, without W15, W35 and set 3
 
-0 signals: 0 finished, 0 still playing.
+1 signals: 0 finished, 1 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 0 | 0 | - | - | - | - | - |
-| 1 s | 0 | 0 | - | - | - | - | - |
-| 5 s | 0 | 0 | - | - | - | - | - |
-| 60 s | 0 | 0 | - | - | - | - | - |
+| 0.2 s | 0 | 1 | - | - | - | - | - |
+| 1 s | 0 | 1 | - | - | - | - | - |
+| 5 s | 0 | 1 | - | - | - | - | - |
+| 60 s | 1 | 0 | - | - | - | - | - |
 
 ## With the points and the server
 
-0 signals: 0 finished, 0 still playing.
+1 signals: 0 finished, 1 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 0 | 0 | - | - | - | - | - |
-| 1 s | 0 | 0 | - | - | - | - | - |
-| 5 s | 0 | 0 | - | - | - | - | - |
-| 60 s | 0 | 0 | - | - | - | - | - |
+| 0.2 s | 0 | 1 | - | - | - | - | - |
+| 1 s | 0 | 1 | - | - | - | - | - |
+| 5 s | 0 | 1 | - | - | - | - | - |
+| 60 s | 1 | 0 | - | - | - | - | - |
 
 ## With points and server, without W15, W35 and set 3
 
-0 signals: 0 finished, 0 still playing.
+1 signals: 0 finished, 1 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 0 | 0 | - | - | - | - | - |
-| 1 s | 0 | 0 | - | - | - | - | - |
-| 5 s | 0 | 0 | - | - | - | - | - |
-| 60 s | 0 | 0 | - | - | - | - | - |
+| 0.2 s | 0 | 1 | - | - | - | - | - |
+| 1 s | 0 | 1 | - | - | - | - | - |
+| 5 s | 0 | 1 | - | - | - | - | - |
+| 60 s | 1 | 0 | - | - | - | - | - |
 
 ## Our own data, without W15, W35 and set 3
 
@@ -101,6 +101,6 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 | 5 s | 3 | 0 | - | - | - | - | - |
 | 60 s | 2 | 1 | - | - | - | - | - |
 
-Matches watched: 14. 36004 price updates, typically 77 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 4 of 5.
+Matches watched: 15. 42006 price updates, typically 93 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 6 of 8.
 Problems: scores WebSocketTimeoutException x2
