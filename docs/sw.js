@@ -1,6 +1,6 @@
 // Lets the phone install the app. Network first for the app's own files (so updates show at once),
 // the saved copy only when offline. GitHub data calls are never stored.
-const C = "bots-v9";
+const C = "bots-v10";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png"]))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
