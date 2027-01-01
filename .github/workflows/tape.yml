@@ -1,11 +1,10 @@
 name: tape
-# Saves live prices, trades and scores so new ideas can be tested on them later. Record only: the key is used only to open the price stream.
+# Saves live prices, trades and scores (Releases page) so new ideas can be tested on them later.
+# Record only: the key is used only to open the price stream.
 on:
+  schedule:
+    - cron: "11 * * * *"   # queues the next shift; only one runs at a time
   workflow_dispatch:
-    inputs:
-      probe:
-        description: yes = only show the stream's format
-        default: "no"
 permissions:
   contents: write
 concurrency:
@@ -23,11 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests websocket-client cryptography numpy
-      - run: |
-          if [ "$PROBE" = yes ]; then exec python tape/probe.py; fi
-          exec python tape/tape.py
+      - run: exec python tape/tape.py
         env:
-          PROBE: ${{ inputs.probe }}
           GH_TOKEN: ${{ github.token }}
           PM_US_KEY_ID: ${{ secrets.PM_US_KEY_ID }}
           PM_US_SECRET: ${{ secrets.PM_US_SECRET }}
