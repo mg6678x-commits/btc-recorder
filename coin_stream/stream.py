@@ -31,7 +31,7 @@ class Stream(f.Fast):
         super().__init__()
         os.makedirs(OUT, exist_ok=True)
         self.state = self.read("data/state.json") or {"since": datetime.now(timezone.utc).isoformat(timespec="minutes"), "open": [], "windows": 0, "silent": 0, "msgs": 0, "lag": [], "same": 0, "differ": 0, "errors": {}}
-        self.books, self.looked, self.end = {}, {}, None
+        self.books, self.looked, self.end, self.past, self.sizes = {}, {}, None, {}, []
 
     # coin prices: every trade, plus the one-second summaries the model learned on
     def hear(self, text):
@@ -57,6 +57,8 @@ class Stream(f.Fast):
         bids, offers = lv("bids"), lv("offers")
         with self.lock:
             self.state["msgs"] += 1
+            self.past.setdefault(slug, {})[d.get("transactTime")] = (sorted(bids), sorted(offers))
+            self.sizes = (self.sizes + [len(bids) + len(offers)])[-2000:]
             self.books[slug] = dict(bids=bids, offers=offers, bid=max((p for p, _ in bids), default=None), ask=min((p for p, _ in offers), default=None), at=now)
             try:
                 at = datetime.fromisoformat(d["transactTime"].replace("Z", "+00:00").split(".")[0].replace("+00:00", "") + "+00:00").timestamp() + float("0." + (d["transactTime"].split(".")[1].rstrip("Z")[:6] if "." in d["transactTime"] else "0"))
@@ -130,6 +132,18 @@ class Stream(f.Fast):
                     same = abs(k["bid"] - bid) < .011 and abs(k["ask"] - ask) < .011
                     self.state["same" if same else "differ"] += 1
 
+        for c in ("btc", "eth"):                                 # the exact test: same exchange time stamp, same whole book?
+            s = self.slug(c, end)
+            d = (b.get(f"{b.G}/markets/{s}/book", _=time.time_ns()) or {}).get("marketData") or {}
+            time.sleep(.3)                                       # let the stream catch up if the ordinary answer was newer
+            lv = lambda k: sorted((val(x["px"]), float(x["qty"])) for x in d.get(k) or [] if float(x["qty"]) > 0)
+            with self.lock:
+                p = self.past.get(s, {}).get(d.get("transactTime"))
+                e = self.state.setdefault("exact", {"same": 0, "differ": 0, "no match": 0})
+                e["no match" if p is None else "same" if p == (lv("bids"), lv("offers")) else "differ"] += 1
+                if p is not None and p != (lv("bids"), lv("offers")) and len(self.state.setdefault("odd", [])) < 3:
+                    self.state["odd"].append(dict(stream=[len(p[0]), len(p[1]), p[0][-2:], p[1][:2]], ordinary=[len(lv("bids")), len(lv("offers")), lv("bids")[-2:], lv("offers")[:2]]))
+
     def settle(self):
         f.HERE, keep = OUT, f.HERE
         try:
@@ -155,6 +169,7 @@ class Stream(f.Fast):
                 out.append(f"| {d} s | {n} of {len(rows)} | {100 * js['delays'][str(d)]['won'] / n:.0f}% | {pl:+.2f} | {100 * pl / n:+.1f}% | {b.spread([dict(time_utc=r['time_utc'], profit=r[f'profit_{d}']) for r in g])} |")
         out += ["", f"Markets watched: {s['windows']} rounds, {s['silent']} with no stream. {s['msgs']} price updates" + (f", typically {1000 * statistics.median(s['lag']):.0f} ms after the exchange's own time stamp." if s["lag"] else ".")]
         out.append(f"Same best price as the ordinary feed: {s['same']} of {s['same'] + s['differ']} checks.")
+        out.append(f"Whole book with the same time stamp: {s.get('exact')}. Price levels per update: {statistics.median(self.sizes) if self.sizes else 0:.0f}. {s.get('odd') or ''}")
         if s["errors"]:
             out.append("Problems: " + "; ".join(f"{k} x{v}" for k, v in s["errors"].items()))
         with open(f"{OUT}/STREAM.md", "w") as h:
@@ -199,7 +214,7 @@ class Stream(f.Fast):
                     list(self.pool.map(lambda c: self.target(self.slug(c, end)), COINS))
                     list(self.pool.map(lambda c: self.refill(c, time.time()), COINS))
                     with self.lock:
-                        self.end, self.books = end, {}
+                        self.end, self.books, self.past = end, {}, {}
                         for d in (self.done, self.strike):
                             for k in list(d)[:-64]:
                                 del d[k]
