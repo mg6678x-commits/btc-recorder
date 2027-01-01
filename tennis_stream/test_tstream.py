@@ -25,7 +25,7 @@ def test_bets_on_the_player_who_is_ahead(tmp_path):
     b = bot(tmp_path)
     b.on_book(book(.58, .60))
     b.on_score(score("6-3, 1-0"))                 # first score we see: not a game that just ended
-    assert sorted(set(sigs(b)) - {"points"}) == ["any", "own"]
+    assert sorted(set(sigs(b)) - {"points", "calm"}) == ["any", "own"]
     b.on_score(score("6-3, 2-0"))
     assert sorted(sigs(b)) == ["any", "fresh", "own"]
 
@@ -35,7 +35,7 @@ def test_other_side_when_home_is_second_on_us(tmp_path):
     b.on_book(book(.40, .42))                     # second player costs 1 - .40
     assert b.side(b.M["utr-x"], True)[:2] == (.58, .60)
     b.on_score(score("6-3, 1-0"))
-    assert sorted(set(sigs(b)) - {"points"}) == ["any", "own"]
+    assert sorted(set(sigs(b)) - {"points", "calm"}) == ["any", "own"]
 
 
 def test_no_bet_when_price_is_fair_closed_or_wide(tmp_path):
@@ -93,3 +93,22 @@ def test_points_rule_looks_when_a_point_is_played(tmp_path):
     b.on_score(score("6-3, 2-2", **tn("0", "40", "home"))); assert "points" not in sigs(b)
     b.on_score(score("6-3, 2-2", **tn("40", "0", "home")))
     b.on_book(book(.70, .72)); assert "points" in sigs(b)
+
+
+def test_calm_waits_and_starts_over(tmp_path):
+    b = bot(tmp_path); m = b.M["utr-x"]; go = lambda t: b.judge(m, t, False); now = time.time()
+    b.alive = b.scores_at = now + 100
+    b.on_book(book(.58, .60), now); m["z"] = [(6, 3), (1, 0)]
+    go(now); go(now + 19); assert "calm" not in sigs(b)
+    b.on_book(book(.55, .57), now + 19.5); go(now + 21); assert "calm" not in sigs(b)            # the price fell 3c: wait again
+    m["z"] = [(6, 3), (1, 1)]; go(now + 30); go(now + 49); assert "calm" not in sigs(b)           # a new game: wait again
+    go(now + 51); assert "calm" in sigs(b)
+
+
+def test_points_from_the_page(tmp_path):
+    b = bot(tmp_path, long=False); m = b.M["utr-x"]
+    b.on_score(score("6-3, 2-2", liveState=dict(tennis=dict(homePoints=None, awayPoints=None, serving="home"))))
+    assert m["blank"] and m["pts"] == ""
+    b.on_page("utr-x", "3-6, 2-2:15-40", {}); assert m["pts"] == "40-15"                           # the page lists the other player first
+    b.on_page("utr-x", "3-6, 2-3:0-15", {}); assert m["pts"] == ""                                 # page already at the next game
+    b.on_score(score("6-3, 3-2", liveState=dict(tennis=dict(homePoints=None, awayPoints=None, serving="away")))); assert m["pts"] == "0-0"

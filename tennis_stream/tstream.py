@@ -5,12 +5,15 @@ the market-data stream (see sign_in). Same model and same betting rule as the lo
   - scores and prices are pushed to us the moment they change, instead of one look a minute
   - the prices are Polymarket US's own book, the one a real bet would go to
   - each bet is pretended to reach the book after 0.2, 1, 5 and 60 seconds, so we see how many get away and what speed is worth
-Four rules side by side, one $1 bet a match each:
+Five rules side by side, one $1 bet a match each:
   any    the first time a side priced 50-95c has a 5%+ edge after the fee, whenever that happens
   fresh  the same, but only at the moment a game has just ended. The model doesn't know the points inside a game and the
          market does, so some "edges" in the middle of a game are really just the market knowing more.
   own    like "any", with the model taught only on matches our own bot recorded (own.json, from market-recorder form/own.py)
-  points like "any" from Jan 1, 6 PM ET, but the chance also counts the points in the current game and who is serving (see with_points)"""
+  points like "any" from Jan 1, 6 PM ET, but the chance also counts the points in the current game and who is serving (see with_points)
+  calm   like "any" from Jan 1, 6:15 PM ET, but only after the edge has been there for 20 seconds with no new game and no drop in
+         price. Our recorder showed prices move 5-10 seconds before the score reaches us, so a sudden "edge" is often an old score
+The fast score feed has no points for ATP and WTA matches, so those come from Polymarket US's own match page, asked every 4 seconds."""
 import base64, csv, json, os, random, re, signal, statistics, subprocess, threading, time, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -24,7 +27,8 @@ WS_HOST, WS_PATH = "wss://api.polymarket.us", "/v1/ws/markets"
 SCORES = "wss://sports-api.polymarket.com/ws"
 GAMMA, HISTORY, US = "https://gamma-api.polymarket.com", "https://data-api.polymarket.com/v2/prices-history", "https://gateway.polymarket.us/v1"
 EDGE, LOW, HIGH, SLIP, SPREAD = .05, .5, .95, .0101, .12           # same as the locked version
-DELAYS, RULES, SAVE_EVERY = (.2, 1, 5, 60), ("any", "fresh", "own", "points"), 600
+DELAYS, RULES, SAVE_EVERY = (.2, 1, 5, 60), ("any", "fresh", "own", "points", "calm"), 600
+CALM = 20
 MODELS = {"men": Model(.62, .055), "women": Model(.56, .055)}
 OWN = {g: Model(v["base"], v["spread"]) for g, v in json.load(open(f"{HERE}/own.json"))["groups"].items()}
 COLS = ["rule", "time_utc", "slug", "us_slug", "match", "pick", "side", "level", "tour", "group", "score", "points", "serving", "score_age", "prior", "seen", "ordinary", "chance", "edge",
@@ -311,9 +315,13 @@ class Bot:
                 m["over"] = m["over"] or bool(g.get("ended"))
                 return
             z, t = parse(g.get("score")), (g.get("liveState") or {}).get("tennis") or {}
-            old, m["pts"], m["srv"] = (m["pts"], m["srv"]), f"{t.get('homePoints', '')}-{t.get('awayPoints', '')}", t.get("serving") or ""
+            old, m["srv"], m["blank"] = (m["pts"], m["srv"]), t.get("serving") or "", t.get("homePoints") is None
+            if not m["blank"]:
+                m["pts"] = f"{t.get('homePoints', '')}-{t.get('awayPoints', '')}"
             if z != m["z"]:
                 fresh, m["z"], m["at"] = m["z"] is not None, z, now
+                if m["blank"]:
+                    m["pts"] = "0-0" if fresh else ""
                 self.judge(m, now, fresh)
             elif z and (m["pts"], m["srv"]) != old:
                 self.judge(m, now, False)
@@ -426,7 +434,9 @@ class Bot:
         """Called on every new price and every finished game; the lock is already held."""
         if self.closing or not m["z"] or now - self.alive > 45 or now - self.scores_at > 60:
             return
-        rules = [r for r in RULES if f"{r}|{m['slug']}" not in self.state["done"] and (r != "fresh" or fresh)]
+        rules = [r for r in RULES if f"{r}|{m['slug']}" not in self.state["done"] and (r != "fresh" or fresh) and r != "calm"]
+        if f"calm|{m['slug']}" not in self.state["done"]:
+            self.wait_calm(m, now)
         plain = [r for r in rules if r in ("any", "fresh")]
         for group, some in ((None, plain), (f"{m['tour']} {'utr' if m['slug'].startswith('utr') else 'other'}", ["own"] if "own" in rules else [])):
             f = chance(m["tour"], m["prior"], m["z"], group) if some else None
@@ -436,6 +446,64 @@ class Bot:
             f = with_points(m["tour"], m["prior"], m["z"], m["pts"], m["srv"])
             if f is not None:
                 self.look(m, now, f, ["points"])
+
+    def wait_calm(self, m, now):
+        f, best = chance(m["tour"], m["prior"], m["z"]), None
+        for home, c in ((True, f), (False, 1 - f)) if f is not None else ():
+            b, a, _ = self.side(m, home)
+            if a is not None and b is not None and LOW <= a <= HIGH and b >= .01 and 0 <= a - b <= SPREAD and c - a - fee(a) > EDGE:
+                best = (home, a)
+        w = m.get("calm")
+        if best is None:
+            m["calm"] = None
+        elif w is None or w[0] != best[0] or w[2] != m["z"] or best[1] < w[1] - .0101:      # new edge, new game, or the price fell: start over
+            m["calm"] = (best[0], best[1], m["z"], now)
+        elif now - w[3] >= CALM:
+            self.look(m, now, f, ["calm"])
+
+    def pages(self):
+        """Points and server of matches whose points the fast feed leaves out. Only used for points: games still come from the fast feed."""
+        while not self.quit:
+            time.sleep(4)
+            try:
+                with self.lock:
+                    need = {m["us"]["slug"]: k for k, m in self.M.items() if not m["over"] and m.get("blank")}
+                if not need:
+                    continue
+                d = get(US + "/events", tries=1, closed="false", active="true", live="true", tagSlug="tennis", limit=100, _=time.time_ns()) or {}
+                for v in d.get("events") or []:
+                    for x in v.get("markets") or []:
+                        if x.get("slug") in need:
+                            self.on_page(need[x["slug"]], (v.get("eventState") or {}).get("score"), (v.get("eventState") or {}))
+            except Exception as e:
+                self.trouble("pages " + type(e).__name__)
+
+    def on_page(self, slug, score, st, now=None):
+        """'6-3, 2-1:40-15' with the first-named (long) player first."""
+        g, _, p = str(score or "").partition(":")
+        q = re.match(r"\s*(\w+)\s*-\s*(\w+)\s*$", p)
+        with self.lock:
+            m = self.M.get(slug)
+            if not (m and q and m["z"]):
+                return
+            z = parse(g)
+            if z is not None and not m["long"]:
+                z = [(b, a) for a, b in z]
+            if z != m["z"]:                                       # the page and the feed are not at the same game yet
+                m["pts"] = ""
+                return
+            a, b = (q[1], q[2]) if m["long"] else (q[2], q[1])
+            if m["pts"] != f"{a}-{b}":
+                m["pts"] = f"{a}-{b}"
+                self.judge(m, now or time.time(), False)
+
+    def tick(self):
+        """Edges that are only waiting for their 20 seconds need a look even when nothing changes."""
+        now = time.time()
+        with self.lock:
+            for m in self.M.values():
+                if m.get("calm") and not m["over"] and m["z"] and f"calm|{m['slug']}" not in self.state["done"]:
+                    self.judge(m, now, False)
 
     def look(self, m, now, f, rules):
         for home, c in ((True, f), (False, 1 - f)):
@@ -514,7 +582,7 @@ class Bot:
         s, live = self.state, self.state["open"]
         out = ["# New tennis model on the live price stream (paper, no orders)", "", f"Since {s['since']}. $1 a bet, full fee, Polymarket US prices. Same model and rule as the locked version."]
         data = dict(updated=int(time.time()), since=s["since"], open=len(live))
-        names = (("any", "Any time", lambda r: r["rule"] == "any"), ("fresh", "Only when a game just ended", lambda r: r["rule"] == "fresh"), ("lessons", "Any time, without W15, W35 and set 3", lambda r: r["rule"] == "any" and lessons(r)), ("own", "Taught on our own data", lambda r: r["rule"] == "own"), ("points", "With the points and the server", lambda r: r["rule"] == "points"), ("points_lessons", "With points and server, without W15, W35 and set 3", lambda r: r["rule"] == "points" and lessons(r)), ("own_lessons", "Our own data, without W15, W35 and set 3", lambda r: r["rule"] == "own" and lessons(r)))
+        names = (("any", "Any time", lambda r: r["rule"] == "any"), ("fresh", "Only when a game just ended", lambda r: r["rule"] == "fresh"), ("lessons", "Any time, without W15, W35 and set 3", lambda r: r["rule"] == "any" and lessons(r)), ("own", "Taught on our own data", lambda r: r["rule"] == "own"), ("calm", "Edge still there after 20 quiet seconds", lambda r: r["rule"] == "calm"), ("calm_lessons", "After 20 quiet seconds, without W15, W35 and set 3", lambda r: r["rule"] == "calm" and lessons(r)), ("points", "With the points and the server", lambda r: r["rule"] == "points"), ("points_lessons", "With points and server, without W15, W35 and set 3", lambda r: r["rule"] == "points" and lessons(r)), ("own_lessons", "Our own data, without W15, W35 and set 3", lambda r: r["rule"] == "own" and lessons(r)))
         for key, name, keep in names:
             R, L = [r for r in rows if keep(r)], [r for r in live if keep(r)]
             out += ["", f"## {name}", "", f"{len(R) + len(L)} signals: {len(R)} finished, {len(L)} still playing.", "", "| Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |", "|---|---|---|---|---|---|---|---|"]
@@ -568,7 +636,7 @@ class Bot:
         self.refresh_ids()
         self.refresh_us()
         log("started, no orders possible;", len(self.us), "matches listed")
-        for f in (self.listen, self.watch):
+        for f in (self.listen, self.watch, self.pages):
             threading.Thread(target=f, daemon=True).start()
         while time.time() < stop and not self.quit:
             self.closing = time.time() > stop - 65                # let the last bets finish their 60 seconds
@@ -585,6 +653,7 @@ class Bot:
                     self.save()
             except Exception as e:
                 self.trouble("main " + type(e).__name__)
+            self.tick()
             time.sleep(1)
         self.quit = True
         t = time.time()
