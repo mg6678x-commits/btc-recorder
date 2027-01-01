@@ -206,7 +206,7 @@
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
       <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
       <p><b>Memecoin wallets</b> = three $10 paper wallets, in real wallet dollars (not $1 a bet), after trading costs and including coins still held. SOL's own price moves aren't counted. "Coins it skipped" is a rough check of whether each no was right; a minus average means skipping saved money.</p>
-      <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. "With court speed" is a second version with the same rules that also knows how fast each event plays. "Picky version" only bets on the player who just won set 1, on hard courts at bigger events, with a 5-8% edge. None of them can place real orders.</p>
+      <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. "With court speed" is a second version with the same rules that also knows how fast each event plays. "Lessons version" skips W15 and W35 events and set 3, where the first tennis bot lost most of its money. "Picky version" only bets on the player who just won set 1, on hard courts at bigger events, with a 5-8% edge. None of them can place real orders.</p>
       <p><b>Last-minute bot</b> = one pretend $1 bet per 5-minute coin market, in the last minute, only when it sees a 3%+ edge and the price is still there a second later. It can't place real orders. "Live stream bot" gets Polymarket's prices pushed to it and reacts right away. "Picky version" bets less often: only in calm markets, when it's 85%+ sure, and with no warning signs. "1 of 3" means it could fill 1 of 3 signals.</p>
       <p><b>Gap bot</b> = paper offers posted between the buy and sell price on 5-minute coin markets, up to 5 shares each, no fee, held to the end. A fill only counts when real trades or prices show it would have happened. It can't place real orders.</p>
       <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes, the memecoin wallets every 5 to 15. The gap and last-minute bots save every 30.</p>
@@ -386,7 +386,7 @@
   }
   function formOverview() {
     const tb = $("forms"), d = formData; tb.replaceChildren();
-    for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs], ["With court speed", d && d.court], ["Picky version", d && d.picky]]) {
+    for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs], ["Lessons version", d && d.lessons], ["With court speed", d && d.court], ["Picky version", d && d.picky]]) {
       const tr = el("tr", rule ? "pick" + (bot === FORM ? " sel" : "") : ""), a = el("td", "", name), b = el("td", "n"), c = el("td", "n");
       if (rule) a.append(el("div", "sub", !d ? "" : "saved " + ago(d.updated * 1000)));
       if (g && g.bets) {
