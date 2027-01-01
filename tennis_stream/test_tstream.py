@@ -69,6 +69,7 @@ def test_cost_and_profit(tmp_path, monkeypatch):
 def test_names_scores_levels():
     assert T.same_match(("Anna Putilina", "Kaya Moe"), "Moe, Kaya", "Putilina, Anna") is False
     assert T.same_match(("Anna Putilina", "Kaya Moe"), "Moe, Kaya", "Smith, Jo") is None
+    assert T.same_match(("Anna Siskova", "Anna-Lena Friedsam"), "Anna-Lena Friedsam", "Anna Siskova") is False
     assert T.parse("7-6(7-4), 2-1") == [(7, 6), (2, 1)] and T.parse("2-1") is None and T.parse("3-1") == [(3, 1)]
     assert T.level_of("itfwo-a-b", "Pune Open ITF Womens W35 Tennis Tournament") == "W35" and T.level_of("utr-a-b", "UTR Nashville W01") == "UTR"
     assert T.tour_of("utr-a", "UTR Nashville W01") == "women" and T.tour_of("itf-a", "M25 Bali") == "men"

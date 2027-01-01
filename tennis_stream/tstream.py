@@ -96,9 +96,10 @@ def chance(tour, prior, z, own=None, memo={}):
 
 def same_match(sides, home, away):
     """True if home is the first side, False if the second, None if it's another match or unclear."""
-    hit = lambda a, b: bool(words(a) & words(b))
-    straight, crossed = hit(sides[0], home) and hit(sides[1], away), hit(sides[1], home) and hit(sides[0], away)
-    return None if straight == crossed else straight
+    hit = lambda a, b: len(words(a) & words(b))
+    score = lambda a, b: a + b if a and b else 0                  # both players must match; more shared names wins (two Annas)
+    straight, crossed = score(hit(sides[0], home), hit(sides[1], away)), score(hit(sides[1], home), hit(sides[0], away))
+    return None if straight == crossed else straight > crossed
 
 
 def level_of(slug, *texts):
