@@ -1,4 +1,0 @@
-BTC 5m combo bot places REAL orders while this file exists (user OK, Dec 29 2026).
-Rules: early exit first (4 min left, 85-95c, BTC on our side, sell at 30c), else favourite + stop (3 min left, 90-97c, sell 10c under cost when the model agrees).
-$1 per trade (BTC_STAKE), $5 daily stop (BTC_DAILY_STOP). Needs the secrets PM_US_KEY_ID / PM_US_SECRET in this repo.
-Delete this file to go back to paper.
