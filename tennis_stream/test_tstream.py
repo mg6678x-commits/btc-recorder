@@ -57,13 +57,13 @@ def test_no_bet_on_old_prices(tmp_path):
 def test_cost_and_profit(tmp_path, monkeypatch):
     assert T.cost([(.60, 1), (.61, 50)], .6101) > .60 and T.cost([(.60, 1), (.70, 50)], .6101) is None and T.cost([], .6) is None
     b = bot(tmp_path)
-    s = dict(rule="any", time_utc="2027-01-01T00:00:00+00:00", us_slug="aec-x", side="short", score="6-3 1-0", level="UTR", seen=.6, **{"price_0.2": .6, "price_1": None, "price_5": "cut", "price_60": .5})
+    s = dict(rule="any", time_utc="2027-01-01T00:00:00+00:00", us_slug="aec-x", side="short", score="6-3 1-0", level="UTR", seen=.6, chance=.7, **{"price_0.2": .6, "price_1": None, "price_5": "cut", "price_60": .5})
     b.state["open"].append(s)
     monkeypatch.setattr(T, "get", lambda *a, **k: {"settlement": 0})
     b.settle()
     assert b.state["open"] == [] and abs(s["profit_0.2"] - (1 - .6 - T.fee(.6)) / .6) < 1e-4 and s["profit_1"] is None and s["profit_5"] is None
     text, d = b.report()
-    assert d["any"]["delays"]["0.2"]["bets"] == 1 and d["any"]["delays"]["1"]["away"] == 1 and d["any"]["delays"]["5"] == dict(bets=0, away=0, won=0, profit=0)
+    assert d["any"]["delays"]["0.2"]["bets"] == 1 and d["any"]["delays"]["1"]["away"] == 1 and d["any"]["delays"]["5"] == dict(bets=0, away=0, won=0, profit=0, conf=0, conf_staked=0)
 
 
 def test_names_scores_levels():

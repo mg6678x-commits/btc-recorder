@@ -475,7 +475,9 @@ class Bot:
                 away = sum(p in ("", None) for p in every)
                 g = [r for r in R if r[f"profit_{d}"] not in ("", None)]
                 n, pl = len(g), sum(float(r[f"profit_{d}"]) for r in g)
-                k["delays"][str(d)] = dict(bets=n, away=away, won=sum(float(r["payout"]) for r in g), profit=round(pl, 2))
+                size = [min(3, max(.25, (float(r["chance"]) - p - fee(p)) / (1 - p) / .25)) for r in g for p in [float(r[f"price_{d}"])]]      # same sizing as form/paper.py
+                k["delays"][str(d)] = dict(bets=n, away=away, won=sum(float(r["payout"]) for r in g), profit=round(pl, 2),
+                                           conf=round(sum(x * float(r[f"profit_{d}"]) for x, r in zip(size, g)), 2), conf_staked=round(sum(size), 2))
                 out.append(f"| {d} s | {sum(p not in ('', None, 'cut') for p in every)} | {away} | " + (f"{100 * k['delays'][str(d)]['won'] / n:.0f}% of {n} | {sum(float(r[f'price_{d}']) for r in g) / n:.2f} | {pl:+.2f} | {100 * pl / n:+.1f}% | {spread([(r['time_utc'][:10], float(r[f'profit_{d}'])) for r in g])} |" if n else "- | - | - | - | - |"))
         both = [(float(r["seen"]), float(r["ordinary"])) for r in rows + live if r.get("ordinary") not in ("", None)]
         out += ["", f"Matches watched: {s['matches']}. {s['msgs']} price updates" + (f", typically {1000 * statistics.median(s['lag']):.0f} ms after the exchange's own time stamp." if s["lag"] else ".")]
