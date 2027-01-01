@@ -60,9 +60,9 @@ def sigma_for(start):
     return SIGMA[key]
 
 
-def load_windows():
+def load_windows(files=6):
     windows = {}
-    for f in sorted(glob.glob("data/*.gz"))[-6:]:  # newest files only
+    for f in sorted(glob.glob("data/*.gz"))[-files:]:  # newest files only
         with gzip.open(f, "rt", newline="") as h:
             for r in csv.DictReader(h):
                 try:
@@ -258,7 +258,7 @@ def arrives(rows, n):
     return None
 
 
-def trade(m, slug, rows, entry, exit_, sides, real=False):
+def trade(m, slug, rows, entry, exit_, sides, real=False, slip=SLIP):
     """First signal in the window that fills. None if no usable trade."""
     for n, r in enumerate(rows[:-1]):
         for side in sides:
@@ -272,7 +272,7 @@ def trade(m, slug, rows, entry, exit_, sides, real=False):
             cost = view(fill_row, side == "Up")["ask"]
             if fill_row["t"] - r["t"] > DELAY + 2 or not .02 <= cost <= .98:
                 continue
-            if real and cost > s["ask"] + SLIP + 1e-9:
+            if real and cost > s["ask"] + slip + 1e-9:
                 continue  # price ran away: limit order not filled
             sale = None
             if exit_:
@@ -301,6 +301,7 @@ def trade(m, slug, rows, entry, exit_, sides, real=False):
                 if value is None:
                     return None  # not settled yet; picked up next run
                 won = value if side == "Up" else 1 - value
+            # the 70% rebate written to older rows is taken back out by full_fee() when results are made
             fee = .0695 * (.3 if fill_row["t"] < 1798779600 and not real else 1.0)
             out = sale if sale is not None else won
             per_dollar = (out - cost - fee * cost * (1 - cost)
@@ -523,6 +524,91 @@ def combo_section(all_trades, money):
     return "".join(out)
 
 
+REBATE_END = 1798779600   # simple-fill rows before this were saved with a 70% fee rebate
+
+
+def full_fee(t):
+    """Jan 1 2027 (user OK): every result charges the full fee, like the live log. Saved rows stay as they are."""
+    if t["t"] >= REBATE_END or t["rule"].endswith(REAL) or t["rule"] in MAKERS or t["rule"] in PAIR_BOTS:
+        return t
+    cost, sale = float(t["cost"]), float(t["sale"]) if t["sale"] != "" else 0.0
+    t["unit"] -= .7 * .0695 * (cost * (1 - cost) + sale * (1 - sale)) / cost
+    return t
+
+
+RULE_A = "5m early exit, 4 min left, 85-95c, stop 30c"
+RULE_B = "SL 5m, 3 min left, fav 90-97c, stop -10c + model agrees"
+LIMIT_FILE = "data/limit_test/rule_a.csv"   # under data/ so the record workflow saves it
+LIMIT_FIELDS = ["limit_c", "t", "slug", "side", "cost", "sale", "unit"]
+
+
+def limit_test(windows, latest):
+    """Jan 1 2027 (user OK), paper only: rule A with a buy limit 1c vs 2c over the price seen (realistic fills)."""
+    rows_out = []
+    if os.path.exists(LIMIT_FILE):
+        with open(LIMIT_FILE, newline="") as f:
+            rows_out = list(csv.DictReader(f))
+    have = {(r["slug"], int(r["limit_c"])) for r in rows_out}
+    m, entry, exit_, sides = RULES[RULE_A]
+    for (mm, slug), rows in windows.items():
+        if mm != m or rows[0]["t"] + rows[0]["left"] > latest:
+            continue
+        if "on_minute" not in rows[0]:
+            features(mm, slug, rows)
+        for c in (1, 2):
+            if (slug, c) not in have:
+                t = trade(mm, slug, rows, entry, exit_, sides, real=True, slip=c / 100)
+                if t:
+                    rows_out.append({"limit_c": c, **{k: t[k] for k in LIMIT_FIELDS[1:]}})
+    rows_out.sort(key=lambda r: (float(r["t"]), int(r["limit_c"])))
+    os.makedirs(os.path.dirname(LIMIT_FILE), exist_ok=True)
+    with open(LIMIT_FILE, "w", newline="") as f:
+        w = csv.DictWriter(f, LIMIT_FIELDS)
+        w.writeheader()
+        w.writerows(rows_out)
+    return rows_out
+
+
+def live_section(all_trades, limits, money):
+    """Paper next to the real bets, for the same dates only, then the 1c vs 2c limit test."""
+    try:
+        with open("data/live/trades.csv", newline="") as f:
+            log = list(csv.DictReader(f))
+    except FileNotFoundError:
+        return ""
+    stamp = lambda r: datetime.fromisoformat(r["time_utc"]).timestamp()
+    buys = [r for r in log if r["mode"] == "live" and r["event"] == "buy"]
+    if not buys:
+        return ""
+    begin, end = min(map(stamp, buys)), max(map(stamp, log))
+    pl = {}
+    for r in log:
+        if r["mode"] == "live" and r["event"] in ("sell", "settle") and r["result"]:
+            pl[r["slug"]] = pl.get(r["slug"], 0.0) + float(r["result"])
+    day = lambda x: datetime.fromtimestamp(x, timezone.utc).strftime("%b %d %H:%M UTC")
+    out = [f"\n## Live vs paper, same dates only\n\n{day(begin)} (first real bet) to {day(end)}. About $1 a bet, full fee everywhere. "
+           "Paper also covers windows live skipped (calm markets, rule B after Dec 30, downtime).\n\n"
+           "| Rule | Real bets | Real $ | Paper, same bets $ | Orders missed | Paper $ on missed | Paper, all windows | Paper $, all windows |\n"
+           "|---|---|---|---|---|---|---|---|\n"]
+    for label, name in (("A", RULE_A), ("B", RULE_B)):
+        paper = {t["slug"]: t["unit"] for t in all_trades if t["rule"] == name and begin <= t["t"] <= end}
+        mine = [b for b in buys if b["rule"] == label]
+        got = [b["slug"] for b in mine if float(b["shares"] or 0) > 0 and b["slug"] in pl]
+        missed = [b["slug"] for b in mine if float(b["shares"] or 0) == 0]
+        out.append(f"| {label} | {len(got)} | {money(sum(pl[x] for x in got))} | {money(sum(paper.get(x, 0) for x in got))} | "
+                   f"{len(missed)} | {money(sum(paper.get(x, 0) for x in missed))} | {len(paper)} | {money(sum(paper.values()))} |\n")
+    out.append(f"\nReal total: {money(sum(pl.values()))}.\n")
+    out.append("\n## Rule A buy limit test: 1c vs 2c over the price seen (paper only)\n\n"
+               "Realistic fills. 'Extra' = trades only the 2c limit caught.\n\n"
+               "| Period | 1c trades | 1c $ | 2c trades | 2c $ | Extra trades | Extra wins | Extra $ |\n|---|---|---|---|---|---|---|---|\n")
+    for label, since in (("All data", 0), ("Since live", begin)):
+        by = {c: {r["slug"]: float(r["unit"]) for r in limits if int(r["limit_c"]) == c and float(r["t"]) >= since} for c in (1, 2)}
+        extra = [u for x, u in by[2].items() if x not in by[1]]
+        out.append(f"| {label} | {len(by[1])} | {money(sum(by[1].values()))} | {len(by[2])} | {money(sum(by[2].values()))} | "
+                   f"{len(extra)} | {sum(u > 0 for u in extra)} | {money(sum(extra))} |\n")
+    return "".join(out)
+
+
 def main():
     done = set(load_json("done.json") or [])
     windows = load_windows()
@@ -603,7 +689,7 @@ def main():
             w.writeheader()
         w.writerows(added)
     with open("paper_trades.csv", newline="") as f:
-        all_trades = [dict(r, t=float(r["t"]), unit=float(r["unit"]), jump=float(r["jump"]))
+        all_trades = [full_fee(dict(r, t=float(r["t"]), unit=float(r["unit"]), jump=float(r["jump"])))
                       for r in csv.DictReader(f)]
     table = []
     for name, (m, entry, exit_, sides) in {**RULES, **STOP_RULES}.items():
@@ -623,7 +709,7 @@ def main():
     with open("results.md", "w") as f:
         f.write(f"# Paper results\n\nUpdated {now}. {sum(':' not in d for d in done)} windows traded. No real money.\n"
                 "Flat = $1 per trade; the other columns bet $1 to $5. Few trades means the result tells you little.\n\n"
-                "**Realistic** = 2s order delay, limit 1c above the price seen (else missed), full fee with no rebate. Its trade count can cover a few more windows than the first column.\n\n"
+                "**Realistic** = 2s order delay, limit 1c above the price seen (else missed), and every column charges the full fee with no rebate. Its trade count can cover a few more windows than the first column.\n\n"
                 "| Rule | Trades | Wins | Flat $1 | Realistic trades | Realistic $1 | Jump size | Streak, reset | Streak, step down |\n"
                 "|---|---|---|---|---|---|---|---|---|\n")
         for name, n, wins, hn, hard, *nets in table:
@@ -658,6 +744,12 @@ def main():
         f.write(verdict_section(all_trades, money))
     with open("results.md", "a") as f:
         f.write(combo_section(all_trades, money))
+    try:    # a problem here must never stop the main results being saved
+        section = live_section(all_trades, limit_test(windows, latest), money)
+        with open("results.md", "a") as f:
+            f.write(section)
+    except Exception as e:  # noqa
+        print("live vs paper section skipped:", repr(e))
     json.dump(SETTLED, open("settled.json", "w"))
     json.dump(SIGMA, open("sigma.json", "w"))
     print(f"{len(new)} new windows, {len(RULES)} rules, {len(all_trades)} paper trades so far")
