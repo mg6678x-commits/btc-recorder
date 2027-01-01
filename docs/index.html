@@ -18,11 +18,11 @@
 <style>
   :root { --bg:#f6f7f9; --panel:#fff; --fg:#14171c; --muted:#68707d; --line:#e3e6ea; --ok:#118a4c; --bad:#c73a3a;
           --live:#2f6fe4; --paper:#e08a1c; --chip:#eef1f5;
-          --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; }
+          --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#0f1115; --panel:#181b21; --fg:#eef0f3; --muted:#9aa3af; --line:#2a2f38; --ok:#3ccf7f; --bad:#ff6b6b;
             --live:#5b93ff; --paper:#f2a33a; --chip:#232831;
-            --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; }
+            --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
@@ -238,7 +238,7 @@
   const MEME_URL = "https://raw.githubusercontent.com/mg6678x-commits/memebot/main/data/";
   const MEMES = [{ name: "Meme main", key: "paper", live: "live" }, { name: "Meme dip", key: "paper_dip" }, { name: "Meme Second Wind", key: "paper_wind" }];
   const GAP = "Gap bot", GAP_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/gap/app.json";
-  const LAST = "Last-minute bot", LAST_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/last60/app.json";
+  const LAST = "Last-minute bot";
   const FORM = "New tennis model", FORM_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/form/app.json";
   const START = 10, ALL = [...BOTS, FORM, LAST, ...MEMES.map((m) => m.name), GAP];
   const TSTREAM_URL = "https://raw.githubusercontent.com/mg6678x-commits/btc-recorder/main/tennis_stream/data/stream.json";
@@ -352,17 +352,14 @@
   // ---- last-minute coin bot (paper only) ----
   async function loadLast() {
     try {
-      const r = await fetch(LAST_URL + "?_=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
-      if (!r.ok) throw new Error("GitHub answered " + r.status);
-      const j = await r.json();
-      const line = (f, open) => {
-        const t = Date.parse(f.time_utc), pl = open ? null : +f.profit;
-        return { mode: "paper", pick: f.coin.toUpperCase() + " " + f.side, odds: american(+f.price), stake: 1, time_utc: f.time_utc, t,
-                 day_et: etDay(new Date(t)), pl, result: open ? "open" : pl > 0 ? "won" : "lost" };
+      const stream = await loadLastLines();
+      if (!stream.length) throw new Error("no bets yet");
+      const line = (r) => {                          // cards, days and recent bets: the live stream bot, order in 0.1 sec
+        const t = Date.parse(r.time_utc), pl = +r["profit_0.1"];
+        return { mode: "paper", pick: r.coin.toUpperCase() + " " + r.side + ((r.kind || "5m") === "5m" ? "" : " · " + r.kind), odds: american(+r["price_0.1"]), stake: 1, time_utc: r.time_utc, t, day_et: etDay(new Date(t)), pl, result: pl > 0 ? "won" : "lost" };
       };
-      lastData = { ...j, rows: [...j.fills.map((f) => line(f)), ...j.open.map((f) => line(f, true))] };
+      lastData = { rows: stream.filter((r) => r.rule === "all" && r["profit_0.1"] !== "" && r["profit_0.1"] != null).map(line) };
       $("lastmsg").textContent = "";
-      await loadLastLines();
     } catch { $("lastmsg").textContent = "No results saved yet. Tap ↻ to check again."; }
     if (rows.length) render();
   }
@@ -379,10 +376,12 @@
       }
       return out;
     };
-    const of = (rule) => stream.filter((r) => r.rule === rule);
-    lastLines = [["Original", pts(orig, "price", "profit")], ["Live stream, 0.1 sec", pts(of("all"), "price_0.1", "profit_0.1")], ["Live stream, 1 sec", pts(of("all"), "price_1.0", "profit_1.0")],
-                 ["Live stream, picky", pts(of("picky"), "price_0.1", "profit_0.1")], ["Faster bot (stopped)", pts(fast, "price_0", "profit_0"), true]]
+    const of = (rule, kind = "5m") => stream.filter((r) => r.rule === rule && (r.kind || "5m") === kind);
+    lastLines = [["Original (stopped)", pts(orig, "price", "profit"), true], ["Live stream, 0.1 sec", pts(of("all"), "price_0.1", "profit_0.1")], ["Live stream, 1 sec", pts(of("all"), "price_1.0", "profit_1.0")],
+                 ["Live stream, picky", pts(of("picky"), "price_0.1", "profit_0.1")], ["Faster bot (stopped)", pts(fast, "price_0", "profit_0"), true],
+                 ["15-minute markets", pts(of("all", "15m"), "price_0.1", "profit_0.1")], ["1-hour markets", pts(of("all", "1h"), "price_0.1", "profit_0.1")]]
       .map(([name, p, stopped], i) => ({ name, all: p, won: p.won, staked: p.staked, color: `var(--s${i + 1})`, stopped }));
+    return stream;
   }
   function lineKeys(show) {
     const box = $("lines"); box.replaceChildren(); box.hidden = !show; $("legend").hidden = show; $("sizes").hidden = !show || !showConf;
@@ -410,11 +409,11 @@
     lineValues(null);
   }
   function lastOverview() {
-    const tb = $("lasts"), d = lastData; tb.replaceChildren();
-    const late = d && Date.now() / 1000 - d.updated > 5400, notes = [!d ? "" : late ? "no update for " + ago(d.updated * 1000).replace(" ago", "") : "saved " + ago(d.updated * 1000), "", "same bets, slower", "only when 5 signs line up", ""];
+    const tb = $("lasts"); tb.replaceChildren();
+    const notes = ["", "5-minute markets", "same bets, slower", "only when 5 signs line up", "", "order in 0.1 sec", "order in 0.1 sec"];
     (lastLines || []).forEach((s, i) => {
       if (s.stopped) return;                         // still in the chart below
-      const tr = el("tr", "pick" + (i === 0 && bot === LAST ? " sel" : "")), a = el("td", "", s.name), b = el("td", "n"), n = s.all.flat.length;
+      const tr = el("tr", "pick" + (i === 1 && bot === LAST ? " sel" : "")), a = el("td", "", s.name), b = el("td", "n"), n = s.all.flat.length;
       if (notes[i]) a.append(el("div", "sub", notes[i]));
       tr.append(a, b);
       b.append(el("span", n ? "" : "sub", n ? Math.round(100 * s.won / n) + "%" : "—")); if (n) b.append(el("div", "sub", n + (n === 1 ? " bet" : " bets")));
