@@ -4,27 +4,27 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## Every 3-point edge
 
-133 signals.
+148 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 105 of 133 | 75% | +2.69 | +2.6% | too few yet |
-| 0.1 s | 84 of 133 | 73% | -2.27 | -2.7% | too few yet |
-| 0.2 s | 69 of 133 | 70% | -4.28 | -6.2% | too few yet |
-| 0.5 s | 61 of 133 | 70% | -0.97 | -1.6% | too few yet |
-| 1.0 s | 57 of 133 | 65% | -3.38 | -5.9% | too few yet |
+| 0 s | 115 of 148 | 76% | +4.14 | +3.6% | too few yet |
+| 0.1 s | 92 of 148 | 74% | +0.09 | +0.1% | too few yet |
+| 0.2 s | 74 of 148 | 70% | -2.56 | -3.5% | too few yet |
+| 0.5 s | 67 of 148 | 72% | -1.07 | -1.6% | too few yet |
+| 1.0 s | 63 of 148 | 67% | -3.28 | -5.2% | too few yet |
 
 ## Picky: only when five signs line up (since Jan 1, evening)
 
-16 signals.
+19 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 10 of 16 | 80% | -0.93 | -9.3% | too few yet |
-| 0.1 s | 5 of 16 | 80% | -0.40 | -8.1% | too few yet |
-| 0.2 s | 6 of 16 | 83% | -0.30 | -5.0% | too few yet |
-| 0.5 s | 4 of 16 | 75% | -0.60 | -14.9% | too few yet |
-| 1.0 s | 3 of 16 | 67% | -0.78 | -26.1% | too few yet |
+| 0 s | 13 of 19 | 77% | -1.69 | -13.0% | too few yet |
+| 0.1 s | 7 of 19 | 71% | -1.28 | -18.3% | too few yet |
+| 0.2 s | 8 of 19 | 75% | -1.18 | -14.7% | too few yet |
+| 0.5 s | 5 of 19 | 60% | -1.61 | -32.1% | too few yet |
+| 1.0 s | 3 of 19 | 67% | -0.78 | -26.1% | too few yet |
 
 ## 15-minute markets, every 3-point edge
 
@@ -59,6 +59,6 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
 
-Markets watched: 78 rounds, 0 with no stream. 278473 price updates, typically 86 ms after the exchange's own time stamp.
-Same best price as the ordinary feed: 561 of 1197 checks.
-Whole book with the same time stamp: {'same': 1157, 'differ': 0, 'no match': 201}. Price levels per update: 42. 
+Markets watched: 84 rounds, 0 with no stream. 303336 price updates, typically 101 ms after the exchange's own time stamp.
+Same best price as the ordinary feed: 612 of 1315 checks.
+Whole book with the same time stamp: {'same': 1232, 'differ': 0, 'no match': 234}. Price levels per update: 39. 
