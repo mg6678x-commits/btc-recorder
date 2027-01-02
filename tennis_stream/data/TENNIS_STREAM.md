@@ -37,14 +37,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Taught on our own data
 
-48 signals: 46 finished, 2 still playing.
+49 signals: 46 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 43 | 5 | 71% of 41 | 0.71 | -0.50 | -1.2% | too few days yet |
-| 1 s | 42 | 6 | 70% of 40 | 0.70 | -0.53 | -1.3% | too few days yet |
-| 5 s | 41 | 7 | 72% of 39 | 0.72 | -0.28 | -0.7% | too few days yet |
-| 60 s | 32 | 16 | 70% of 30 | 0.71 | -1.03 | -3.4% | too few days yet |
+| 0.2 s | 44 | 5 | 71% of 41 | 0.71 | -0.50 | -1.2% | too few days yet |
+| 1 s | 43 | 6 | 70% of 40 | 0.70 | -0.53 | -1.3% | too few days yet |
+| 5 s | 42 | 7 | 72% of 39 | 0.72 | -0.28 | -0.7% | too few days yet |
+| 60 s | 33 | 16 | 70% of 30 | 0.71 | -1.03 | -3.4% | too few days yet |
 
 ## Edge still there after 20 quiet seconds
 
@@ -92,15 +92,15 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Our own data, without W15, W35 and set 3
 
-44 signals: 42 finished, 2 still playing.
+45 signals: 42 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 39 | 5 | 70% of 37 | 0.71 | -0.94 | -2.5% | too few days yet |
-| 1 s | 38 | 6 | 69% of 36 | 0.70 | -0.98 | -2.7% | too few days yet |
-| 5 s | 37 | 7 | 71% of 35 | 0.72 | -0.72 | -2.1% | too few days yet |
-| 60 s | 29 | 15 | 70% of 27 | 0.71 | -1.07 | -3.9% | too few days yet |
+| 0.2 s | 40 | 5 | 70% of 37 | 0.71 | -0.94 | -2.5% | too few days yet |
+| 1 s | 39 | 6 | 69% of 36 | 0.70 | -0.98 | -2.7% | too few days yet |
+| 5 s | 38 | 7 | 71% of 35 | 0.72 | -0.72 | -2.1% | too few days yet |
+| 60 s | 30 | 15 | 70% of 27 | 0.71 | -1.07 | -3.9% | too few days yet |
 
-Matches watched: 91. 942168 price updates, typically 101 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 95 of 148.
-Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24; stream ConnectionError x1
+Matches watched: 91. 945838 price updates, typically 100 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 95 of 149.
+Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24; stream ConnectionError x2
