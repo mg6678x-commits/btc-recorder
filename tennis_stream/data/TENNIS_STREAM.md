@@ -4,14 +4,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Any time
 
-28 signals: 26 finished, 2 still playing.
+29 signals: 26 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 28 | 0 | 62% of 26 | 0.69 | -4.05 | -15.6% | too few days yet |
-| 1 s | 28 | 0 | 62% of 26 | 0.69 | -4.03 | -15.5% | too few days yet |
-| 5 s | 26 | 2 | 62% of 24 | 0.69 | -3.47 | -14.5% | too few days yet |
-| 60 s | 20 | 8 | 67% of 18 | 0.68 | -1.17 | -6.5% | too few days yet |
+| 0.2 s | 29 | 0 | 62% of 26 | 0.69 | -4.05 | -15.6% | too few days yet |
+| 1 s | 29 | 0 | 62% of 26 | 0.69 | -4.03 | -15.5% | too few days yet |
+| 5 s | 27 | 2 | 62% of 24 | 0.69 | -3.47 | -14.5% | too few days yet |
+| 60 s | 20 | 9 | 67% of 18 | 0.68 | -1.17 | -6.5% | too few days yet |
 
 ## Only when a game just ended
 
@@ -26,47 +26,47 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Any time, without W15, W35 and set 3
 
-27 signals: 25 finished, 2 still playing.
+28 signals: 25 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 27 | 0 | 60% of 25 | 0.68 | -4.16 | -16.6% | too few days yet |
-| 1 s | 27 | 0 | 60% of 25 | 0.68 | -4.13 | -16.5% | too few days yet |
-| 5 s | 25 | 2 | 61% of 23 | 0.68 | -3.57 | -15.5% | too few days yet |
-| 60 s | 19 | 8 | 65% of 17 | 0.67 | -1.26 | -7.4% | too few days yet |
+| 0.2 s | 28 | 0 | 60% of 25 | 0.68 | -4.16 | -16.6% | too few days yet |
+| 1 s | 28 | 0 | 60% of 25 | 0.68 | -4.13 | -16.5% | too few days yet |
+| 5 s | 26 | 2 | 61% of 23 | 0.68 | -3.57 | -15.5% | too few days yet |
+| 60 s | 19 | 9 | 65% of 17 | 0.67 | -1.26 | -7.4% | too few days yet |
 
 ## Taught on our own data
 
-30 signals: 28 finished, 2 still playing.
+31 signals: 28 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 28 | 2 | 69% of 26 | 0.69 | -0.03 | -0.1% | too few days yet |
-| 1 s | 28 | 2 | 69% of 26 | 0.69 | +0.00 | +0.0% | too few days yet |
-| 5 s | 27 | 3 | 72% of 25 | 0.71 | +0.26 | +1.0% | too few days yet |
-| 60 s | 23 | 7 | 71% of 21 | 0.71 | -0.41 | -1.9% | too few days yet |
+| 0.2 s | 29 | 2 | 69% of 26 | 0.69 | -0.03 | -0.1% | too few days yet |
+| 1 s | 29 | 2 | 69% of 26 | 0.69 | +0.00 | +0.0% | too few days yet |
+| 5 s | 28 | 3 | 72% of 25 | 0.71 | +0.26 | +1.0% | too few days yet |
+| 60 s | 23 | 8 | 71% of 21 | 0.71 | -0.41 | -1.9% | too few days yet |
 
 ## Edge still there after 20 quiet seconds
 
-23 signals: 21 finished, 2 still playing.
+24 signals: 21 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 22 | 1 | 60% of 20 | 0.67 | -3.14 | -15.7% | too few days yet |
-| 1 s | 22 | 1 | 60% of 20 | 0.67 | -3.10 | -15.5% | too few days yet |
-| 5 s | 22 | 1 | 60% of 20 | 0.67 | -3.08 | -15.4% | too few days yet |
-| 60 s | 17 | 6 | 60% of 15 | 0.64 | -1.37 | -9.1% | too few days yet |
+| 0.2 s | 23 | 1 | 60% of 20 | 0.67 | -3.14 | -15.7% | too few days yet |
+| 1 s | 23 | 1 | 60% of 20 | 0.67 | -3.10 | -15.5% | too few days yet |
+| 5 s | 23 | 1 | 60% of 20 | 0.67 | -3.08 | -15.4% | too few days yet |
+| 60 s | 17 | 7 | 60% of 15 | 0.64 | -1.37 | -9.1% | too few days yet |
 
 ## After 20 quiet seconds, without W15, W35 and set 3
 
-22 signals: 20 finished, 2 still playing.
+23 signals: 20 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 21 | 1 | 58% of 19 | 0.67 | -3.29 | -17.3% | too few days yet |
-| 1 s | 21 | 1 | 58% of 19 | 0.66 | -3.24 | -17.0% | too few days yet |
-| 5 s | 21 | 1 | 58% of 19 | 0.66 | -3.22 | -16.9% | too few days yet |
-| 60 s | 17 | 5 | 60% of 15 | 0.64 | -1.37 | -9.1% | too few days yet |
+| 0.2 s | 22 | 1 | 58% of 19 | 0.67 | -3.29 | -17.3% | too few days yet |
+| 1 s | 22 | 1 | 58% of 19 | 0.66 | -3.24 | -17.0% | too few days yet |
+| 5 s | 22 | 1 | 58% of 19 | 0.66 | -3.22 | -16.9% | too few days yet |
+| 60 s | 17 | 6 | 60% of 15 | 0.64 | -1.37 | -9.1% | too few days yet |
 
 ## With the points and the server
 
@@ -92,15 +92,15 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Our own data, without W15, W35 and set 3
 
-29 signals: 27 finished, 2 still playing.
+30 signals: 27 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 27 | 2 | 68% of 25 | 0.68 | -0.14 | -0.5% | too few days yet |
-| 1 s | 27 | 2 | 68% of 25 | 0.68 | -0.10 | -0.4% | too few days yet |
-| 5 s | 26 | 3 | 71% of 24 | 0.70 | +0.15 | +0.6% | too few days yet |
-| 60 s | 22 | 7 | 70% of 20 | 0.70 | -0.50 | -2.5% | too few days yet |
+| 0.2 s | 28 | 2 | 68% of 25 | 0.68 | -0.14 | -0.5% | too few days yet |
+| 1 s | 28 | 2 | 68% of 25 | 0.68 | -0.10 | -0.4% | too few days yet |
+| 5 s | 27 | 3 | 71% of 24 | 0.70 | +0.15 | +0.6% | too few days yet |
+| 60 s | 22 | 8 | 70% of 20 | 0.70 | -0.50 | -2.5% | too few days yet |
 
-Matches watched: 59. 666007 price updates, typically 112 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 62 of 98.
+Matches watched: 59. 673142 price updates, typically 108 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 63 of 101.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24
