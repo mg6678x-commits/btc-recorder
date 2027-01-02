@@ -4,15 +4,15 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## Every 3-point edge
 
-456 signals.
+457 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 343 of 456 | 76% | +14.54 | +4.2% | -3% to +11% |
-| 0.1 s | 276 of 456 | 75% | +6.75 | +2.4% | -5% to +10% |
-| 0.2 s | 222 of 456 | 74% | +7.63 | +3.4% | -5% to +12% |
-| 0.5 s | 193 of 456 | 72% | +0.19 | +0.1% | -10% to +9% |
-| 1.0 s | 186 of 456 | 68% | +0.87 | +0.5% | -12% to +11% |
+| 0 s | 344 of 457 | 76% | +13.51 | +3.9% | -3% to +11% |
+| 0.1 s | 277 of 457 | 75% | +5.71 | +2.1% | -6% to +9% |
+| 0.2 s | 223 of 457 | 74% | +6.59 | +3.0% | -6% to +12% |
+| 0.5 s | 194 of 457 | 71% | -0.84 | -0.4% | -10% to +9% |
+| 1.0 s | 187 of 457 | 68% | -0.17 | -0.1% | -13% to +11% |
 
 ## Picky: only when five signs line up (since Jan 1, evening)
 
@@ -113,9 +113,9 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | 0 s | 1 of 1 | 0% | -1.02 | -102.3% | too few yet |
 | 1.0 s | 1 of 1 | 0% | -1.03 | -103.1% | too few yet |
 
-Markets watched: 261 rounds, 0 with no stream. 950379 price updates, typically 81 ms after the exchange's own time stamp.
+Markets watched: 262 rounds, 0 with no stream. 952066 price updates, typically 74 ms after the exchange's own time stamp.
 Same best price as the ordinary feed: 2304 of 4213 checks.
-Whole book with the same time stamp: {'same': 3971, 'differ': 0, 'no match': 681}. Price levels per update: 47. 
+Whole book with the same time stamp: {'same': 3982, 'differ': 0, 'no match': 682}. Price levels per update: 36. 
 This machine is 13.7 ms from Virginia, where Polymarket US seems to be (2 ms = next door, 60 ms = West Coast).
-Futures prices typically arrive 96 ms after the trade; stream dropped 0 times. Skipped as wild: 214 of 795 coin looks.
+Futures prices typically arrive 267 ms after the trade; stream dropped 0 times. Skipped as wild: 214 of 795 coin looks.
 Problems: WebSocketConnectionClosedException x1
