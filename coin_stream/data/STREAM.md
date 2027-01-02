@@ -4,15 +4,17 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## Every 3-point edge
 
-457 signals.
+468 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 344 of 457 | 76% | +13.51 | +3.9% | -3% to +11% |
-| 0.1 s | 277 of 457 | 75% | +5.71 | +2.1% | -6% to +9% |
-| 0.2 s | 223 of 457 | 74% | +6.59 | +3.0% | -6% to +12% |
-| 0.5 s | 194 of 457 | 71% | -0.84 | -0.4% | -10% to +9% |
-| 1.0 s | 187 of 457 | 68% | -0.17 | -0.1% | -13% to +11% |
+| 0 s | 351 of 468 | 75% | +10.17 | +2.9% | -5% to +10% |
+| 0.1 s | 283 of 468 | 75% | +3.50 | +1.2% | -7% to +9% |
+| 0.2 s | 229 of 468 | 73% | +4.37 | +1.9% | -7% to +11% |
+| 0.5 s | 199 of 468 | 70% | -3.09 | -1.6% | -11% to +8% |
+| 1.0 s | 192 of 468 | 67% | -1.98 | -1.0% | -14% to +10% |
+| real | 5 of 9 | 40% | -2.48 | -49.7% | too few yet |
+| held | 4 of 9 | 50% | -1.32 | -33.1% | too few yet |
 
 ## Picky: only when five signs line up (since Jan 1, evening)
 
@@ -70,15 +72,16 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## 5-minute markets with futures (since Jan 1, 10:26 PM ET)
 
-57 signals.
+58 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 56 of 57 | 80% | +7.63 | +13.6% | -5% to +29% |
-| 0.1 s | 37 of 57 | 76% | +0.75 | +2.0% | -20% to +21% |
-| 0.2 s | 32 of 57 | 78% | +4.14 | +13.0% | -13% to +37% |
-| 0.5 s | 29 of 57 | 76% | +5.29 | +18.2% | -17% to +50% |
-| 1.0 s | 17 of 57 | 88% | +5.72 | +33.6% | +5% to +67% |
+| 0 s | 57 of 58 | 79% | +6.61 | +11.6% | -5% to +26% |
+| 0.1 s | 37 of 58 | 76% | +0.75 | +2.0% | -20% to +21% |
+| 0.2 s | 32 of 58 | 78% | +4.14 | +13.0% | -13% to +37% |
+| 0.5 s | 29 of 58 | 76% | +5.29 | +18.2% | -17% to +50% |
+| 1.0 s | 18 of 58 | 83% | +4.69 | +26.1% | -4% to +59% |
+| real | 1 of 1 | 0% | -1.02 | -102.4% | too few yet |
 
 ## 15-minute markets with futures (since Jan 1, 10:26 PM ET)
 
@@ -113,9 +116,24 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | 0 s | 1 of 1 | 0% | -1.02 | -102.3% | too few yet |
 | 1.0 s | 1 of 1 | 0% | -1.03 | -103.1% | too few yet |
 
-Markets watched: 262 rounds, 0 with no stream. 952066 price updates, typically 74 ms after the exchange's own time stamp.
-Same best price as the ordinary feed: 2304 of 4213 checks.
-Whole book with the same time stamp: {'same': 3982, 'differ': 0, 'no match': 682}. Price levels per update: 36. 
-This machine is 13.7 ms from Virginia, where Polymarket US seems to be (2 ms = next door, 60 ms = West Coast).
-Futures prices typically arrive 267 ms after the trade; stream dropped 0 times. Skipped as wild: 214 of 795 coin looks.
+## 5-minute markets, futures agree with the bet (since Jan 2, afternoon)
+
+0 signals.
+
+| Order reaches the book | Filled | Won | Profit | Return | Range |
+|---|---|---|---|---|---|
+
+## 15-minute markets, futures agree with the bet (since Jan 2, afternoon)
+
+0 signals.
+
+| Order reaches the book | Filled | Won | Profit | Return | Range |
+|---|---|---|---|---|---|
+
+Markets watched: 268 rounds, 0 with no stream. 974694 price updates, typically 92 ms after the exchange's own time stamp.
+Same best price as the ordinary feed: 2349 of 4337 checks.
+Whole book with the same time stamp: {'same': 4076, 'differ': 0, 'no match': 696}. Price levels per update: 42. 
+Preview orders (nothing placed) at each bet: answer in 27 ms, 9 of 10 within 33 ms; no answer 0 times. "real" = the offers on the exchange at that moment, "held" = 150 ms later.
+This machine is 8.4 ms from Virginia, where Polymarket US seems to be (2 ms = next door, 60 ms = West Coast).
+Futures prices typically arrive 95 ms after the trade; stream dropped 0 times. Skipped as wild: 222 of 821 coin looks.
 Problems: WebSocketConnectionClosedException x1
