@@ -1,6 +1,6 @@
 import json, math, time
 import numpy as np
-import bot as b, futures as F, stream as s
+import bot as b, futures as F, stream as s, timing as tm
 import test_stream as T
 
 
@@ -60,6 +60,12 @@ def test_plain_is_the_same_math_as_the_bot(monkeypatch, tmp_path):
 
 def test_no_orders_and_no_keys_here():
     src = open(F.__file__).read(); assert "os.environ" not in src and ".post(" not in src and "polymarket" not in src.lower() and "/orders" not in src
+
+
+def test_timer_can_only_preview():
+    src = open(tm.__file__).read(); assert tm.PATH == "/v1/order/preview" and "/v1/orders" not in src and src.count(".request(") == 1 and src.count("api.polymarket.us") == 1
+    assert all("/v1/order" not in open(m.__file__).read() for m in (s, F, b))
+    up, dn = tm.body("m", "Up", .62)["request"], tm.body("m", "Down", .62)["request"]; assert up["price"]["value"] == "0.62" and dn["price"]["value"] == "0.38" and dn["intent"].endswith("SHORT") and up["quantity"] == 1.61
 
 
 def test_old_file_gets_the_new_columns(monkeypatch, tmp_path):

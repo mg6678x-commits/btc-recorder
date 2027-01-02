@@ -1,0 +1,23 @@
+name: order-timing
+# By hand only. Times PREVIEW requests to Polymarket US (nothing is placed) from a few machines, to learn how long an order would take.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests cryptography
+      - run: python coin_stream/timing.py
+        env:
+          PM_US_KEY_ID: ${{ secrets.PM_US_KEY_ID }}
+          PM_US_SECRET: ${{ secrets.PM_US_SECRET }}
