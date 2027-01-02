@@ -1,5 +1,6 @@
 name: coin-stream
 # Last-minute coin bot on Polymarket's live price stream. PAPER ONLY: the key is used only to open the price stream.
+# Six machines start, the one closest to the exchange takes the shift, the others stop within a minute (see place.py).
 on:
   schedule:
     - cron: "41 * * * *"   # queues the next shift; only one runs at a time
@@ -17,20 +18,33 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - id: place
+        run: python3 coin_stream/place.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.place.outputs.go == '1'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests websocket-client cryptography numpy
-      - run: |
+      - if: steps.place.outputs.go == '1'
+        run: pip install requests websocket-client cryptography numpy
+      - if: steps.place.outputs.go == '1'
+        run: |
           git config user.name coin-stream
           git config user.email actions@users.noreply.github.com
+          git pull -q --rebase || true
           exec python coin_stream/stream.py
         env:
           GIT_SYNC: "1"
+          PLACE_MS: ${{ steps.place.outputs.ms }}
           RUN_SECONDS: ${{ inputs.seconds || '20400' }}
           PM_US_KEY_ID: ${{ secrets.PM_US_KEY_ID }}
           PM_US_SECRET: ${{ secrets.PM_US_SECRET }}

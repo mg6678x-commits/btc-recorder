@@ -10,6 +10,7 @@ from bot import BN, COINS, get, log
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OKX_WS, OKX = "wss://ws.okx.com:8443/ws/v5/public", "https://www.okx.com/api/v5/market/"
+BN_BOOK = "wss://data-stream.binance.vision/stream?streams=" + "/".join(f"{c}usdt@bookTicker" for c in COINS)
 DAYS = "https://data.binance.vision/data/spot/daily/klines/{0}USDT/1s/{0}USDT-1s-{1}.zip"
 W, V = (1, 2, 5, 10, 30, 60), (2, 5, 15, 60)
 
@@ -103,6 +104,7 @@ class Futures:
         self.folder, self.lock, self.quit = folder, threading.Lock(), False
         self.spot, self.fut = {c: Line() for c in COINS}, {c: Line() for c in COINS}
         self.heard, self.late, self.drops = 0., [], 0
+        self.mid, self.on_mid = {}, None                 # middle of the best bid and offer, (price, when we heard it)
         self.wild = dict(self.model["wild"])             # jumpiness a third of the last two weeks was above
         self.wild_day = None
         try:
@@ -147,6 +149,45 @@ class Futures:
                 if w:
                     w.close()
 
+    def hear_book(self, text, now=None):
+        """Best bid and offer, straight from the order books. They move before the next trade does."""
+        d, now = json.loads(text), now or time.time()
+        x = d.get("data")
+        if isinstance(x, dict) and "b" in x and "a" in x:            # Binance, the coin itself
+            k, p = ("spot", x["s"][:-4].lower()), (float(x["b"]) + float(x["a"])) / 2
+        elif isinstance(x, list) and x and x[0].get("bids") and x[0].get("asks"):       # OKX futures
+            k, p = ("fut", d["arg"]["instId"].split("-")[0].lower()), (float(x[0]["bids"][0][0]) + float(x[0]["asks"][0][0])) / 2
+        else:
+            return
+        if k[1] not in self.fut:
+            return
+        moved = self.mid.get(k, (None,))[0] != p
+        self.mid[k] = (p, now)
+        if moved and self.on_mid:
+            self.on_mid(k[1])
+
+    def listen_books(self, proxy, url, hello=None):
+        import websocket
+        while not self.quit:
+            w = None
+            try:
+                w = websocket.create_connection(url, timeout=20, **proxy)
+                if hello:
+                    w.send(json.dumps(hello))
+                while not self.quit:
+                    self.hear_book(w.recv())
+            except Exception as e:
+                self.drops += 1
+                log("order book stream dropped, reconnecting:", type(e).__name__)
+                time.sleep(1)
+            finally:
+                if w:
+                    w.close()
+
+    def middle(self, kind, c):
+        p, at = self.mid.get((kind, c), (None, 0))
+        return p if p and time.time() - at < 5 else None
+
     def history(self, c):
         """The last half hour, so the signals work from the first minutes."""
         now, rows = int(time.time()), []
@@ -172,6 +213,8 @@ class Futures:
 
     def start(self, proxy):
         threading.Thread(target=self.listen, args=(proxy,), daemon=True).start()
+        threading.Thread(target=self.listen_books, args=(proxy, BN_BOOK), daemon=True).start()
+        threading.Thread(target=self.listen_books, args=(proxy, OKX_WS, {"op": "subscribe", "args": [{"channel": "bbo-tbt", "instId": f"{c.upper()}-USDT-SWAP"} for c in COINS]}), daemon=True).start()
         time.sleep(1)
         log("futures history:", {c: self.history(c) for c in COINS})
         threading.Thread(target=self.measure_wild, daemon=True).start()
@@ -215,14 +258,21 @@ class Futures:
         except (requests.RequestException, OSError, ValueError, zipfile.BadZipFile):
             return None
 
-    def read(self, coin, t, left):
-        """(how far to move the plain bot's z, jumpiness against the wild mark), or None while anything is missing or old."""
+    def read(self, coin, t, left, books=False):
+        """(how far to move the plain bot's z, jumpiness against the wild mark), or None while anything is missing or old.
+        books=True: the newest price of each line is the middle of its order book instead of its last trade."""
         with self.lock:
             if time.time() - self.heard > 4:
                 return None
             x = [q.last(t, 1830) for q in (self.spot[coin], self.fut[coin], self.spot["btc"], self.fut["btc"])]
         if any(q is None for q in x):
             return None
+        if books:
+            for q, k in zip(x, (("spot", coin), ("fut", coin), ("spot", "btc"), ("fut", "btc"))):
+                p = self.middle(*k)
+                if p is None:
+                    return None
+                q[0][-1] = math.log(p)
         d, sg = signs(*x)
         m = self.model["coins"][coin]
         k = min(m, key=lambda n: abs(int(n) - left))

@@ -59,10 +59,52 @@ def test_plain_is_the_same_math_as_the_bot(monkeypatch, tmp_path):
 
 
 def test_no_orders_and_no_keys_here():
-    src = open(F.__file__).read(); assert "os.environ" not in src and ".post(" not in src and "order" not in src.lower()
+    src = open(F.__file__).read(); assert "os.environ" not in src and ".post(" not in src and "polymarket" not in src.lower() and "/orders" not in src
 
 
 def test_old_file_gets_the_new_columns(monkeypatch, tmp_path):
-    T.fresh(monkeypatch, tmp_path); old = [c for c in s.COLS if c not in ("moved", "jumpy")]; row = {c: "1" for c in old}; row.update(rule="all", kind="5m")
+    T.fresh(monkeypatch, tmp_path); old = [c for c in s.COLS if c not in ("moved", "jumpy", "home")]; row = {c: "1" for c in old}; row.update(rule="all", kind="5m")
     open(tmp_path / "fast_bets.csv", "w").write(",".join(old) + "\n" + ",".join(row[c] for c in old) + "\n"); x = s.Stream(); x.upgrade(); x.save()
-    j = json.load(open(tmp_path / "stream.json")); assert open(tmp_path / "fast_bets.csv").readline().strip().endswith("moved,jumpy") and j["signals"] == 1 and j["new5"]["signals"] == 0 and j["new15"]["signals"] == 0
+    j = json.load(open(tmp_path / "stream.json")); assert open(tmp_path / "fast_bets.csv").readline().strip().endswith("moved,jumpy,home") and j["signals"] == 1 and j["new5"]["signals"] == 0 and j["new15"]["signals"] == 0 and j["book5"]["signals"] == 0
+
+
+def test_order_book_messages(tmp_path):
+    x, got = F.Futures(str(tmp_path)), []; x.on_mid = got.append
+    b = lambda p: json.dumps({"stream": "solusdt@bookTicker", "data": {"u": 1, "s": "SOLUSDT", "b": str(p), "B": "1", "a": str(p + .2), "A": "2"}})
+    x.hear_book(b(10)); x.hear_book(b(10)); x.hear_book(b(10.2))
+    x.hear_book(json.dumps({"arg": {"channel": "bbo-tbt", "instId": "ETH-USDT-SWAP"}, "data": [{"bids": [["50", "1", "0", "1"]], "asks": [["52", "1", "0", "1"]], "ts": "7"}]})); x.hear_book(json.dumps({"event": "subscribe", "arg": {}}))
+    assert got == ["sol", "sol", "eth"] and abs(x.middle("spot", "sol") - 10.3) < 1e-9 and x.middle("fut", "eth") == 51 and x.middle("fut", "sol") is None
+    x.mid[("spot", "sol")] = (10., time.time() - 9); assert x.middle("spot", "sol") is None                     # too old to trust
+
+
+def test_books_version_reads_the_order_book_not_the_last_trade(tmp_path):
+    x, now = F.Futures(str(tmp_path)), int(time.time()); w = 100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0, 1e-5, 2000))); x.heard = time.time()
+    for c in F.COINS:
+        for q in (x.spot, x.fut): q[c].fill([[now - 1999 + i, p, 10., 5.] for i, p in enumerate(w)])
+    assert x.read("sol", now, 40, True) is None                 # no order book yet
+    for c in ("sol", "btc"): x.mid[("spot", c)] = x.mid[("fut", c)] = (w[-1], time.time())
+    a = x.read("sol", now, 40, True); assert abs(a[0] - x.read("sol", now, 40)[0]) < 1e-9      # same prices, same answer
+    x.mid[("fut", "sol")] = (w[-1] * 1.0004, time.time()); assert x.read("sol", now, 40, True)[0] > a[0] + .2 and abs(x.read("sol", now, 40)[0] - a[0]) < 1e-9
+
+
+def test_books_version_bets_when_the_book_moves(monkeypatch, tmp_path):
+    x = ready(monkeypatch, tmp_path); x.fx.middle = lambda *a: 1.; put(x, "btc", .60, .62); x.mid_moved("btc"); x.mid_moved("btc"); [t.join() for t in x.tasks]
+    assert [o["rule"] for o in x.state["open"]] == ["books"] and x.state["open"][0]["home"] == ""
+    x.judge("btc"); [t.join() for t in x.tasks]; assert sorted(o["rule"] for o in x.state["open"]) == ["books", "futures"]      # each version has its own count
+    x = ready(monkeypatch, tmp_path); x.fx.middle = lambda *a: None; put(x, "btc", .60, .62); x.mid_moved("btc"); assert not x.state["open"]
+    x = ready(monkeypatch, tmp_path); x.fx.middle = lambda *a: 1.; x.end = int(time.time()) + 90; put(x, "btc", .60, .62); x.mid_moved("btc"); assert not x.state["open"]    # not the last minute yet
+
+
+def test_price_from_the_book_moves_the_plain_math(monkeypatch, tmp_path):
+    T.fresh(monkeypatch, tmp_path); x = s.Stream(); k = x.feeds["sol"]; k.p = list(60 * np.exp(np.cumsum(np.random.default_rng(2).normal(0, 3e-5, 2500)))); k.t0 = 1000; k.gap.extend([.01, .02, .03]); end = 1000 + 2500 + 40 + b.LAG
+    a = x.plain("sol", end, k.p[-1]); assert x.plain("sol", end, k.p[-1], k.p[-1]) == a and x.plain("sol", end, k.p[-1], k.p[-1] * 1.0003)[0] > a[0] + .1
+
+
+def test_closest_machine_goes_first(monkeypatch, tmp_path):
+    import place as P; log = []
+    monkeypatch.setattr(P.time, "sleep", log.append); out = tmp_path / "o"; out.write_text("")
+    for k, v in dict(GITHUB_RUN_ID="5", GITHUB_REPOSITORY="a/b", GITHUB_SHA="s", GITHUB_OUTPUT=str(out)).items(): monkeypatch.setenv(k, v)
+    calls = []; monkeypatch.setattr(P, "gh", lambda *a: calls.append(a) or type("R", (), dict(returncode=0, stdout="refs/tags/coin-shift-5-1\nrefs/tags/coin-shift-4-1\n"))())
+    for ms in (2., 30., 60.): monkeypatch.setattr(P, "away", lambda ms=ms: ms); P.main()
+    assert log == [0, 35, 60] and "go=1\nms=2.0" in out.read_text() and ("-X", "DELETE", "repos/a/b/git/refs/tags/coin-shift-4-1") in calls and not any("DELETE" in c and "shift-5-1" in c[-1] for c in calls)
+    monkeypatch.setattr(P, "gh", lambda *a: type("R", (), dict(returncode=1, stdout=""))()); P.main(); assert out.read_text().endswith("go=0\nms=60.0\n")
