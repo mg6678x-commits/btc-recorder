@@ -3871,3 +3871,17 @@
 05:42:00 BUY B Up ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (no order sent)
 05:45:31 SETTLE B Up WON P/L +0.10 day -1.92
 05:46:00 CHECK A -0545z up ask 0.04 down ask 0.97 gap -71.1 -> no trade
+05:47:00 CHECK B -0545z up ask 0.03 down ask 0.98 gap -113.2 -> no trade
+05:51:00 CHECK A -0550z up ask 0.60 down ask 0.42 gap +1.8 -> no trade
+05:52:00 CHECK B -0550z up ask 0.94 down ask 0.07 gap +34.6 -> B Up
+05:52:00 BUY B Up ask 0.94 limit 0.95 filled 1.05 @ 0.94 paper (no order sent)
+05:55:31 SETTLE B Up WON P/L +0.06 day -1.86
+05:56:00 CHECK A -0555z up ask 0.26 down ask 0.75 gap +0.0 -> no trade
+05:57:00 CHECK B -0555z up ask 0.33 down ask 0.68 gap -38.2 -> no trade
+06:01:00 CHECK A -0600z up ask 0.35 down ask 0.67 gap -22.0 -> no trade
+06:02:00 CHECK B -0600z up ask 0.15 down ask 0.86 gap -36.2 -> no trade
+06:06:00 CHECK A -0605z up ask 0.96 down ask 0.05 gap +60.2 -> no trade
+06:07:00 CHECK B -0605z up ask 0.98 down ask 0.03 gap +87.2 -> no trade
+06:11:00 CHECK A -0610z up ask 0.66 down ask 0.35 gap -10.3 -> no trade
+06:12:00 CHECK B -0610z up ask 1.00 down ask 0.02 gap +94.1 -> no trade
+06:16:00 CHECK A -0615z up ask 0.46 down ask 0.55 gap -2.6 -> no trade
