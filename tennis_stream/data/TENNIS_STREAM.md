@@ -37,14 +37,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Taught on our own data
 
-35 signals: 30 finished, 5 still playing.
+35 signals: 31 finished, 4 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 32 | 3 | 68% of 28 | 0.69 | -0.82 | -2.9% | too few days yet |
-| 1 s | 32 | 3 | 68% of 28 | 0.69 | -0.79 | -2.8% | too few days yet |
-| 5 s | 31 | 4 | 70% of 27 | 0.71 | -0.53 | -2.0% | too few days yet |
-| 60 s | 25 | 10 | 68% of 22 | 0.71 | -1.43 | -6.5% | too few days yet |
+| 0.2 s | 32 | 3 | 69% of 29 | 0.69 | -0.39 | -1.4% | too few days yet |
+| 1 s | 32 | 3 | 69% of 29 | 0.69 | -0.36 | -1.2% | too few days yet |
+| 5 s | 31 | 4 | 71% of 28 | 0.71 | -0.10 | -0.4% | too few days yet |
+| 60 s | 25 | 10 | 70% of 23 | 0.71 | -1.00 | -4.4% | too few days yet |
 
 ## Edge still there after 20 quiet seconds
 
@@ -92,15 +92,15 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Our own data, without W15, W35 and set 3
 
-33 signals: 29 finished, 4 still playing.
+33 signals: 30 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 30 | 3 | 67% of 27 | 0.69 | -0.93 | -3.4% | too few days yet |
-| 1 s | 30 | 3 | 67% of 27 | 0.68 | -0.89 | -3.3% | too few days yet |
-| 5 s | 29 | 4 | 69% of 26 | 0.70 | -0.63 | -2.4% | too few days yet |
-| 60 s | 23 | 10 | 67% of 21 | 0.70 | -1.52 | -7.3% | too few days yet |
+| 0.2 s | 30 | 3 | 68% of 28 | 0.69 | -0.50 | -1.8% | too few days yet |
+| 1 s | 30 | 3 | 68% of 28 | 0.68 | -0.46 | -1.6% | too few days yet |
+| 5 s | 29 | 4 | 70% of 27 | 0.70 | -0.21 | -0.8% | too few days yet |
+| 60 s | 23 | 10 | 68% of 22 | 0.70 | -1.10 | -5.0% | too few days yet |
 
-Matches watched: 68. 748945 price updates, typically 104 ms after the exchange's own time stamp.
+Matches watched: 68. 756984 price updates, typically 104 ms after the exchange's own time stamp.
 Price check against the ordinary page at each signal: within 1c on 72 of 113.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24; stream ConnectionError x1
