@@ -719,3 +719,5 @@ time_utc,slug,rule,side,event,seen_ask,limit,shares,price,btc_gap,model_p,result
 2027-01-02T08:45:17.025272+00:00,cpc-btc-updown-5m-2027-01-02-0840z,A,Down,settle,,,1.16,1.0,,,0.1637,,
 2027-01-02T08:56:01.080061+00:00,cpc-btc-updown-5m-2027-01-02-0855z,A,Up,buy,0.87,0.88,1.13,0.87,20.68,0.873,,,paper (no order sent)
 2027-01-02T09:00:31.195320+00:00,cpc-btc-updown-5m-2027-01-02-0855z,A,Up,settle,,,1.13,1.0,,,0.138,,
+2027-01-02T10:36:00.677747+00:00,cpc-btc-updown-5m-2027-01-02-1035z,A,Down,buy,0.87,0.88,1.13,0.87,-25.68,0.13,,,paper (no order sent)
+2027-01-02T10:40:16.761191+00:00,cpc-btc-updown-5m-2027-01-02-1035z,A,Down,settle,,,1.13,1.0,,,0.138,,
