@@ -4254,3 +4254,17 @@
 18:22:00 CHECK B -1820z up ask 0.41 down ask 0.60 gap +12.2 -> no trade
 18:26:00 CHECK A -1825z up ask 0.68 down ask 0.33 gap +62.8 -> no trade
 18:27:00 CHECK B -1825z up ask 0.78 down ask 0.23 gap +37.7 -> no trade
+18:35:49 start mode= keys=yes stake=$1.0 daily_stop=$5.0
+18:35:49 today's P/L so far {'2027-01-02': -3.425}
+18:36:00 CHECK A -1835z up ask 0.59 down ask 0.42 gap +1.5 -> no trade
+18:37:00 CHECK B -1835z up ask 0.17 down ask 0.84 gap -26.6 -> no trade
+18:41:00 CHECK A -1840z up ask 0.75 down ask 0.26 gap -13.6 -> no trade
+18:42:00 CHECK B -1840z up ask 0.60 down ask 0.41 gap +25.4 -> no trade
+18:46:00 CHECK A -1845z up ask 0.30 down ask 0.71 gap -18.5 -> no trade
+18:47:00 CHECK B -1845z up ask 0.04 down ask 0.97 gap -39.7 -> no trade
+18:51:00 CHECK A -1850z up ask 0.50 down ask 0.51 gap +3.3 -> no trade
+18:52:00 CHECK B -1850z up ask 0.60 down ask 0.41 gap +6.5 -> no trade
+18:56:00 CHECK A -1855z up ask 0.31 down ask 0.70 gap +3.1 -> no trade
+18:57:00 CHECK B -1855z up ask 0.18 down ask 0.83 gap -23.9 -> no trade
+19:01:00 CHECK A -1900z up ask 0.03 down ask 0.98 gap -107.1 -> no trade
+19:02:00 CHECK B -1900z up ask 0.02 down ask 0.99 gap -164.4 -> no trade
