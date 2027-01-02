@@ -36,6 +36,7 @@
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 12px; }
   h2 { font-size: 15px; margin: 18px 0 6px; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  tr.block th { padding: 14px 6px 4px; color: var(--fg); font-size: 13px; } tr.block:first-child th { padding-top: 8px; } tr.block .sub { font-weight: 400; }
   th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 4px 6px; }
   td { padding: 7px 6px; border-top: 1px solid var(--line); font-size: 14px; }
   td.n, th.n { text-align: right; white-space: nowrap; }
@@ -243,6 +244,7 @@
       <p><b>Live</b> = real orders: real fills and stakes, after Polymarket's taker fee (fee rebates not counted).</p>
       <p><b>Paper</b> = what each bot's rules would have done at $1 a bet at Polymarket US prices, after the fee. TT sets went live Dec 29 (paper keeps running beside it).</p>
       <p><b>Memecoin wallets</b> = three $10 paper wallets, in real wallet dollars (not $1 a bet), after trading costs and including coins still held. SOL's own price moves aren't counted. "Coins it skipped" is a rough check of whether each no was right; a minus average means skipping saved money.</p>
+      <p><b>Playing</b> = the match isn't over yet. <b>Missed</b> = the price moved before the bot could buy, so it doesn't count as a bet.</p>
       <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. "With court speed" is a second version with the same rules that also knows how fast each event plays. "20 quiet seconds" waits until the edge has lasted 20 seconds with no new game, because prices move before the score reaches us. "Points + server" also counts the points in the current game and who is serving. The "live stream" rows use the same model on Polymarket US's own prices the moment they change, instead of one look a minute; they started Jan 1, evening. "Opponent back from a break" counts only bets where the other player had not played an event for 4-8 weeks. "Taught on our own data" is the same rule with a model that learned only from matches your tennis bot saved. "Lessons version" skips W15 and W35 events and set 3, where the first tennis bot lost most of its money. "Picky version" only bets on the player who just won set 1, on hard courts at bigger events, with a 5-8% edge. None of them can place real orders.</p>
       <p><b>Last-minute bot</b> = one pretend $1 bet per 5-minute coin market, in the last minute, only when it sees a 3%+ edge and the price is still there a second later. It can't place real orders. "Confident" = the same bets, but more money on bigger edges (25¢ to $3, about $1 on a normal one). "Live stream bot" gets Polymarket's prices pushed to it and reacts right away. "Picky version" bets less often: only in calm markets, when it's 85%+ sure, and with no warning signs. "1 of 3" means it could fill 1 of 3 signals.</p>
       <p><b>Gap bot</b> = paper offers posted between the buy and sell price on 5-minute coin markets, up to 5 shares each, no fee, held to the end. A fill only counts when real trades or prices show it would have happened. It can't place real orders.</p>
@@ -485,9 +487,22 @@
       $("socmsg").textContent = sd.looks.looked + " games checked, " + (sd.ratings.open + sd.blend.open) + " bets waiting for a result. Saved " + ago(sd.updated * 1000) + ".";
     }
     const tb = $("forms"), d = formData, live = (k, s) => tstreamData && tstreamData[k] && tstreamData[k].delays[s]; tb.replaceChildren();
-    for (const [name, g, rule] of [["All bets", d, true], ["Men", d && d.men], ["Women", d && d.women], ["Underdogs ahead", d && d.dogs], ["Lessons version", d && d.lessons], ["Opponent back from a break", d && d.rust], ["Taught on our own data", d && d.own], ["Our own data + lessons", d && d.own_lessons], ["With court speed", d && d.court], ["Picky version", d && d.picky], ["Live stream, bought in 0.2 s", live("any", "0.2")], ["Same bets, 1 minute later", live("any", "60")], ["Live stream, game just ended", live("fresh", "0.2")], ["Live stream, our own data", live("own", "0.2")], ["Live stream, points + server", live("points", "0.2")], ["Live stream, 20 quiet seconds", live("calm", "0.2")]]) {
-      tb.append(formRow(name, g, rule, rule ? (!d ? "" : "saved " + ago(d.updated * 1000)) : null));
+    // four blocks, so it's clear which numbers are parts of the same bets and which are separate versions
+    const left = (g) => !g || g.open == null ? "" : [g.open ? g.open + " playing" : "", g.missed ? g.missed + " missed" : ""].filter(Boolean).join(" · ");
+    const str = (k, t) => { const g = live(k, t); return g && { ...g, open: tstreamData[k].signals - g.bets - g.away, missed: g.away }; };
+    const block = (title, note, list) => {
+      const tr = el("tr", "block"), h = el("th"); h.colSpan = 4; h.scope = "colgroup"; h.append(el("div", "", title), el("div", "sub", note)); tr.append(h); tb.append(tr);
+      for (const [name, g, rule] of list) tb.append(formRow(name, g, rule, left(g) || null));
+    };
+    block("Main model", !d ? "" : "saved " + ago(d.updated * 1000), [["All bets", d && (d.all || d), true]]);
+    if (d) {
+      block("By tour", "adds up to All bets", [["Men", d.men], ["Women", d.women]]);
+      if (d.favorites) block("By who was favored", "adds up to All bets", [["Favorites", d.favorites], ["Even matches", d.even], ["Underdogs ahead", d.dogs]]);
+      block("Same bets, filtered", "parts of All bets that overlap", [["Lessons version", d.lessons], ["Opponent back from a break", d.rust]]);
+      block("Other versions", "each picks its own bets", [["Taught on our own data", d.own], ["Our own data + lessons", d.own_lessons], ["With court speed", d.court], ["Picky version", d.picky]]);
     }
+    if (tstreamData) block("Live stream bot", "separate bot, each rule picks its own bets. Saved " + ago(tstreamData.updated * 1000),
+      [["Bought in 0.2 sec", str("any", "0.2")], ["Same bets, 1 minute later", str("any", "60")], ["Game just ended", str("fresh", "0.2")], ["Our own data", str("own", "0.2")], ["Points + server", str("points", "0.2")], ["20 quiet seconds", str("calm", "0.2")]]);
   }
   function gapOverview() {
     const tb = $("gaps"); tb.replaceChildren();
