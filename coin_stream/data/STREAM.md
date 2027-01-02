@@ -4,27 +4,27 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## Every 3-point edge
 
-446 signals.
+456 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 337 of 446 | 76% | +14.24 | +4.2% | -3% to +12% |
-| 0.1 s | 271 of 446 | 75% | +7.07 | +2.6% | -5% to +11% |
-| 0.2 s | 218 of 446 | 74% | +8.03 | +3.7% | -5% to +13% |
-| 0.5 s | 192 of 446 | 71% | -0.30 | -0.2% | -10% to +10% |
-| 1.0 s | 184 of 446 | 68% | +1.49 | +0.8% | -12% to +13% |
+| 0 s | 343 of 456 | 76% | +14.54 | +4.2% | -3% to +11% |
+| 0.1 s | 276 of 456 | 75% | +6.75 | +2.4% | -5% to +10% |
+| 0.2 s | 222 of 456 | 74% | +7.63 | +3.4% | -5% to +12% |
+| 0.5 s | 193 of 456 | 72% | +0.19 | +0.1% | -10% to +9% |
+| 1.0 s | 186 of 456 | 68% | +0.87 | +0.5% | -12% to +11% |
 
 ## Picky: only when five signs line up (since Jan 1, evening)
 
-140 signals.
+141 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 108 of 140 | 86% | +7.25 | +6.7% | -5% to +18% |
-| 0.1 s | 79 of 140 | 85% | +6.13 | +7.8% | -6% to +20% |
-| 0.2 s | 63 of 140 | 86% | +8.77 | +13.9% | -0% to +30% |
-| 0.5 s | 54 of 140 | 80% | +0.34 | +0.6% | -15% to +20% |
-| 1.0 s | 43 of 140 | 81% | +0.19 | +0.4% | -10% to +13% |
+| 0 s | 109 of 141 | 86% | +7.33 | +6.7% | -5% to +17% |
+| 0.1 s | 80 of 141 | 85% | +6.20 | +7.8% | -6% to +20% |
+| 0.2 s | 64 of 141 | 86% | +8.84 | +13.8% | -1% to +29% |
+| 0.5 s | 54 of 141 | 80% | +0.34 | +0.6% | -15% to +20% |
+| 1.0 s | 43 of 141 | 81% | +0.19 | +0.4% | -10% to +13% |
 
 ## 15-minute markets, every 3-point edge
 
@@ -113,9 +113,9 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | 0 s | 1 of 1 | 0% | -1.02 | -102.3% | too few yet |
 | 1.0 s | 1 of 1 | 0% | -1.03 | -103.1% | too few yet |
 
-Markets watched: 255 rounds, 0 with no stream. 929792 price updates, typically 60 ms after the exchange's own time stamp.
-Same best price as the ordinary feed: 2270 of 4095 checks.
-Whole book with the same time stamp: {'same': 3881, 'differ': 0, 'no match': 663}. Price levels per update: 42. 
-This machine is 15.7 ms from Virginia, where Polymarket US seems to be (2 ms = next door, 60 ms = West Coast).
-Futures prices typically arrive 86 ms after the trade; stream dropped 0 times. Skipped as wild: 193 of 771 coin looks.
+Markets watched: 261 rounds, 0 with no stream. 950379 price updates, typically 81 ms after the exchange's own time stamp.
+Same best price as the ordinary feed: 2304 of 4213 checks.
+Whole book with the same time stamp: {'same': 3971, 'differ': 0, 'no match': 681}. Price levels per update: 47. 
+This machine is 13.7 ms from Virginia, where Polymarket US seems to be (2 ms = next door, 60 ms = West Coast).
+Futures prices typically arrive 96 ms after the trade; stream dropped 0 times. Skipped as wild: 214 of 795 coin looks.
 Problems: WebSocketConnectionClosedException x1
