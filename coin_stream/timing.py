@@ -64,23 +64,27 @@ def main():
     from datetime import datetime, timezone
     import place
     print("Virginia and back:", place.away(), "ms")
-    x, R = Timer(), []
-    for i in range(40):
+    x, R, G = Timer(), [], []
+    for i in range(45):
         c, end = ("btc", "eth", "sol", "xrp")[i % 4], int(time.time()) // 300 * 300 + 300
         slug = f"{'cpc-btc' if c == 'btc' else f'cpc{c}-{c}'}-updown-5m-{datetime.fromtimestamp(end - 300, timezone.utc):%Y-%m-%d-%H%Mz}"
-        d = (requests.get(f"https://gateway.polymarket.us/v1/markets/{slug}/book", timeout=5).json() or {}).get("marketData") or {}
-        asks = [float((q.get("px") or {}).get("value") or 1) for q in d.get("offers") or []]
-        ask = min(asks, default=.5)
-        took, code, a = x.preview(slug, "Up", min(ask + .01, .98))
+        sent = time.time()
+        took, code, a = x.preview(slug, "Up", .5)
         R.append((took, code))
-        if i < 3:
-            o = a.get("order") or {}
-            print(code, "ask", ask, {k: o.get(k) for k in ("price", "quantity", "cumQuantity", "leavesQuantity", "avgPx", "state", "insertTime", "createTime")} if o else str(a)[:300])
-        time.sleep(1.5)
+        o = a.get("order") or {}
+        if o.get("createTime"):                          # the exchange's own clock against ours
+            t = o["createTime"].rstrip("Z").split(".")
+            G.append(1000 * (datetime.fromisoformat(t[0] + "+00:00").timestamp() + float("0." + t[1][:6]) - sent))
+        if i < 2:
+            print(code, {k: o.get(k) for k in ("state", "cumQuantity", "avgPx", "createTime")} if o else str(a)[:300])
+        time.sleep(1.2)
+    R = R[1:]                                            # the first one also opens the connection
     g = sorted(1000 * t for t, s in R if t and s == 200)
     print("answers", len(R), "ok", len(g), "codes", {s: sum(c == s for _, c in R) for s in {c for _, c in R}})
     if g:
-        print("ms from sending to answer: fastest", round(g[0]), "typical", round(statistics.median(g)), "slow (9 of 10 faster)", round(g[int(.9 * len(g))]), "slowest", round(g[-1]))
+        print("ms from sending to answer: fastest", round(g[0]), "typical", round(statistics.median(g)), "9 of 10 faster than", round(g[int(.9 * len(g))]), "slowest", round(g[-1]))
+    if G[1:]:
+        print("ms until the exchange stamped it (two clocks, so rough):", round(statistics.median(G[1:])))
 
 
 if __name__ == "__main__":
