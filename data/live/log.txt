@@ -3894,3 +3894,22 @@
 06:32:00 CHECK B -0630z up ask 0.09 down ask 0.92 gap -39.4 -> B Down
 06:32:00 BUY B Down ask 0.92 limit 0.93 filled 1.07 @ 0.92 paper (no order sent)
 06:35:31 SETTLE B Down WON P/L +0.08 day -1.78
+06:45:25 start mode= keys=yes stake=$1.0 daily_stop=$5.0
+06:45:25 today's P/L so far {'2027-01-02': -1.78}
+06:46:00 CHECK A -0645z up ask 0.51 down ask 0.50 gap -7.7 -> no trade
+06:47:00 CHECK B -0645z up ask 0.83 down ask 0.18 gap +17.8 -> no trade
+06:51:00 CHECK A -0650z up ask 0.13 down ask 0.88 gap -19.6 -> A Down
+06:51:00 BUY A Down ask 0.88 limit 0.89 filled 1.12 @ 0.88 paper (no order sent)
+06:55:17 SETTLE A Down WON P/L +0.13 day -1.65
+06:56:01 CHECK A -0655z up ask 0.64 down ask 0.37 gap +14.4 -> no trade
+06:57:01 CHECK B -0655z up ask 0.79 down ask 0.22 gap +13.2 -> no trade
+07:01:01 CHECK A -0700z up ask 0.36 down ask 0.65 gap +1.6 -> no trade
+07:02:01 CHECK B -0700z up ask 0.48 down ask 0.53 gap -15.3 -> no trade
+07:05:00 skip ValueError('no usable quote (target None, btc age 2s, 0.04/0.96)')
+07:06:00 CHECK A -0705z up ask 0.28 down ask 0.73 gap +1.4 -> no trade
+07:07:00 CHECK B -0705z up ask 0.05 down ask 0.96 gap -38.1 -> B Down
+07:07:00 BUY B Down ask 0.96 limit 0.97 filled 1.03 @ 0.96 paper (no order sent)
+07:07:37 SELL B Down bid 0.65 filled 1.03 @ 0.65 P/L -0.34 paper (no order sent)
+07:10:00 skip ValueError('no usable quote (target None, btc age 1s, 0.36/0.37)')
+07:11:00 CHECK A -0710z up ask 0.14 down ask 0.88 gap -24.4 -> A Down
+07:11:00 BUY A Down ask 0.88 limit 0.89 filled 1.12 @ 0.88 paper (no order sent)
