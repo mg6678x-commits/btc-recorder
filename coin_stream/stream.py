@@ -11,7 +11,8 @@ opens the market-data stream (see sign_in). Everything else is fast.py / bot.py,
     before its first bet: the chance also counts OKX futures prices and who's buying or selling; edge of 5%+ after the fee; 30 to 60
     seconds left; not in the wildest third of the last two weeks; one coin per end time, the first that qualifies
   - since Jan 2 2027 a "books" version: exactly the same rules as "futures", but the newest price is the middle of the live order
-    book (Binance and OKX) instead of the last trade, and it looks again whenever that middle moves. Fixed before its first bet"""
+    book (Binance and OKX) instead of the last trade, and it looks again whenever that middle moves. Fixed before its first bet
+  - Jan 2 2027, about 1:10 PM ET: HYPE dropped from "futures" and "books" (the others still bet it). Its earlier bets stay counted"""
 import base64, csv, json, math, os, random, signal, statistics, subprocess, threading, time
 from datetime import datetime, timezone
 import bot as b
@@ -27,6 +28,7 @@ KINDS = {"5m": 300, "15m": 900, "1h": 3600}
 HOURLY = ("btc", "eth", "sol", "xrp")
 f.COLS = COLS = ["rule", "kind", "time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")] + ["moved", "jumpy", "home"]
 NEW_EDGE, NEW_LEFT, NEW_KINDS = .05, 30, ("5m", "15m")
+NEW_SKIP = ("hype",)          # dropped from the futures and books versions Jan 2 2027: lost 9.5% on 224 past bets and was losing live too
 f.STREAM = "wss://data-stream.binance.vision/stream?streams=" + "/".join(f"{c}usdt@kline_1s/{c}usdt@aggTrade" for c in COINS)
 
 
@@ -173,7 +175,7 @@ class Stream(f.Fast):
     def with_futures(self, slug, kind, coin, t, end, books=False):
         """The futures version's bet for this market right now (books=True: with order book prices), or None."""
         left = end - t
-        if kind not in NEW_KINDS or not NEW_LEFT <= left <= 60.5 or self.calm_now.get((coin, end)) is False:
+        if coin in NEW_SKIP or kind not in NEW_KINDS or not NEW_LEFT <= left <= 60.5 or self.calm_now.get((coin, end)) is False:
             return None
         k = self.books[slug]
         ask, no = f.fill(k["offers"], 1, STAKE), f.fill([(1 - p, q) for p, q in k["bids"]], 1, STAKE)       # prices with $1 really on offer

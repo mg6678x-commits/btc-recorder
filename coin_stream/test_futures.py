@@ -95,6 +95,14 @@ def test_books_version_bets_when_the_book_moves(monkeypatch, tmp_path):
     x = ready(monkeypatch, tmp_path); x.fx.middle = lambda *a: 1.; x.end = int(time.time()) + 90; put(x, "btc", .60, .62); x.mid_moved("btc"); assert not x.state["open"]    # not the last minute yet
 
 
+def test_hype_is_skipped_by_the_new_versions_only(monkeypatch, tmp_path):
+    x = ready(monkeypatch, tmp_path); x.fx.middle = lambda *a: 1.
+    for c in ("hype", "sol"):
+        x.of[c] = ("5m", c); x.strike[c] = 1.; x.feeds[c].chance = lambda *a: .9; put(x, c, .60, .62)
+    x.judge("hype"); x.mid_moved("hype"); [t.join() for t in x.tasks]; assert {o["rule"] for o in x.state["open"]} == {"all"}        # the plain bot still bets it
+    x.judge("sol"); [t.join() for t in x.tasks]; assert {(o["rule"], o["coin"]) for o in x.state["open"] if o["rule"] in ("futures", "books")} == {("futures", "sol"), ("books", "sol")}      # and it didn't use up the slot
+
+
 def test_price_from_the_book_moves_the_plain_math(monkeypatch, tmp_path):
     T.fresh(monkeypatch, tmp_path); x = s.Stream(); k = x.feeds["sol"]; k.p = list(60 * np.exp(np.cumsum(np.random.default_rng(2).normal(0, 3e-5, 2500)))); k.t0 = 1000; k.gap.extend([.01, .02, .03]); end = 1000 + 2500 + 40 + b.LAG
     a = x.plain("sol", end, k.p[-1]); assert x.plain("sol", end, k.p[-1], k.p[-1]) == a and x.plain("sol", end, k.p[-1], k.p[-1] * 1.0003)[0] > a[0] + .1
