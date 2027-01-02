@@ -4122,3 +4122,17 @@
 14:02:00 CHECK B -1400z up ask 0.87 down ask 0.14 gap +27.9 -> no trade
 14:06:00 CHECK A -1405z up ask 0.40 down ask 0.61 gap +4.0 -> no trade
 14:07:00 CHECK B -1405z up ask 0.31 down ask 0.70 gap -16.4 -> no trade
+14:11:00 CHECK A -1410z up ask 0.75 down ask 0.26 gap +53.5 -> no trade
+14:12:00 CHECK B -1410z up ask 0.80 down ask 0.21 gap +57.6 -> no trade
+14:16:00 CHECK A -1415z up ask 0.20 down ask 0.81 gap -25.0 -> no trade
+14:17:00 CHECK B -1415z up ask 0.16 down ask 0.85 gap -56.2 -> no trade
+14:21:00 CHECK A -1420z up ask 0.18 down ask 0.83 gap -38.6 -> no trade
+14:22:00 CHECK B -1420z up ask 0.10 down ask 0.91 gap -46.0 -> B Down
+14:22:00 BUY B Down ask 0.91 limit 0.92 filled 1.08 @ 0.91 paper (no order sent)
+14:23:16 SELL B Down bid 0.46 filled 1.08 @ 0.46 P/L -0.51 paper (no order sent)
+14:26:00 CHECK A -1425z up ask 0.79 down ask 0.22 gap +32.2 -> no trade
+14:27:00 CHECK B -1425z up ask 0.73 down ask 0.28 gap +41.8 -> no trade
+14:31:00 CHECK A -1430z up ask 0.31 down ask 0.70 gap -10.7 -> no trade
+14:32:00 CHECK B -1430z up ask 0.54 down ask 0.47 gap -17.0 -> no trade
+14:36:00 CHECK A -1435z up ask 0.78 down ask 0.23 gap +33.3 -> no trade
+14:37:01 CHECK B -1435z up ask 0.97 down ask 0.04 gap +63.8 -> no trade
