@@ -14,6 +14,7 @@ from bot import COINS, G, STAKE, WINDOW, decide, fee, get, log, val
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DELAYS, SLIP, EVERY = (0, .2, .5, 1.0), .01, .14
+EXTRA = ()                   # the stream version adds fills read off the exchange's own clock
 STREAM = "wss://data-stream.binance.vision/stream?streams=" + "/".join(f"{c}usdt@kline_1s" for c in COINS)
 COLS = ["time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")]
 
@@ -127,7 +128,7 @@ class Fast(b.Bot):
                 keep.append(s)
                 continue
             s["won"] = res[m] if s["side"] == "Up" else 1 - res[m]
-            for d in DELAYS:
+            for d in (*DELAYS, *EXTRA):
                 p = s.get(f"price_{d}")
                 s[f"profit_{d}"] = None if p is None else round((s["won"] - p - fee(p)) / p * STAKE, 4)
             path = f"{HERE}/fast_bets.csv"

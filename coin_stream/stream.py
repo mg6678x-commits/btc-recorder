@@ -1,7 +1,7 @@
 """Last-minute coin bot on Polymarket's live price stream, PAPER ONLY. There is no code here that can place an order.
 
-The stream needs the account's API key even just to watch prices. The key is used for one thing: signing the request that
-opens the market-data stream (see sign_in). Everything else is fast.py / bot.py, with two changes:
+The stream needs the account's API key even just to watch prices. Here the key is used for one thing: signing the request
+that opens the market-data stream (see sign_in). timing.py uses it for PREVIEW requests, which place nothing. Everything else is fast.py / bot.py, with two changes:
   - the order book is pushed to us the moment it changes, and coin trades too, so nothing is asked for on a timer
   - a picky version runs next to the plain rule (see picky): it only bets when five signs line up
   - an order is pretended to reach the book right away and after 0.1, 0.2, 0.5 and 1 second, using the streamed book
@@ -12,22 +12,31 @@ opens the market-data stream (see sign_in). Everything else is fast.py / bot.py,
     seconds left; not in the wildest third of the last two weeks; one coin per end time, the first that qualifies
   - since Jan 2 2027 a "books" version: exactly the same rules as "futures", but the newest price is the middle of the live order
     book (Binance and OKX) instead of the last trade, and it looks again whenever that middle moves. Fixed before its first bet
-  - Jan 2 2027, about 1:10 PM ET: HYPE dropped from "futures" and "books" (the others still bet it). Its earlier bets stay counted"""
+  - Jan 2 2027, about 1:10 PM ET: HYPE dropped from "futures" and "books" (the others still bet it). Its earlier bets stay counted
+  - since Jan 2 2027, afternoon, an "agree" version: the "futures" rules, but only when the futures part of the chance pushes the same
+    way as the bet, or when our side costs more than 85c. Fixed before its first bet
+  - from then on every bet also sends a PREVIEW (timing.py, nothing is placed). Its answer carries the exchange's own time, so the
+    fill is read from the order book as it stood at that moment on the exchange: "real". "held" is the same with a 150 ms wait, which
+    Polymarket's main site puts on coin bets; the US site doesn't mention one"""
 import base64, csv, json, math, os, random, signal, statistics, subprocess, threading, time
 from datetime import datetime, timezone
 import bot as b
 import fast as f
 import futures
+import timing
 from bot import COINS, STAKE, WINDOW, decide, fee, log, val
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = f"{HERE}/data"
 WS_HOST, WS_PATH = "wss://api.polymarket.us", "/v1/ws/markets"
 f.DELAYS = DELAYS = (0, .1, .2, .5, 1.0)
+f.EXTRA = EXTRA = ("real", "held")
+HOLD = .15
 KINDS = {"5m": 300, "15m": 900, "1h": 3600}
 HOURLY = ("btc", "eth", "sol", "xrp")
-f.COLS = COLS = ["rule", "kind", "time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")] + ["moved", "jumpy", "home"]
+f.COLS = COLS = ["rule", "kind", "time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")] + ["moved", "jumpy", "home"] + [f"{k}_{d}" for d in EXTRA for k in ("price", "after", "profit")] + ["answer_ms"]
 NEW_EDGE, NEW_LEFT, NEW_KINDS = .05, 30, ("5m", "15m")
+HEAVY = .85
 NEW_SKIP = ("hype",)          # dropped from the futures and books versions Jan 2 2027: lost 9.5% on 224 past bets and was losing live too
 f.STREAM = "wss://data-stream.binance.vision/stream?streams=" + "/".join(f"{c}usdt@kline_1s/{c}usdt@aggTrade" for c in COINS)
 
@@ -52,6 +61,15 @@ def sign_in():
     return {"X-PM-Access-Key": os.environ["PM_US_KEY_ID"], "X-PM-Timestamp": ts, "X-PM-Signature": base64.b64encode(key.sign(f"{ts}GET{WS_PATH}".encode())).decode()}
 
 
+def when(x):
+    """Seconds since 1970 of an exchange time stamp like 2027-01-02T18:34:05.944999448Z, or None."""
+    try:
+        t = x.rstrip("Z").split(".")
+        return datetime.fromisoformat(t[0] + "+00:00").timestamp() + float("0." + (t[1][:6] if len(t) > 1 else "0"))
+    except (AttributeError, ValueError, IndexError):
+        return None
+
+
 class Stream(f.Fast):
     def __init__(self):
         super().__init__()
@@ -59,6 +77,7 @@ class Stream(f.Fast):
         self.state = self.read("data/state.json") or {"since": datetime.now(timezone.utc).isoformat(timespec="minutes"), "open": [], "windows": 0, "silent": 0, "msgs": 0, "lag": [], "same": 0, "differ": 0, "errors": {}}
         self.hist, self.done2, self.done3, self.calm_now = {}, {}, {}, {}
         self.fx, self.done4, self.looked2, self.home = futures.Futures(OUT), {}, {}, os.environ.get("PLACE_MS", "")
+        self.done5, self.timers = {}, [timing.Timer() for _ in range(3)] if timing.ready() else []
         self.fx.on_mid = self.mid_moved
         self.books, self.looked, self.end, self.past, self.sizes, self.of = {}, {}, None, {}, [], {}
 
@@ -150,11 +169,11 @@ class Stream(f.Fast):
                 self.try_new("books", slug, coin, now, self.end)
 
     def try_new(self, rule, slug, coin, t, end):
-        kind, done = self.of[slug][0], self.done3 if rule == "futures" else self.done4
+        kind, done = self.of[slug][0], {"futures": self.done3, "books": self.done4, "agree": self.done5}[rule]
         k = self.books.get(slug)
         if slug in self.strike and k and k["bid"] and k["ask"] and (kind, end) not in done:
             n = self.with_futures(slug, kind, coin, t, end, rule == "books")
-            if n:
+            if n and (rule != "agree" or n["moved"] * (1 if n["side"] == "Up" else -1) > 0 or n["seen"] > HEAVY):
                 done[(kind, end)] = slug
                 self.bet(rule, kind, slug, coin, t, end, **n)
 
@@ -213,6 +232,7 @@ class Stream(f.Fast):
                 continue
             self.try_new("futures", slug, coin, t, end)
             self.try_new("books", slug, coin, t, end)
+            self.try_new("agree", slug, coin, t, end)
             if slug in self.done and slug in self.done2:
                 continue
             ch, left = self.feeds[coin].chance(end, self.strike[slug]), end - t
@@ -224,6 +244,46 @@ class Stream(f.Fast):
             h = self.hist.setdefault(slug, [])
             if ch is not None and self.feeds[coin].p and 0 < bid < ask < 1 and (not h or t - h[-1][0] >= .5):
                 h.append((t, (bid + ask) / 2, self.feeds[coin].p[-1], *edge_now(bid, ask, ch, left)))
+
+    def warm(self, end):
+        """Opens the preview connections just before the last minute, like a bot that wants to be quick."""
+        slug = next(iter(self.markets(end)))
+        for x in self.timers:
+            x.preview(slug, "Up", .5)
+
+    def follow(self, s, at):
+        w = threading.Thread(target=self.time_it, args=(s, at), daemon=True)
+        w.start()
+        super().follow(s, at)
+        w.join(3)
+        self.real_fill(s, at)
+
+    def time_it(self, s, at):
+        """One preview at the moment of the bet: how long until the answer, and the exchange's own time for it."""
+        x = next((x for x in self.timers if not x.lock.locked()), None) or (self.timers or [None])[0]
+        if x is None:
+            return
+        took, code, a = x.preview(s["market"], s["side"], min(s["seen"] + f.SLIP, .99))
+        made = when((a.get("order") or {}).get("createTime"))
+        if took is not None and code == 200 and made and abs(made - at) < 3:
+            s["answer_ms"], s["landed"] = round(1000 * took), made
+        else:
+            self.state["no_preview"] = self.state.get("no_preview", 0) + 1
+
+    def real_fill(self, s, at):
+        """What was on offer on the exchange when our order would have landed, by the exchange's own clock (0 after = not measured)."""
+        landed = s.pop("landed", None)
+        if landed is None:
+            return
+        with self.lock:
+            past = list(self.past.get(s["market"], {}).items())
+        past = sorted((w, k) for w, k in ((when(x), k) for x, k in past) if w)
+        for name, wait in (("real", 0), ("held", HOLD)):
+            k = next((k for w, k in reversed(past) if w <= landed + wait), None)
+            if k is None:
+                continue
+            p = f.fill(k[1] if s["side"] == "Up" else [(1 - p, q) for p, q in k[0]], s["seen"] + f.SLIP)
+            s[f"price_{name}"], s[f"after_{name}"] = (round(p, 4) if p is not None else None), round(landed + wait - at, 3)
 
     def levels(self, slug, side):
         with self.lock:
@@ -291,7 +351,7 @@ class Stream(f.Fast):
         if os.path.exists(p):
             with open(p, newline="") as h:
                 rows = list(csv.DictReader(h))
-            if rows and not {"rule", "kind", "moved", "home"} <= set(rows[0]):
+            if rows and not {"rule", "kind", "moved", "home"} <= set(rows[0]) or rows and "answer_ms" not in rows[0]:
                 with open(p, "w", newline="") as h:
                     w = csv.DictWriter(h, COLS, extrasaction="ignore")
                     w.writeheader()
@@ -321,20 +381,28 @@ class Stream(f.Fast):
                                       ("m15", "all", "15m", "15-minute markets, every 3-point edge"), ("h1", "all", "1h", "1-hour markets, every 3-point edge"),
                                       ("m15_picky", "picky", "15m", "15-minute markets, picky"), ("h1_picky", "picky", "1h", "1-hour markets, picky"),
                                       ("new5", "futures", "5m", "5-minute markets with futures (since Jan 1, 10:26 PM ET)"), ("new15", "futures", "15m", "15-minute markets with futures (since Jan 1, 10:26 PM ET)"),
-                                      ("book5", "books", "5m", "5-minute markets with futures and the live order book (since Jan 2)"), ("book15", "books", "15m", "15-minute markets with futures and the live order book (since Jan 2)")):
+                                      ("book5", "books", "5m", "5-minute markets with futures and the live order book (since Jan 2)"), ("book15", "books", "15m", "15-minute markets with futures and the live order book (since Jan 2)"),
+                                      ("agree5", "agree", "5m", "5-minute markets, futures agree with the bet (since Jan 2, afternoon)"), ("agree15", "agree", "15m", "15-minute markets, futures agree with the bet (since Jan 2, afternoon)")):
             R = [r for r in rows if r["rule"] == rule and r["kind"] == kind]
             out += ["", f"## {name}", "", f"{len(R)} signals.", "", "| Order reaches the book | Filled | Won | Profit | Return | Range |", "|---|---|---|---|---|---|"]
             k = js if key == "all" else js.setdefault(key, {})
             k.update(signals=len(R), delays={})
-            for d in DELAYS:
-                g = [r for r in R if r[f"profit_{d}"] not in ("", None)]
+            for d in (*DELAYS, *EXTRA):
+                g = [r for r in R if r.get(f"profit_{d}") not in ("", None)]
                 n, pl = len(g), sum(float(r[f"profit_{d}"]) for r in g)
                 k["delays"][str(d)] = dict(bets=n, won=sum(float(r["won"]) for r in g), profit=round(pl, 2))
+                if d in EXTRA:
+                    k["delays"][d]["tried"] = sum(r.get(f"after_{d}") not in ("", None) for r in R)
                 if n:
-                    out.append(f"| {d} s | {n} of {len(R)} | {100 * k['delays'][str(d)]['won'] / n:.0f}% | {pl:+.2f} | {100 * pl / n:+.1f}% | {b.spread([dict(time_utc=r['time_utc'], profit=r[f'profit_{d}']) for r in g])} |")
+                    out.append(f"| {d if d in EXTRA else f'{d} s'} | {n} of {k['delays'][d]['tried'] if d in EXTRA else len(R)} | {100 * k['delays'][str(d)]['won'] / n:.0f}% | {pl:+.2f} | {100 * pl / n:+.1f}% | {b.spread([dict(time_utc=r['time_utc'], profit=r[f'profit_{d}']) for r in g])} |")
         out += ["", f"Markets watched: {s['windows']} rounds, {s['silent']} with no stream. {s['msgs']} price updates" + (f", typically {1000 * statistics.median(s['lag']):.0f} ms after the exchange's own time stamp." if s["lag"] else ".")]
         out.append(f"Same best price as the ordinary feed: {s['same']} of {s['same'] + s['differ']} checks.")
         out.append(f"Whole book with the same time stamp: {s.get('exact')}. Price levels per update: {statistics.median(self.sizes) if self.sizes else 0:.0f}. {s.get('odd') or ''}")
+        g = [float(r["answer_ms"]) for r in rows if r.get("answer_ms")]
+        if g:
+            z = [1000 * float(r["after_real"]) for r in rows if r.get("after_real")]
+            js["answer_ms"] = dict(n=len(g), typical=round(statistics.median(g)), slow=round(sorted(g)[int(.9 * len(g))]), landed=round(statistics.median(z)) if z else None)
+            out.append(f"Preview orders (nothing placed) at each bet: answer in {js['answer_ms']['typical']} ms, 9 of 10 within {js['answer_ms']['slow']} ms; no answer {s.get('no_preview', 0)} times. \"real\" = the offers on the exchange at that moment, \"held\" = 150 ms later.")
         if self.home:
             out.append(f"This machine is {self.home} ms from Virginia, where Polymarket US seems to be (2 ms = next door, 60 ms = West Coast).")
         if self.fx.late:
@@ -386,11 +454,12 @@ class Stream(f.Fast):
                     list(self.pool.map(lambda c: self.refill(c, time.time()), COINS))
                     with self.lock:
                         self.end, self.books, self.past, self.hist, self.of = end, {}, {}, {}, self.markets(end)
-                        for d in (self.done, self.done2, self.done3, self.done4, self.calm_now, self.strike):
+                        for d in (self.done, self.done2, self.done3, self.done4, self.done5, self.calm_now, self.strike):
                             for k in list(d)[:-64]:
                                 del d[k]
                     w = threading.Thread(target=self.watch, args=(end,), daemon=True)
                     w.start()
+                    threading.Thread(target=self.warm, args=(end,), daemon=True).start()
                 else:
                     if now > anchored + 2:
                         anchored = now

@@ -393,6 +393,8 @@
   const sizeOf = (chance, p) => Math.min(3, Math.max(0.25, (chance - p - feeOf(p)) / (1 - p) / 0.33));
   async function loadLastLines() {
     const [stream] = await Promise.all(LINE_URLS.map((u) => fetch(u + "?_=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then((q) => q.ok ? q.text() : "").then(csvObjects).catch(() => [])));
+    // since Jan 2, 2027 the time an order would land is measured for every bet; older bets assume 0.1 seconds
+    for (const q of stream) if (q.after_real) { q["price_0.1"] = q.price_real; q["profit_0.1"] = q.profit_real; }
     const pts = (list, price, profit) => {
       const out = { flat: [], conf: [], won: 0, staked: 0 }; let a = 0, b = 0;
       for (const r of list.filter((r) => r[profit] !== "" && r[profit] != null && isFinite(+r[profit]) && +r[price] > 0).sort((x, y) => Date.parse(x.time_utc) - Date.parse(y.time_utc))) {
@@ -404,11 +406,15 @@
     // name, results, color slot, note (the color stays with the strategy)
     const fut = "futures prices, 5%+ edge, skips wild markets, no HYPE since Jan 2";
     const book = "same, but reads the live order book";
-    lastLines = [["5-minute + order book", pts(of("books"), "price_0.1", "profit_0.1"), 1, book], ["15-minute + order book", pts(of("books", "15m"), "price_0.1", "profit_0.1"), 8, book],
-                 ["5-minute + futures", pts(of("futures"), "price_0.1", "profit_0.1"), 3, fut], ["15-minute + futures", pts(of("futures", "15m"), "price_0.1", "profit_0.1"), 5, fut],
-                 ["Live stream, 0.1 sec", pts(of("all"), "price_0.1", "profit_0.1"), 2, "5-minute markets, 3%+ edge"], ["Live stream, picky", pts(of("picky"), "price_0.1", "profit_0.1"), 4, "only when 5 signs line up"],
-                 ["15-minute markets", pts(of("all", "15m"), "price_0.1", "profit_0.1"), 6, "3%+ edge"], ["1-hour markets", pts(of("all", "1h"), "price_0.1", "profit_0.1"), 7, "3%+ edge"]]
-      .map(([name, p, c, note, stopped]) => ({ name, all: p, won: p.won, staked: p.staked, color: `var(--s${c})`, note, stopped }));
+    const agree = "only when futures push our way or our side is -567 or shorter, no HYPE";
+    // the 15-minute version of a strategy has the same color, dashed
+    const P = (rule, kind) => pts(of(rule, kind), "price_0.1", "profit_0.1");
+    lastLines = [["5-minute, futures agree", P("agree"), 5, agree], ["15-minute, futures agree", P("agree", "15m"), 5, agree, true],
+                 ["5-minute + order book", P("books"), 1, book], ["15-minute + order book", P("books", "15m"), 1, book, true],
+                 ["5-minute + futures", P("futures"), 3, fut], ["15-minute + futures", P("futures", "15m"), 3, fut, true],
+                 ["Live stream, 5-minute", P("all"), 2, "every 3%+ edge"], ["Live stream, 15-minute", P("all", "15m"), 2, "every 3%+ edge", true],
+                 ["Live stream, picky", P("picky"), 4, "5-minute, only when 5 signs line up"], ["Live stream, 1-hour", P("all", "1h"), 7, "every 3%+ edge"]]
+      .map(([name, p, c, note, dash]) => ({ name, all: p, won: p.won, staked: p.staked, color: `var(--s${c})`, note, dash }));
     return stream;
   }
   function lineKeys(show) {
@@ -419,7 +425,7 @@
     const when = el("div", "sub when"), head = el("div", "hd sub"); head.append(el("span", "nm", "Strategy"), el("span", "val", "$1 a bet"), el("span", "val confcol", "Confident")); box.append(when, head); const vals = [];
     for (const s of lastLines) {
       const b = el("button"), k = el("span", "key"), n = el("span", "nm", s.name), bets = el("div", "sub"), v = { flat: el("span", "val"), conf: el("span", "val confcol") };
-      k.style.borderTopColor = s.color; if (s.stopped) k.style.borderTopStyle = "dashed";
+      k.style.borderTopColor = s.color; if (s.dash) k.style.borderTopStyle = "dashed";
       n.append(bets); b.append(k, n, v.flat, v.conf); vals.push([bets, v]); b.setAttribute("aria-pressed", String(!hiddenLines.has(s.name)));
       b.addEventListener("click", () => { hiddenLines.has(s.name) ? hiddenLines.delete(s.name) : hiddenLines.add(s.name); store.set("hidelines", [...hiddenLines].join("|")); render(); });
       box.append(b);
@@ -439,8 +445,7 @@
   function lastOverview() {
     const tb = $("lasts"); tb.replaceChildren();
     (lastLines || []).forEach((s) => {
-      if (s.stopped) return;                         // still in the chart below
-      const tr = el("tr", "pick" + (s.name === "Live stream, 0.1 sec" && bot === LAST ? " sel" : "")), a = el("td", "", s.name), b = el("td", "n"), n = s.all.flat.length;
+      const tr = el("tr", "pick" + (s.name === "Live stream, 5-minute" && bot === LAST ? " sel" : "")), a = el("td", "", s.name), b = el("td", "n"), n = s.all.flat.length;
       if (s.note) a.append(el("div", "sub", s.note));
       tr.append(a, b);
       b.append(el("span", n ? "" : "sub", n ? Math.round(100 * s.won / n) + "%" : "—")); if (n) b.append(el("div", "sub", n + (n === 1 ? " bet" : " bets")));
@@ -700,7 +705,7 @@
     }
     for (const s of S) {
       const d = [[x(s.pts[0].t), y(0)], ...s.pts.map((p) => [x(p.t), y(p.v)])].map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
-      svg.append(mk("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": s.stopped ? "5 4" : "" }));
+      svg.append(mk("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": s.dash ? "5 4" : "" }));
     }
     const guide = mk("line", { y1: mt, y2: H - mb, stroke: "var(--muted)", "stroke-width": 1, opacity: 0 }); svg.append(guide);
     const dots = S.map((s) => { const c = mk("circle", { r: 4, fill: s.color, opacity: 0 }); svg.append(c); return c; });

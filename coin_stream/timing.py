@@ -14,6 +14,10 @@ def body(slug, side, price, usd=1.):
                         "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "manualOrderIndicator": "MANUAL_ORDER_INDICATOR_AUTOMATIC"}}
 
 
+def ready():
+    return bool(os.environ.get("PM_US_SECRET") and os.environ.get("PM_US_KEY_ID"))
+
+
 class Timer:
     def __init__(self):
         self.c, self.lock, self.key, self.used = None, threading.Lock(), None, 0.
@@ -35,12 +39,12 @@ class Timer:
     def preview(self, slug, side, price):
         """(seconds from sending to answer, status code, answer), or (None, 0, {}) if it failed. Never raises, never prints the request."""
         with self.lock:
+            t = time.perf_counter()                      # a second try counts as waiting too
             for _ in range(2):
                 try:
                     if self.c is None:
                         self.connect()
                     data, h = json.dumps(body(slug, side, price)), self.headers()
-                    t = time.perf_counter()
                     self.c.request("POST", PATH, data, h)
                     r = self.c.getresponse()
                     raw = r.read()

@@ -1,5 +1,5 @@
 name: coin-stream
-# Last-minute coin bot on Polymarket's live price stream. PAPER ONLY: the key is used only to open the price stream.
+# Last-minute coin bot on Polymarket's live price stream. PAPER ONLY: the key only opens the price stream and sends order previews (nothing is placed).
 # Five machines start, the one closest to the exchange takes the shift, the others stop within a minute (see place.py).
 on:
   schedule:
