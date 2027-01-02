@@ -4,14 +4,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Any time
 
-23 signals: 18 finished, 5 still playing.
+24 signals: 18 finished, 6 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 23 | 0 | 61% of 18 | 0.67 | -2.25 | -12.5% | too few days yet |
-| 1 s | 23 | 0 | 61% of 18 | 0.67 | -2.23 | -12.4% | too few days yet |
-| 5 s | 22 | 1 | 65% of 17 | 0.68 | -1.20 | -7.1% | too few days yet |
-| 60 s | 16 | 7 | 67% of 12 | 0.66 | +0.05 | +0.4% | too few days yet |
+| 0.2 s | 24 | 0 | 61% of 18 | 0.67 | -2.25 | -12.5% | too few days yet |
+| 1 s | 24 | 0 | 61% of 18 | 0.67 | -2.23 | -12.4% | too few days yet |
+| 5 s | 23 | 1 | 65% of 17 | 0.68 | -1.20 | -7.1% | too few days yet |
+| 60 s | 17 | 7 | 67% of 12 | 0.66 | +0.05 | +0.4% | too few days yet |
 
 ## Only when a game just ended
 
@@ -26,25 +26,25 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Any time, without W15, W35 and set 3
 
-23 signals: 18 finished, 5 still playing.
+24 signals: 18 finished, 6 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 23 | 0 | 61% of 18 | 0.67 | -2.25 | -12.5% | too few days yet |
-| 1 s | 23 | 0 | 61% of 18 | 0.67 | -2.23 | -12.4% | too few days yet |
-| 5 s | 22 | 1 | 65% of 17 | 0.68 | -1.20 | -7.1% | too few days yet |
-| 60 s | 16 | 7 | 67% of 12 | 0.66 | +0.05 | +0.4% | too few days yet |
+| 0.2 s | 24 | 0 | 61% of 18 | 0.67 | -2.25 | -12.5% | too few days yet |
+| 1 s | 24 | 0 | 61% of 18 | 0.67 | -2.23 | -12.4% | too few days yet |
+| 5 s | 23 | 1 | 65% of 17 | 0.68 | -1.20 | -7.1% | too few days yet |
+| 60 s | 17 | 7 | 67% of 12 | 0.66 | +0.05 | +0.4% | too few days yet |
 
 ## Taught on our own data
 
-25 signals: 19 finished, 6 still playing.
+26 signals: 19 finished, 7 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 23 | 2 | 67% of 18 | 0.68 | +0.02 | +0.1% | too few days yet |
-| 1 s | 23 | 2 | 67% of 18 | 0.68 | +0.06 | +0.3% | too few days yet |
-| 5 s | 22 | 3 | 71% of 17 | 0.69 | +1.09 | +6.4% | too few days yet |
-| 60 s | 18 | 7 | 69% of 13 | 0.69 | +0.33 | +2.5% | too few days yet |
+| 0.2 s | 24 | 2 | 67% of 18 | 0.68 | +0.02 | +0.1% | too few days yet |
+| 1 s | 24 | 2 | 67% of 18 | 0.68 | +0.06 | +0.3% | too few days yet |
+| 5 s | 23 | 3 | 71% of 17 | 0.69 | +1.09 | +6.4% | too few days yet |
+| 60 s | 19 | 7 | 69% of 13 | 0.69 | +0.33 | +2.5% | too few days yet |
 
 ## Edge still there after 20 quiet seconds
 
@@ -92,15 +92,15 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Our own data, without W15, W35 and set 3
 
-25 signals: 19 finished, 6 still playing.
+26 signals: 19 finished, 7 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 23 | 2 | 67% of 18 | 0.68 | +0.02 | +0.1% | too few days yet |
-| 1 s | 23 | 2 | 67% of 18 | 0.68 | +0.06 | +0.3% | too few days yet |
-| 5 s | 22 | 3 | 71% of 17 | 0.69 | +1.09 | +6.4% | too few days yet |
-| 60 s | 18 | 7 | 69% of 13 | 0.69 | +0.33 | +2.5% | too few days yet |
+| 0.2 s | 24 | 2 | 67% of 18 | 0.68 | +0.02 | +0.1% | too few days yet |
+| 1 s | 24 | 2 | 67% of 18 | 0.68 | +0.06 | +0.3% | too few days yet |
+| 5 s | 23 | 3 | 71% of 17 | 0.69 | +1.09 | +6.4% | too few days yet |
+| 60 s | 19 | 7 | 69% of 13 | 0.69 | +0.33 | +2.5% | too few days yet |
 
-Matches watched: 44. 516736 price updates, typically 97 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 46 of 80.
+Matches watched: 52. 528783 price updates, typically 86 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 48 of 82.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x1; stream KeyError x2
