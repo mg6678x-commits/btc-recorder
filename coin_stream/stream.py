@@ -379,7 +379,7 @@ class Stream(f.Fast):
                         settled = now
                     if now > self.save_at:
                         self.save()
-                    time.sleep(min(5, max(.2, left - 76)))
+                    time.sleep(min(1, max(.2, left - 76)))
                 elif ready != end:
                     ready = end
                     list(self.pool.map(self.target, self.markets(end)))
@@ -403,6 +403,8 @@ class Stream(f.Fast):
             except Exception as e:
                 log("problem:", type(e).__name__)
                 time.sleep(.5)
+        if self.quit:                                    # told to stop: there are only seconds left, so save before anything else
+            self.save()
         if w:
             w.join(5)
         time.sleep(1.2)
