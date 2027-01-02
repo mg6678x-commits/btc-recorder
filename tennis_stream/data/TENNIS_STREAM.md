@@ -48,47 +48,47 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## Edge still there after 20 quiet seconds
 
-21 signals: 19 finished, 2 still playing.
+22 signals: 19 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 20 | 1 | 56% of 18 | 0.66 | -3.61 | -20.0% | too few days yet |
-| 1 s | 20 | 1 | 56% of 18 | 0.66 | -3.57 | -19.8% | too few days yet |
-| 5 s | 20 | 1 | 56% of 18 | 0.66 | -3.55 | -19.7% | too few days yet |
-| 60 s | 16 | 5 | 57% of 14 | 0.63 | -1.70 | -12.2% | too few days yet |
+| 0.2 s | 21 | 1 | 56% of 18 | 0.66 | -3.61 | -20.0% | too few days yet |
+| 1 s | 21 | 1 | 56% of 18 | 0.66 | -3.57 | -19.8% | too few days yet |
+| 5 s | 21 | 1 | 56% of 18 | 0.66 | -3.55 | -19.7% | too few days yet |
+| 60 s | 17 | 5 | 57% of 14 | 0.63 | -1.70 | -12.2% | too few days yet |
 
 ## After 20 quiet seconds, without W15, W35 and set 3
 
-21 signals: 19 finished, 2 still playing.
+22 signals: 19 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 20 | 1 | 56% of 18 | 0.66 | -3.61 | -20.0% | too few days yet |
-| 1 s | 20 | 1 | 56% of 18 | 0.66 | -3.57 | -19.8% | too few days yet |
-| 5 s | 20 | 1 | 56% of 18 | 0.66 | -3.55 | -19.7% | too few days yet |
-| 60 s | 16 | 5 | 57% of 14 | 0.63 | -1.70 | -12.2% | too few days yet |
+| 0.2 s | 21 | 1 | 56% of 18 | 0.66 | -3.61 | -20.0% | too few days yet |
+| 1 s | 21 | 1 | 56% of 18 | 0.66 | -3.57 | -19.8% | too few days yet |
+| 5 s | 21 | 1 | 56% of 18 | 0.66 | -3.55 | -19.7% | too few days yet |
+| 60 s | 17 | 5 | 57% of 14 | 0.63 | -1.70 | -12.2% | too few days yet |
 
 ## With the points and the server
 
-18 signals: 16 finished, 2 still playing.
+19 signals: 16 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 16 | 2 | 50% of 14 | 0.64 | -3.14 | -22.4% | too few days yet |
-| 1 s | 16 | 2 | 50% of 14 | 0.64 | -3.09 | -22.1% | too few days yet |
-| 5 s | 15 | 3 | 54% of 13 | 0.64 | -2.04 | -15.7% | too few days yet |
-| 60 s | 13 | 5 | 45% of 11 | 0.63 | -2.52 | -22.9% | too few days yet |
+| 0.2 s | 17 | 2 | 50% of 14 | 0.64 | -3.14 | -22.4% | too few days yet |
+| 1 s | 17 | 2 | 50% of 14 | 0.64 | -3.09 | -22.1% | too few days yet |
+| 5 s | 16 | 3 | 54% of 13 | 0.64 | -2.04 | -15.7% | too few days yet |
+| 60 s | 14 | 5 | 45% of 11 | 0.63 | -2.52 | -22.9% | too few days yet |
 
 ## With points and server, without W15, W35 and set 3
 
-17 signals: 15 finished, 2 still playing.
+18 signals: 15 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 15 | 2 | 46% of 13 | 0.64 | -3.75 | -28.8% | too few days yet |
-| 1 s | 15 | 2 | 46% of 13 | 0.64 | -3.71 | -28.5% | too few days yet |
-| 5 s | 14 | 3 | 50% of 12 | 0.65 | -2.65 | -22.1% | too few days yet |
-| 60 s | 12 | 5 | 40% of 10 | 0.64 | -3.28 | -32.8% | too few days yet |
+| 0.2 s | 16 | 2 | 46% of 13 | 0.64 | -3.75 | -28.8% | too few days yet |
+| 1 s | 16 | 2 | 46% of 13 | 0.64 | -3.71 | -28.5% | too few days yet |
+| 5 s | 15 | 3 | 50% of 12 | 0.65 | -2.65 | -22.1% | too few days yet |
+| 60 s | 13 | 5 | 40% of 10 | 0.64 | -3.28 | -32.8% | too few days yet |
 
 ## Our own data, without W15, W35 and set 3
 
@@ -101,6 +101,6 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 | 5 s | 26 | 3 | 70% of 23 | 0.70 | -0.18 | -0.8% | too few days yet |
 | 60 s | 22 | 7 | 68% of 19 | 0.70 | -0.81 | -4.3% | too few days yet |
 
-Matches watched: 56. 605007 price updates, typically 108 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 57 of 92.
+Matches watched: 56. 613218 price updates, typically 104 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 58 of 94.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24
