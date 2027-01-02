@@ -60,6 +60,8 @@
   .sizes { display: flex; gap: 6px; margin-bottom: 10px; }
   .sizes button { flex: 1; min-height: 38px; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; font-size: 13.5px; }
   .sizes button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 4px; } .meter i { display: block; height: 100%; border-radius: 4px; background: var(--muted); } .meter.warn i { background: var(--bad); }
+  #steadycheck .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 3px 0; font-variant-numeric: tabular-nums; }
   .lines .hd { display: flex; gap: 8px; padding: 2px 6px; } .lines .hd .nm { padding-left: 26px; } .lines .val { width: 68px; flex-shrink: 0; } .lines button .val.on { font-weight: 650; }
   .lines .when { padding: 2px 6px; }
   .lines { display: grid; grid-template-columns: 1fr; gap: 2px; margin-top: 8px; }
@@ -179,6 +181,24 @@
       <div class="msg" id="socmsg"></div>
     </div>
 
+    <div class="papercol" id="steadybox">
+      <h2>Pickier coin bot <span class="sub">· paper, since Jan 2, 1:39 PM</span></h2>
+      <div class="panel" style="padding:4px 6px">
+        <table>
+          <thead><tr><th>Live paper</th><th class="n">Won</th><th class="n">$1 a bet</th><th class="n confcol">Confident</th></tr></thead>
+          <tbody id="steadys"></tbody>
+        </table>
+      </div>
+      <div class="panel" id="steadycheck"></div>
+      <div class="panel" style="padding:4px 6px">
+        <table>
+          <thead><tr><th>Old data, both rules</th><th class="n">Old rule</th><th class="n">Pickier</th></tr></thead>
+          <tbody id="steadyold"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="steadymsg"></div>
+    </div>
+
     <div class="papercol" id="lastbox">
       <h2>Last-minute coin bot <span class="sub">· paper, 8 coins</span></h2>
       <div class="panel" style="padding:4px 6px">
@@ -210,6 +230,7 @@
 
     <h2>Profit over time</h2>
     <div class="panel">
+      <div class="sizes" id="spans" hidden><button data-k="old">Old data, both rules</button><button data-k="live">Live paper</button></div>
       <div class="sizes" id="sizes" hidden><button data-k="flat">$1 every bet</button><button data-k="conf">Sized by confidence</button></div>
       <div class="chartbox" id="chartbox"><svg id="chart" role="img"></svg><div class="tip" id="tip" hidden></div></div>
       <div class="lines" id="lines" hidden></div>
@@ -246,6 +267,7 @@
       <p><b>Memecoin wallets</b> = three $10 paper wallets, in real wallet dollars (not $1 a bet), after trading costs and including coins still held. SOL's own price moves aren't counted. "Coins it skipped" is a rough check of whether each no was right; a minus average means skipping saved money.</p>
       <p><b>Playing</b> = the match isn't over yet. <b>Missed</b> = the price moved before the bot could buy, so it doesn't count as a bet.</p>
       <p><b>New tennis model</b> = one pretend $1 bet a match, only when a player priced 50¢ or more looks 5%+ too cheap for the score, and the price is still there at the next look. It started Jan 1, 1:30 PM. "With court speed" is a second version with the same rules that also knows how fast each event plays. "20 quiet seconds" waits until the edge has lasted 20 seconds with no new game, because prices move before the score reaches us. "Points + server" also counts the points in the current game and who is serving. The "live stream" rows use the same model on Polymarket US's own prices the moment they change, instead of one look a minute; they started Jan 1, evening. "Opponent back from a break" counts only bets where the other player had not played an event for 4-8 weeks. "Taught on our own data" is the same rule with a model that learned only from matches your tennis bot saved. "Lessons version" skips W15 and W35 events and set 3, where the first tennis bot lost most of its money. "Picky version" only bets on the player who just won set 1, on hard courts at bigger events, with a 5-8% edge. None of them can place real orders.</p>
+      <p><b>Pickier coin bot</b> = one pretend $1 bet per end time on 5- and 15-minute coin markets, with 30 to 60 seconds left: a 5%+ edge, no wild markets, no HYPE, and only when futures prices push the same way as the bet or our side is -567 or shorter. Fills use the offers that were on the exchange when an order would have landed. "Old data" is not our betting: it's the same rules run over past trades on Kalshi and Polymarket's main site, Aug 14 to Dec 31, if every order got in within a second. The rule was picked using that data, so expect less live. "Low" is the lowest point of the running total in a week.</p>
       <p><b>Last-minute bot</b> = one pretend $1 bet per 5-minute coin market, in the last minute, only when it sees a 3%+ edge and the price is still there a second later. It can't place real orders. "Confident" = the same bets, but more money on bigger edges (25¢ to $3, about $1 on a normal one). "Live stream bot" gets Polymarket's prices pushed to it and reacts right away. "Picky version" bets less often: only in calm markets, when it's 85%+ sure, and with no warning signs. "1 of 3" means it could fill 1 of 3 signals.</p>
       <p><b>Gap bot</b> = paper offers posted between the buy and sell price on 5-minute coin markets, up to 5 shares each, no fee, held to the end. A fill only counts when real trades or prices show it would have happened. It can't place real orders.</p>
       <p>Sold early = closed by a stop-loss (BTC); it counts as a loss in the record when it lost money. Days are Eastern time. The bots save new results about every 30 minutes, the memecoin wallets every 5 to 15. The gap and last-minute bots save every 30.</p>
@@ -261,13 +283,16 @@
   const MEME_URL = "https://raw.githubusercontent.com/mg6678x-commits/memebot/main/data/";
   const MEMES = [{ name: "Meme main", key: "paper", live: "live" }, { name: "Meme dip", key: "paper_dip" }, { name: "Meme Second Wind", key: "paper_wind" }];
   const GAP = "Gap bot", GAP_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/gap/app.json";
-  const LAST = "Last-minute bot";
+  const LAST = "Last-minute bot", STEADY = "Pickier coin bot";
+  const STEADY_START = Date.parse("2027-01-02T18:39:00Z"), STOP_LINE = 35;   // $35 under the high at $1 a bet = stop and look (past data with bad luck: about $32)
+  let steady = null, oldData = null;
   const FORM = "New tennis model", FORM_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/form/app.json";
-  const START = 10, ALL = [...BOTS, FORM, LAST, ...MEMES.map((m) => m.name), GAP];
+  const START = 10, ALL = [...BOTS, FORM, STEADY, LAST, ...MEMES.map((m) => m.name), GAP];
   const TSTREAM_URL = "https://raw.githubusercontent.com/mg6678x-commits/btc-recorder/main/tennis_stream/data/stream.json";
   const LINE_URLS = ["btc-recorder/main/coin_stream/data/fast_bets.csv"].map((p) => "https://raw.githubusercontent.com/mg6678x-commits/" + p);
   let lastLines = null;   // the last-minute coin bot's strategies, one line each
   let lineValues = () => {}, lineSize = store0("linesize")[0] === "conf" ? "conf" : "flat";
+  let steadySpan = store0("steadyspan")[0] === "live" ? "live" : "old";
   const hiddenLines = new Set(store0("hidelines"));
   function store0(k) { try { return (localStorage.getItem(k) || "").split("|").filter(Boolean); } catch { return []; } }
   const SOC_URL = "https://raw.githubusercontent.com/mg6678x-commits/market-recorder/main/esoccer/data/report.json"; let socData = null;
@@ -382,7 +407,10 @@
         const t = Date.parse(r.time_utc), pl = +r["profit_0.1"];
         return { mode: "paper", pick: r.coin.toUpperCase() + " " + r.side + ((r.kind || "5m") === "5m" ? "" : " · " + r.kind), odds: american(+r["price_0.1"]), stake: 1, time_utc: r.time_utc, t, day_et: etDay(new Date(t)), pl, result: pl > 0 ? "won" : "lost" };
       };
-      lastData = { rows: stream.filter((r) => r.rule === "all" && r["profit_0.1"] !== "" && r["profit_0.1"] != null).map(line) };
+      const filled = (r) => r["profit_0.1"] !== "" && r["profit_0.1"] != null;
+      lastData = { rows: stream.filter((r) => r.rule === "all" && filled(r)).map(line) };
+      steady.list = steady.rows.filter(filled).map(line);
+      if (!oldData) oldData = await fetch("old_data.json").then((q) => q.ok ? q.json() : null).catch(() => null);
       $("lastmsg").textContent = "";
     } catch { $("lastmsg").textContent = "No results saved yet. Tap ↻ to check again."; }
     if (rows.length) render();
@@ -409,21 +437,25 @@
     const agree = "only when futures push our way or our side is -567 or shorter, no HYPE";
     // the 15-minute version of a strategy has the same color, dashed
     const P = (rule, kind) => pts(of(rule, kind), "price_0.1", "profit_0.1");
-    lastLines = [["5-minute, futures agree", P("agree"), 5, agree], ["15-minute, futures agree", P("agree", "15m"), 5, agree, true],
-                 ["5-minute + order book", P("books"), 1, book], ["15-minute + order book", P("books", "15m"), 1, book, true],
+    const mineToo = [...of("agree"), ...of("agree", "15m")], ours = [...of("futures"), ...of("futures", "15m")].filter((q) => Date.parse(q.time_utc) < STEADY_START);
+    // our own bets from before it started: what the older rule did, and the ones the pickier rule would have kept
+    const kept = ours.filter((q) => q.coin !== "hype" && (+q.moved * (q.side === "Up" ? 1 : -1) > 0 || +q.seen > 0.85));
+    steady = { rows: mineToo, note: agree, lines: [["Together", pts(mineToo, "price_0.1", "profit_0.1"), 5], ["5-minute", P("agree"), 1], ["15-minute", P("agree", "15m"), 1, true]].map(([name, all, c, dash]) => ({ name, all, won: all.won, staked: all.staked, color: `var(--s${c})`, dash })),
+               ours: pts(ours, "price_0.1", "profit_0.1"), kept: pts(kept, "price_0.1", "profit_0.1") };
+    lastLines = [["5-minute + order book", P("books"), 1, book], ["15-minute + order book", P("books", "15m"), 1, book, true],
                  ["5-minute + futures", P("futures"), 3, fut], ["15-minute + futures", P("futures", "15m"), 3, fut, true],
                  ["Live stream, 5-minute", P("all"), 2, "every 3%+ edge"], ["Live stream, 15-minute", P("all", "15m"), 2, "every 3%+ edge", true],
                  ["Live stream, picky", P("picky"), 4, "5-minute, only when 5 signs line up"], ["Live stream, 1-hour", P("all", "1h"), 7, "every 3%+ edge"]]
       .map(([name, p, c, note, dash]) => ({ name, all: p, won: p.won, staked: p.staked, color: `var(--s${c})`, note, dash }));
     return stream;
   }
-  function lineKeys(show) {
-    const box = $("lines"); box.replaceChildren(); box.hidden = !show; $("legend").hidden = show; $("sizes").hidden = !show || !showConf;
+  function lineKeys(L, plain) {
+    const box = $("lines"), show = !!L; box.replaceChildren(); box.hidden = !show; $("legend").hidden = show; $("sizes").hidden = !show || !showConf || plain;
     if (!show) return;
     const size = showConf ? lineSize : "flat";
     for (const b of $("sizes").children) { b.setAttribute("aria-pressed", String(b.dataset.k === lineSize)); b.onclick = () => { lineSize = b.dataset.k; store.set("linesize", lineSize); render(); }; }
-    const when = el("div", "sub when"), head = el("div", "hd sub"); head.append(el("span", "nm", "Strategy"), el("span", "val", "$1 a bet"), el("span", "val confcol", "Confident")); box.append(when, head); const vals = [];
-    for (const s of lastLines) {
+    const when = el("div", "sub when"), head = el("div", "hd sub"); head.append(el("span", "nm", "Strategy"), el("span", "val", "$1 a bet"), el("span", "val confcol", plain ? "" : "Confident")); box.append(when, head); const vals = [];
+    for (const s of L) {
       const b = el("button"), k = el("span", "key"), n = el("span", "nm", s.name), bets = el("div", "sub"), v = { flat: el("span", "val"), conf: el("span", "val confcol") };
       k.style.borderTopColor = s.color; if (s.dash) k.style.borderTopStyle = "dashed";
       n.append(bets); b.append(k, n, v.flat, v.conf); vals.push([bets, v]); b.setAttribute("aria-pressed", String(!hiddenLines.has(s.name)));
@@ -432,11 +464,12 @@
     }
     lineValues = (t) => {               // totals at the touched moment, or the latest ones
       when.textContent = t == null ? "Totals now. Touch the chart to look back, tap a name to hide it." : new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-      lastLines.forEach((s, i) => {
+      L.forEach((s, i) => {
         for (const k of ["flat", "conf"]) {
+          if (plain && k === "conf") continue;
           const p = t == null ? s.all[k] : s.all[k].filter((q) => q.t <= t), v = p.length ? p[p.length - 1].v : null, c = vals[i][1][k];
           c.textContent = v == null ? "—" : money(v); c.className = "val " + (k === "conf" ? "confcol " : "") + (v == null ? "sub" : tone(v)) + (k === size ? " on" : "");
-          vals[i][0].textContent = p.length ? p.length + (p.length === 1 ? " bet" : " bets") : "no bets yet";
+          const n = p.length ? p[p.length - 1].n || p.length : 0; vals[i][0].textContent = n ? n.toLocaleString("en-US") + (n === 1 ? " bet" : " bets") : "no bets yet";
         }
       });
     };
@@ -456,6 +489,52 @@
       }
       tr.addEventListener("click", () => pick(LAST)); tb.append(tr);
     });
+  }
+  // ---- pickier coin bot: its own section, with the same rule run over old data ----
+  const oldLines = () => oldData ? [["Pickier", "pickier", 5], ["Old rule", "old", 3]].map(([name, k, c]) => { let v = 0, n = 0; return { name, color: `var(--s${c})`, all: { conf: [], flat: oldData[k].days.map(([d, m, pl]) => ({ t: Date.parse(d + "T23:59:00-05:00"), v: (v += pl), n: (n += m) })) } }; }) : null;
+  const mondayOf = (t) => { const d = new Date(etDay(new Date(t)) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  function steadyOverview() {
+    const tb = $("steadys"); tb.replaceChildren(); const ck = $("steadycheck"); ck.replaceChildren(); const to = $("steadyold"); to.replaceChildren();
+    if (!steady) return;
+    steady.lines.forEach((s, i) => {
+      const n = s.all.flat.length, tr = el("tr", "pick" + (i === 0 && bot === STEADY ? " sel" : "")), a = el("td", "", s.name), b = el("td", "n");
+      if (i === 0) a.append(el("div", "sub", steady.note));
+      b.append(el("span", n ? "" : "sub", n ? Math.round(100 * s.won / n) + "%" : "—")); if (n) b.append(el("div", "sub", n + (n === 1 ? " bet" : " bets"))); tr.append(a, b);
+      for (const k of ["flat", "conf"]) {
+        const c = el("td", "n" + (k === "conf" ? " confcol" : "")), v = n ? s.all[k][n - 1].v : 0, staked = k === "conf" ? s.staked : n;
+        if (n) c.append(el("span", tone(v), money(v)), el("div", "sub", (v < 0 ? "−" : "+") + Math.abs(100 * v / staked).toFixed(1) + "%")); else c.append(el("span", "sub", "—"));
+        tr.append(c);
+      }
+      tr.addEventListener("click", () => { steadySpan = "live"; store.set("steadyspan", "live"); pick(STEADY); }); tb.append(tr);
+    });
+    // is it still climbing? drop from the high, and this week's low against last week's
+    let hi = 0, now = 0, worst = 0; const low = {};
+    for (const p of steady.lines[0].all.flat) { now = p.v; hi = Math.max(hi, now); worst = Math.max(worst, hi - now); const w = mondayOf(p.t); low[w] = Math.min(low[w] ?? Infinity, now); }
+    const drop = hi - now, row = (a, b, cls) => { const q = el("div", "row"); q.append(el("span", "sub", a), el("span", cls || "", b)); ck.append(q); };
+    row("Under its high now", !steady.lines[0].all.flat.length ? "no bets yet" : drop < 0.005 ? "at its high" : "$" + drop.toFixed(2), drop >= STOP_LINE ? "bad" : "");
+    const m = el("div", "meter" + (drop >= STOP_LINE ? " warn" : "")), f = el("i"); f.style.width = Math.min(100, 100 * drop / STOP_LINE) + "%"; m.append(f); m.setAttribute("role", "img"); m.setAttribute("aria-label", "$" + drop.toFixed(2) + " of the $" + STOP_LINE + " stop line"); ck.append(m);
+    ck.append(el("div", "sub" + (drop >= STOP_LINE ? " bad" : ""), drop >= STOP_LINE ? "⚠ Past the $" + STOP_LINE + " line. Time to stop and find out what changed." : "Warning at $" + STOP_LINE + " under its high"));
+    row("Biggest drop so far", "$" + worst.toFixed(2));
+    const ws = Object.keys(low).sort(), a = ws[ws.length - 1], z = ws[ws.length - 2];
+    row("This week's low", a ? money(low[a]) : "—");
+    row("Last week's low", z ? money(low[z]) + (low[a] > low[z] ? " ▲ higher now" : " ▼ lower now") : "first week", z ? (low[a] > low[z] ? "ok" : "bad") : "sub");
+    // the same old data, both rules
+    if (oldData) {
+      const O = oldData.old, N = oldData.pickier, cell = (v, t, sub) => { const td = el("td", "n"); td.append(el("span", t || "", v)); if (sub) td.append(el("div", "sub", sub)); return td; };
+      const add = (name, f, sub) => { const tr = el("tr", "pick" + (bot === STEADY && steadySpan === "old" && !to.children.length ? " sel" : "")), td = el("td", "", name); if (sub) td.append(el("div", "sub", sub)); tr.append(td, f(O), f(N)); tr.addEventListener("click", () => { steadySpan = "old"; store.set("steadyspan", ""); pick(STEADY); }); to.append(tr); };
+      const roi = (d) => "+" + (100 * d.profit / d.bets).toFixed(1) + "%";
+      add("Profit at $1 a bet", (d) => cell(money(d.profit), tone(d.profit), d.bets.toLocaleString("en-US") + " bets"), "Aug 14 to Dec 31");
+      add("Return", (d) => cell(roi(d), "ok"), "5-min · 15-min below"); to.lastChild.children[1].append(el("div", "sub", roi(O.five) + " · " + roi(O.fifteen))); to.lastChild.children[2].append(el("div", "sub", roi(N.five) + " · " + roi(N.fifteen)));
+      add("Won", (d) => cell(Math.round(100 * d.won / d.bets) + "%"));
+      add("Biggest drop", (d) => cell("$" + d.drop.toFixed(0)));
+      add("Weeks that made money", (d) => cell(d.weeks_up + " of " + d.weeks));
+      add("Weeks with a higher low", (d) => cell(d.lows_up + " of " + d.lows));
+    }
+    if (steady.ours.flat.length) {
+      const c = (q) => { const td = el("td", "n"), n = q.flat.length, v = n ? q.flat[n - 1].v : 0; td.append(el("span", tone(v), n ? money(v) : "—"), el("div", "sub", n + (n === 1 ? " bet" : " bets"))); return td; };
+      const tr = el("tr"), td = el("td", "", "Our own paper bets"); td.append(el("div", "sub", "Jan 1, 10:26 PM to Jan 2, 1:39 PM")); tr.append(td, c(steady.ours), c(steady.kept)); to.append(tr);
+    }
+    $("steadymsg").textContent = "Old data assumes every order gets in within a second, and the rule was picked using it, so expect less live.";
   }
   // ---- new tennis model (paper only) ----
   async function loadForm() {
@@ -624,23 +703,26 @@
     }
     // tabs
     const tabs = $("tabs"); tabs.replaceChildren();
-    memeOverview(); gapOverview(); lastOverview(); formOverview();
+    memeOverview(); gapOverview(); steadyOverview(); lastOverview(); formOverview();
     for (const b of ALL) { const t = el("button", "", b); t.setAttribute("aria-pressed", String(b === bot)); t.addEventListener("click", () => pick(b)); tabs.append(t); }
     $("main").classList.toggle("nopaper", !showPaper);
     $("showpaper").checked = showPaper;
     $("main").classList.toggle("noconf", !showConf); $("showconf").checked = showConf;
     const gap = bot === GAP;
-    const meme = isMeme(bot), md = memeData[bot] || {}, all = bot === FORM ? (formData ? formData.rows : []) : bot === LAST ? (lastData ? lastData.rows : []) : gap ? (gapData ? gapData.rows : []) : meme ? ["live", "paper"].flatMap((k) => md[k] ? md[k].rows : []) : rows.filter((r) => r.bot === bot);
+    const meme = isMeme(bot), md = memeData[bot] || {}, all = bot === FORM ? (formData ? formData.rows : []) : bot === LAST ? (lastData ? lastData.rows : []) : bot === STEADY ? (steady && steady.list || []) : gap ? (gapData ? gapData.rows : []) : meme ? ["live", "paper"].flatMap((k) => md[k] ? md[k].rows : []) : rows.filter((r) => r.bot === bot);
     const mine = all.filter((r) => showPaper || r.mode === "live");
     $("paperlegend").textContent = gap ? "Paper (5 shares a fill)" : meme ? "Paper ($10 wallet)" : "Paper ($1 a bet)";
-    $("paperday").textContent = meme || gap || bot === LAST || bot === FORM ? "Paper" : "Paper ($1)";
+    $("paperday").textContent = meme || gap || bot === LAST || bot === FORM || bot === STEADY ? "Paper" : "Paper ($1)";
     $("recenth").textContent = meme ? "Recent coins" : "Recent bets";
     memeSkips(meme && showPaper ? md.paper : null);
     card($("livecard"), "Live — real money", mine.filter((r) => r.mode === "live"), "var(--live)", md.live);
     card($("papercard"), gap ? "Paper — 5 shares a fill" : meme ? "Paper — $10 wallet" : "Paper — $1 a bet", mine.filter((r) => r.mode === "paper"), "var(--paper)", md.paper);
-    const many = bot === LAST && showPaper && lastLines && lastLines.some((s) => s.all.flat.length);
-    lineKeys(many);
-    chart(mine, many ? lastLines.map((s) => ({ ...s, pts: s.all[showConf ? lineSize : "flat"] })).filter((s) => s.pts.length && !hiddenLines.has(s.name)) : null);
+    const mineS = bot === STEADY && showPaper, oldS = mineS && steadySpan === "old" ? oldLines() : null;
+    const L = oldS || (mineS ? steady && steady.lines : bot === LAST && showPaper && lastLines && lastLines.some((q) => q.all.flat.length) ? lastLines : null);
+    $("spans").hidden = !mineS || !oldData;
+    for (const b of $("spans").children) { b.setAttribute("aria-pressed", String(b.dataset.k === (oldS ? "old" : "live"))); b.onclick = () => { steadySpan = b.dataset.k; store.set("steadyspan", steadySpan === "live" ? "live" : ""); render(); }; }
+    lineKeys(L, !!oldS);
+    chart(mine, L ? L.map((q) => ({ ...q, pts: q.all[showConf && !oldS ? lineSize : "flat"] })).filter((q) => q.pts.length && !hiddenLines.has(q.name)) : null);
     daily(mine);
     recent(mine);
   }
@@ -683,7 +765,7 @@
     const S = lines || [{ name: "Live", color: "var(--live)", pts: series(mine.filter((r) => r.mode === "live")) },
                { name: "Paper", color: "var(--paper)", pts: series(mine.filter((r) => r.mode === "paper")) }].filter((s) => s.pts.length);
     const W = box.clientWidth || 320, H = 230; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    if (!S.length) { const t = mk("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--muted)", "font-size": 13 }); t.textContent = lines ? "Tap a strategy below to show it" : "No settled bets yet"; svg.append(t); svg.setAttribute("aria-label", t.textContent); chartState = null; return; }
+    if (!S.length) { const t = mk("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--muted)", "font-size": 13 }); t.textContent = lines && !(bot === STEADY && !(steady.list || []).length) ? "Tap a strategy below to show it" : "No settled bets yet"; svg.append(t); svg.setAttribute("aria-label", t.textContent); chartState = null; return; }
     const all = S.flatMap((s) => s.pts);
     const t0 = Math.min(...all.map((p) => p.t)), t1 = Math.max(...all.map((p) => p.t), t0 + 3600e3);
     let lo = Math.min(0, ...all.map((p) => p.v)), hi = Math.max(0, ...all.map((p) => p.v));
