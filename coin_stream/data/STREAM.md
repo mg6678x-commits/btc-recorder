@@ -88,8 +88,8 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | 0.5 s | 4 of 8 | 50% | -1.33 | -33.2% | too few yet |
 | 1.0 s | 3 of 8 | 67% | -0.36 | -11.9% | too few yet |
 
-Markets watched: 150 rounds, 0 with no stream. 558143 price updates, typically 98 ms after the exchange's own time stamp.
-Same best price as the ordinary feed: 1320 of 2375 checks.
-Whole book with the same time stamp: {'same': 2275, 'differ': 0, 'no match': 379}. Price levels per update: 62. 
-Futures prices typically arrive 87 ms after the trade; stream dropped 2 times. Skipped as wild: 53 of 304 coin looks.
+Markets watched: 152 rounds, 0 with no stream. 564661 price updates, typically 102 ms after the exchange's own time stamp.
+Same best price as the ordinary feed: 1324 of 2379 checks.
+Whole book with the same time stamp: {'same': 2311, 'differ': 0, 'no match': 379}. Price levels per update: 58. 
+Futures prices typically arrive 86 ms after the trade; stream dropped 2 times. Skipped as wild: 53 of 309 coin looks.
 Problems: WebSocketConnectionClosedException x1
