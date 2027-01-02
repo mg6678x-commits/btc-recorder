@@ -70,25 +70,25 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## With the points and the server
 
-39 signals: 37 finished, 2 still playing.
+40 signals: 37 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 33 | 6 | 62% of 32 | 0.65 | -1.24 | -3.9% | too few days yet |
-| 1 s | 32 | 7 | 61% of 31 | 0.65 | -2.12 | -6.8% | too few days yet |
-| 5 s | 29 | 10 | 61% of 28 | 0.65 | -1.97 | -7.0% | too few days yet |
-| 60 s | 22 | 17 | 48% of 21 | 0.63 | -4.62 | -22.0% | too few days yet |
+| 0.2 s | 34 | 6 | 62% of 32 | 0.65 | -1.24 | -3.9% | too few days yet |
+| 1 s | 33 | 7 | 61% of 31 | 0.65 | -2.12 | -6.8% | too few days yet |
+| 5 s | 30 | 10 | 61% of 28 | 0.65 | -1.97 | -7.0% | too few days yet |
+| 60 s | 22 | 18 | 48% of 21 | 0.63 | -4.62 | -22.0% | too few days yet |
 
 ## With points and server, without W15, W35 and set 3
 
-33 signals: 31 finished, 2 still playing.
+34 signals: 31 finished, 3 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 27 | 6 | 58% of 26 | 0.66 | -3.22 | -12.4% | too few days yet |
-| 1 s | 27 | 6 | 58% of 26 | 0.66 | -3.18 | -12.2% | too few days yet |
-| 5 s | 24 | 9 | 57% of 23 | 0.65 | -3.03 | -13.2% | too few days yet |
-| 60 s | 20 | 13 | 47% of 19 | 0.64 | -4.34 | -22.8% | too few days yet |
+| 0.2 s | 28 | 6 | 58% of 26 | 0.66 | -3.22 | -12.4% | too few days yet |
+| 1 s | 28 | 6 | 58% of 26 | 0.66 | -3.18 | -12.2% | too few days yet |
+| 5 s | 25 | 9 | 57% of 23 | 0.65 | -3.03 | -13.2% | too few days yet |
+| 60 s | 20 | 14 | 47% of 19 | 0.64 | -4.34 | -22.8% | too few days yet |
 
 ## Our own data, without W15, W35 and set 3
 
@@ -101,6 +101,6 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 | 5 s | 52 | 8 | 71% of 48 | 0.71 | -1.00 | -2.1% | too few days yet |
 | 60 s | 39 | 21 | 74% of 35 | 0.70 | +1.46 | +4.2% | too few days yet |
 
-Matches watched: 119. 1166610 price updates, typically 98 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 140 of 205.
+Matches watched: 119. 1172020 price updates, typically 98 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 141 of 206.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24; stream ConnectionError x2
