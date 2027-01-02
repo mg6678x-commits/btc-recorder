@@ -101,6 +101,6 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 | 5 s | 49 | 8 | 71% of 42 | 0.70 | +0.07 | +0.2% | too few days yet |
 | 60 s | 36 | 21 | 74% of 31 | 0.70 | +1.70 | +5.5% | too few days yet |
 
-Matches watched: 116. 1119563 price updates, typically 84 ms after the exchange's own time stamp.
+Matches watched: 117. 1126167 price updates, typically 94 ms after the exchange's own time stamp.
 Price check against the ordinary page at each signal: within 1c on 131 of 193.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24; stream ConnectionError x2
