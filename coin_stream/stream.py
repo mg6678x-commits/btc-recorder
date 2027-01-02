@@ -6,11 +6,15 @@ opens the market-data stream (see sign_in). Everything else is fast.py / bot.py,
   - a picky version runs next to the plain rule (see picky): it only bets when five signs line up
   - an order is pretended to reach the book right away and after 0.1, 0.2, 0.5 and 1 second, using the streamed book
   - since Jan 1 2027, 5:45 PM ET also the last minute of the 15-minute markets (all coins) and the 1-hour ones (BTC, ETH, SOL, XRP).
-    They settle the same way, on the average of the last 60 seconds; their bets are counted apart (column "kind")"""
+    They settle the same way, on the average of the last 60 seconds; their bets are counted apart (column "kind")
+  - since Jan 1 2027, 10:45 PM ET a "futures" version runs next to them on the 5- and 15-minute markets (see futures.py). Rules, set
+    before its first bet: the chance also counts OKX futures prices and who's buying or selling; edge of 5%+ after the fee; 30 to 60
+    seconds left; not in the wildest third of the last two weeks; one coin per end time, the first that qualifies"""
 import base64, csv, json, math, os, random, signal, statistics, subprocess, threading, time
 from datetime import datetime, timezone
 import bot as b
 import fast as f
+import futures
 from bot import COINS, STAKE, WINDOW, decide, fee, log, val
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,7 +23,8 @@ WS_HOST, WS_PATH = "wss://api.polymarket.us", "/v1/ws/markets"
 f.DELAYS = DELAYS = (0, .1, .2, .5, 1.0)
 KINDS = {"5m": 300, "15m": 900, "1h": 3600}
 HOURLY = ("btc", "eth", "sol", "xrp")
-f.COLS = COLS = ["rule", "kind", "time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")]
+f.COLS = COLS = ["rule", "kind", "time_utc", "market", "coin", "side", "seconds_left", "seen", "chance", "edge", "won"] + [f"{k}_{d}" for d in DELAYS for k in ("price", "after", "profit")] + ["moved", "jumpy"]
+NEW_EDGE, NEW_LEFT, NEW_KINDS = .05, 30, ("5m", "15m")
 f.STREAM = "wss://data-stream.binance.vision/stream?streams=" + "/".join(f"{c}usdt@kline_1s/{c}usdt@aggTrade" for c in COINS)
 
 
@@ -48,7 +53,8 @@ class Stream(f.Fast):
         super().__init__()
         os.makedirs(OUT, exist_ok=True)
         self.state = self.read("data/state.json") or {"since": datetime.now(timezone.utc).isoformat(timespec="minutes"), "open": [], "windows": 0, "silent": 0, "msgs": 0, "lag": [], "same": 0, "differ": 0, "errors": {}}
-        self.hist, self.done2 = {}, {}
+        self.hist, self.done2, self.done3, self.calm_now = {}, {}, {}, {}
+        self.fx = futures.Futures(OUT)
         self.books, self.looked, self.end, self.past, self.sizes, self.of = {}, {}, None, {}, [], {}
 
     def slug_of(self, kind, coin, end):
@@ -69,6 +75,8 @@ class Stream(f.Fast):
         with self.lock:
             self.feeds[coin].add([[t, 0, 0, 0, c]])
             self.heard = time.time()
+            if d["e"] == "aggTrade" and "q" in d:
+                self.fx.coin_trade(coin, d["T"], float(d["p"]), float(d["p"]) * float(d["q"]), not d["m"])
             self.judge(coin)
 
     # Polymarket's book, pushed to us
@@ -126,21 +134,69 @@ class Stream(f.Fast):
         stale = one and two and one[3] == side == two[3] and one[4] > .02 and two[4] > .02
         return bool(calm and (chance if side == "Up" else 1 - chance) >= .85 and not moved and not coin_moved and not stale)
 
+    def plain(self, coin, end, strike):
+        """The plain bot's chance as a distance from 50/50, and how much of its doubt is the coin moving (the rest is the feed)."""
+        fd, N = self.feeds[coin], b.N
+        s = len(fd.p) - 1
+        if not fd.gap or s < 1900:
+            return None
+        left = end - 1 - b.LAG - fd.t0 - s
+        known = min(max(N - left, 0), N)
+        ex = (sum(fd.p[s + 1 - known:s + 1]) + (N - known) * fd.p[s]) / N + statistics.median(fd.gap)
+        var = left - N + N / 3 if left >= N else max(left, 0) * (max(left, 0) / N) ** 2 / 3
+        coin_sd = math.sqrt(.5 * fd.speed(s, 300) ** 2 + .5 * fd.speed(s, 1800) ** 2) * fd.p[s] * math.sqrt(max(var, .02))
+        sd = math.hypot(coin_sd, (.1 + .17 * math.sqrt(max(left, 0))) * fd.p[s] / 48000)
+        return (ex - strike) / sd, coin_sd / sd
+
+    def with_futures(self, slug, kind, coin, t, end):
+        """The futures version's bet for this market right now, or None."""
+        left = end - t
+        if kind not in NEW_KINDS or (kind, end) in self.done3 or not NEW_LEFT <= left <= 60.5 or self.calm_now.get((coin, end)) is False:
+            return None
+        k = self.books[slug]
+        ask, no = f.fill(k["offers"], 1, STAKE), f.fill([(1 - p, q) for p, q in k["bids"]], 1, STAKE)       # prices with $1 really on offer
+        if ask is None or no is None or not 0 < ask - (1 - no) <= (.06 if coin == "btc" else .12) + 1e-9:
+            return None
+        z, r = self.plain(coin, end, self.strike[slug]), self.fx.read(coin, int(t), left)
+        if z is None or r is None:
+            return None
+        if (coin, end) not in self.calm_now:             # calm or wild is decided once, at the start of the last minute
+            self.calm_now[(coin, end)] = r[1] < 1
+            self.state["looked"] = self.state.get("looked", 0) + 1
+            self.state["wild"] = self.state.get("wild", 0) + (r[1] >= 1)
+            if r[1] >= 1:
+                return None
+        ch = b.cdf(z[0] + r[0] * z[1])
+        side, edge = edge_now(1 - no, ask, ch, left)
+        px = ask if side == "Up" else no
+        if edge < NEW_EDGE or not .03 <= px < .97:
+            return None
+        return dict(side=side, seen=round(px, 4), chance=round(px + fee(px) + edge, 4), edge=round(edge, 4), moved=round(r[0], 3), jumpy=round(r[1], 2))
+
+    def bet(self, rule, kind, slug, coin, t, end, **d):
+        s = dict(rule=rule, kind=kind, time_utc=datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="milliseconds"), market=slug, coin=coin, seconds_left=round(end - t), end=end, **d)
+        self.state["open"].append(s)
+        self.tasks.append(threading.Thread(target=self.follow, args=(s, t), daemon=True))
+        self.tasks[-1].start()
+
     def check(self, quotes, t, end):
         for slug, (bid, ask) in quotes.items():
             kind, coin = self.of.get(slug, (None, None))
-            if coin is None or slug not in self.strike or slug in self.done and slug in self.done2:
+            if coin is None or slug not in self.strike:
+                continue
+            if slug in self.books:
+                n = self.with_futures(slug, kind, coin, t, end)
+                if n:
+                    self.done3[(kind, end)] = slug
+                    self.bet("futures", kind, slug, coin, t, end, **n)
+            if slug in self.done and slug in self.done2:
                 continue
             ch, left = self.feeds[coin].chance(end, self.strike[slug]), end - t
             d = decide(bid, ask, ch, left, .06 if coin == "btc" else .12)
             for rule, done in (("all", self.done), ("picky", self.done2)):
                 if d and slug not in done and (rule == "all" or self.picky(coin, slug, d[0], bid, ask, ch, t)):
                     done[slug] = 1
-                    s = dict(rule=rule, kind=kind, time_utc=datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="milliseconds"), market=slug, coin=coin, side=d[0], seconds_left=round(left), seen=d[1],
-                             chance=round(d[2], 4), edge=round(d[3], 4), end=end)
-                    self.state["open"].append(s)
-                    self.tasks.append(threading.Thread(target=self.follow, args=(s, t), daemon=True))
-                    self.tasks[-1].start()
+                    self.bet(rule, kind, slug, coin, t, end, side=d[0], seen=d[1], chance=round(d[2], 4), edge=round(d[3], 4))
             h = self.hist.setdefault(slug, [])
             if ch is not None and self.feeds[coin].p and 0 < bid < ask < 1 and (not h or t - h[-1][0] >= .5):
                 h.append((t, (bid + ask) / 2, self.feeds[coin].p[-1], *edge_now(bid, ask, ch, left)))
@@ -211,7 +267,7 @@ class Stream(f.Fast):
         if os.path.exists(p):
             with open(p, newline="") as h:
                 rows = list(csv.DictReader(h))
-            if rows and ("rule" not in rows[0] or "kind" not in rows[0]):
+            if rows and not {"rule", "kind", "moved"} <= set(rows[0]):
                 with open(p, "w", newline="") as h:
                     w = csv.DictWriter(h, COLS, extrasaction="ignore")
                     w.writeheader()
@@ -239,7 +295,8 @@ class Stream(f.Fast):
         js = dict(updated=int(time.time()), since=s["since"])
         for key, rule, kind, name in (("all", "all", "5m", "Every 3-point edge"), ("picky", "picky", "5m", "Picky: only when five signs line up (since Jan 1, evening)"),
                                       ("m15", "all", "15m", "15-minute markets, every 3-point edge"), ("h1", "all", "1h", "1-hour markets, every 3-point edge"),
-                                      ("m15_picky", "picky", "15m", "15-minute markets, picky"), ("h1_picky", "picky", "1h", "1-hour markets, picky")):
+                                      ("m15_picky", "picky", "15m", "15-minute markets, picky"), ("h1_picky", "picky", "1h", "1-hour markets, picky"),
+                                      ("new5", "futures", "5m", "5-minute markets with futures (since Jan 1, 10:45 PM ET)"), ("new15", "futures", "15m", "15-minute markets with futures (since Jan 1, 10:45 PM ET)")):
             R = [r for r in rows if r["rule"] == rule and r["kind"] == kind]
             out += ["", f"## {name}", "", f"{len(R)} signals.", "", "| Order reaches the book | Filled | Won | Profit | Return | Range |", "|---|---|---|---|---|---|"]
             k = js if key == "all" else js.setdefault(key, {})
@@ -253,6 +310,8 @@ class Stream(f.Fast):
         out += ["", f"Markets watched: {s['windows']} rounds, {s['silent']} with no stream. {s['msgs']} price updates" + (f", typically {1000 * statistics.median(s['lag']):.0f} ms after the exchange's own time stamp." if s["lag"] else ".")]
         out.append(f"Same best price as the ordinary feed: {s['same']} of {s['same'] + s['differ']} checks.")
         out.append(f"Whole book with the same time stamp: {s.get('exact')}. Price levels per update: {statistics.median(self.sizes) if self.sizes else 0:.0f}. {s.get('odd') or ''}")
+        if self.fx.late:
+            out.append(f"Futures prices typically arrive {1000 * statistics.median(self.fx.late):.0f} ms after the trade; stream dropped {self.fx.drops} times. Skipped as wild: {s.get('wild', 0)} of {s.get('looked', 0)} coin looks.")
         if s["errors"]:
             out.append("Problems: " + "; ".join(f"{k} x{v}" for k, v in s["errors"].items()))
         with open(f"{OUT}/STREAM.md", "w") as h:
@@ -280,6 +339,7 @@ class Stream(f.Fast):
         list(self.pool.map(lambda c: self.refill(c, time.time()), COINS))
         threading.Thread(target=self.stream, daemon=True).start()
         self.upgrade()
+        threading.Thread(target=self.fx.start, args=(self.proxy(),), daemon=True).start()
         log("started, no orders possible;", {c: len(x.p) for c, x in self.feeds.items()})
         while time.time() < stop and not self.quit:
             now = time.time()
@@ -299,7 +359,7 @@ class Stream(f.Fast):
                     list(self.pool.map(lambda c: self.refill(c, time.time()), COINS))
                     with self.lock:
                         self.end, self.books, self.past, self.hist, self.of = end, {}, {}, {}, self.markets(end)
-                        for d in (self.done, self.done2, self.strike):
+                        for d in (self.done, self.done2, self.done3, self.calm_now, self.strike):
                             for k in list(d)[:-64]:
                                 del d[k]
                     w = threading.Thread(target=self.watch, args=(end,), daemon=True)

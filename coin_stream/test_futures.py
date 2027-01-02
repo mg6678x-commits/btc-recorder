@@ -1,0 +1,68 @@
+import json, math, time
+import numpy as np
+import bot as b, futures as F, stream as s
+import test_stream as T
+
+
+def test_line_keeps_quiet_seconds_and_fixes_late_trades():
+    x = F.Line(); x.trade(100, 5., 10., True); x.trade(103, 6., 4., False); x.trade(101, 5.5, 2., True)
+    assert x.p == [5., 5.5, 5.5, 6.] and x.v == [10., 2., 0., 4.] and x.b == [10., 2., 0., 0.]
+    L, v, n = x.last(104, 3); assert list(np.round(np.exp(L), 6)) == [5.5, 6., 6.] and list(v) == [0., 4., 0.] and list(n) == [0., -4., 0.]
+    assert x.last(104, 9) is None and F.Line().last(5, 1) is None
+
+
+def test_history_goes_before_live_and_never_over_it():
+    x = F.Line(); x.trade(110, 9., 3., True); x.fill([[105, 7., 8., 6.], [107, 8., 2., None], [110, 1., 1., 1.]])
+    assert x.t0 == 105 and x.p == [7., 7., 8., 8., 8., 9.] and x.v == [8., 0., 2., 0., 0., 3.] and x.b == [6., 0., 1., 0., 0., 3.]
+
+
+def test_okx_message(tmp_path):
+    x = F.Futures(str(tmp_path)); x.hear(json.dumps({"arg": {}, "data": [{"instId": "ETH-USDT-SWAP", "px": "50", "sz": "2", "side": "sell", "ts": "7000"}]}), now=7.2); x.hear(json.dumps({"event": "subscribe"}))
+    assert x.fut["eth"].p == [50.] and x.fut["eth"].v == [100.] and x.fut["eth"].b == [0.] and x.late == [.2]
+
+
+def test_futures_moving_first_raise_the_chance(tmp_path):
+    x, now = F.Futures(str(tmp_path)), int(time.time()); r = np.random.default_rng(1); w = 100 * np.exp(np.cumsum(r.normal(0, 1e-5, 2000)))
+    for c in F.COINS:
+        x.spot[c].fill([[now - 1999 + i, p, 10., 5.] for i, p in enumerate(w)]); x.fut[c].fill([[now - 1999 + i, p, 10., 5.] for i, p in enumerate(w)])
+    assert x.read("sol", now, 40) is None                      # nothing heard from the futures stream yet
+    x.heard = time.time(); a = x.read("sol", now, 40)[0]; x.fut["sol"].p[-1] *= 1.0003; up = x.read("sol", now, 40)[0]; x.fut["sol"].p[-1] /= 1.0006; dn = x.read("sol", now, 40)[0]
+    assert up > a + .2 and dn < a - .2
+
+
+def ready(mp, tmp, moved=1.5, jumpy=.5):
+    T.fresh(mp, tmp); mp.setattr(s.f, "DELAYS", (0,)); x = s.Stream(); x.end = int(time.time()) + 45; x.heard = time.time(); x.fx.read = lambda *a: (moved, jumpy); x.plain = lambda *a: (0., 1.)
+    for c in ("btc", "eth"):
+        x.of[c] = ("5m", c); x.strike[c] = 1.; x.feeds[c].chance = lambda *a: None
+    return x
+def put(x, c, bid, ask, q=50.): x.books[c] = dict(bids=[(bid, q)], offers=[(ask, q)], bid=bid, ask=ask, at=time.time())
+
+
+def test_futures_rule_bets_once_per_end_on_the_first_coin(monkeypatch, tmp_path):
+    x = ready(monkeypatch, tmp_path); put(x, "btc", .60, .62); put(x, "eth", .60, .62); x.judge("btc"); x.judge("eth"); [t.join() for t in x.tasks]
+    o = x.state["open"]; assert len(o) == 1 and o[0]["rule"] == "futures" and o[0]["coin"] == "btc" and o[0]["side"] == "Up" and o[0]["edge"] >= .05 and o[0]["moved"] == 1.5 and o[0]["price_0"] == .62
+    assert abs(o[0]["chance"] - .62 - b.fee(.62) - o[0]["edge"]) < 2e-4
+
+
+def test_futures_rule_says_no(monkeypatch, tmp_path):
+    x = ready(monkeypatch, tmp_path, jumpy=1.1); put(x, "btc", .60, .62); x.judge("btc"); assert not x.state["open"] and x.state["wild"] == 1       # wild market
+    x = ready(monkeypatch, tmp_path); x.end = int(time.time()) + 25; put(x, "btc", .60, .62); x.judge("btc"); assert not x.state["open"]            # too late
+    x = ready(monkeypatch, tmp_path, moved=.2); put(x, "btc", .60, .62); x.judge("btc"); assert not x.state["open"]                                 # edge too small
+    x = ready(monkeypatch, tmp_path); put(x, "btc", .60, .62, q=.3); x.judge("btc"); assert not x.state["open"]                                     # not $1 on offer
+    x = ready(monkeypatch, tmp_path); x.of["btc"] = ("1h", "btc"); put(x, "btc", .60, .62); x.judge("btc"); assert not x.state["open"]              # 1-hour markets aren't part of it
+
+
+def test_plain_is_the_same_math_as_the_bot(monkeypatch, tmp_path):
+    T.fresh(monkeypatch, tmp_path); x = s.Stream(); k = x.feeds["sol"]; r = np.random.default_rng(2); k.p = list(60 * np.exp(np.cumsum(r.normal(0, 3e-5, 2500)))); k.t0 = 1000; k.gap.extend([.01, .02, .03])
+    for left in (57, 40, 31):
+        end = 1000 + 2499 + 1 + left + b.LAG; z = x.plain("sol", end, k.p[-1]); assert abs(b.cdf(z[0]) - k.chance(end, k.p[-1])) < 1e-9 and 0 < z[1] <= 1
+
+
+def test_no_orders_and_no_keys_here():
+    src = open(F.__file__).read(); assert "os.environ" not in src and ".post(" not in src and "order" not in src.lower()
+
+
+def test_old_file_gets_the_new_columns(monkeypatch, tmp_path):
+    T.fresh(monkeypatch, tmp_path); old = [c for c in s.COLS if c not in ("moved", "jumpy")]; row = {c: "1" for c in old}; row.update(rule="all", kind="5m")
+    open(tmp_path / "fast_bets.csv", "w").write(",".join(old) + "\n" + ",".join(row[c] for c in old) + "\n"); x = s.Stream(); x.upgrade(); x.save()
+    j = json.load(open(tmp_path / "stream.json")); assert open(tmp_path / "fast_bets.csv").readline().strip().endswith("moved,jumpy") and j["signals"] == 1 and j["new5"]["signals"] == 0 and j["new15"]["signals"] == 0

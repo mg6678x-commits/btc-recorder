@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests websocket-client cryptography
+      - run: pip install requests websocket-client cryptography numpy
       - run: |
           git config user.name coin-stream
           git config user.email actions@users.noreply.github.com
