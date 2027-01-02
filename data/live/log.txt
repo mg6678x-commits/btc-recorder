@@ -4029,3 +4029,20 @@
 11:07:00 CHECK B -1105z up ask 0.74 down ask 0.27 gap +19.6 -> no trade
 11:11:00 CHECK A -1110z up ask 0.38 down ask 0.63 gap -12.8 -> no trade
 11:12:00 CHECK B -1110z up ask 0.15 down ask 0.86 gap -16.9 -> no trade
+11:16:00 CHECK A -1115z up ask 0.64 down ask 0.37 gap +3.2 -> no trade
+11:17:00 CHECK B -1115z up ask 0.81 down ask 0.20 gap +22.2 -> no trade
+11:21:01 CHECK A -1120z up ask 0.90 down ask 0.11 gap +12.6 -> A Up
+11:21:01 BUY A Up ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (no order sent)
+11:25:33 SETTLE A Up WON P/L +0.10 day -1.86
+11:26:01 CHECK A -1125z up ask 0.76 down ask 0.25 gap +12.5 -> no trade
+11:27:01 CHECK B -1125z up ask 0.90 down ask 0.11 gap +31.6 -> B Up
+11:27:01 BUY B Up ask 0.90 limit 0.91 filled 1.09 @ 0.9 paper (no order sent)
+11:27:53 SELL B Up bid 0.50 filled 1.09 @ 0.5 P/L -0.46 paper (no order sent)
+11:31:00 CHECK A -1130z up ask 0.44 down ask 0.57 gap +11.8 -> no trade
+11:32:00 CHECK B -1130z up ask 0.28 down ask 0.73 gap -3.2 -> no trade
+11:35:00 skip HTTPError('404 Client Error: Not Found for url: https://gateway.polymarket.us/v1/markets/cpc-btc-updown-5m-2027-01-02-11
+11:36:00 CHECK A -1135z up ask 0.26 down ask 0.75 gap -5.3 -> no trade
+11:37:00 CHECK B -1135z up ask 0.24 down ask 0.78 gap -14.4 -> no trade
+11:40:00 skip ValueError('no usable quote (target None, btc age 1s, 0.53/0.54)')
+11:41:00 CHECK A -1140z up ask 0.31 down ask 0.70 gap -2.6 -> no trade
+11:42:00 CHECK B -1140z up ask 0.29 down ask 0.72 gap -13.2 -> no trade
