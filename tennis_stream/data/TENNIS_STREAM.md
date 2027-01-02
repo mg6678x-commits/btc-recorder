@@ -70,14 +70,14 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 
 ## With the points and the server
 
-20 signals: 19 finished, 1 still playing.
+21 signals: 19 finished, 2 still playing.
 
 | Bet arrives after | Bought | Got away | Won | Avg price | Profit | Return | Range |
 |---|---|---|---|---|---|---|---|
-| 0.2 s | 18 | 2 | 59% of 17 | 0.66 | -2.08 | -12.2% | too few days yet |
-| 1 s | 18 | 2 | 59% of 17 | 0.66 | -2.03 | -12.0% | too few days yet |
-| 5 s | 17 | 3 | 62% of 16 | 0.66 | -0.98 | -6.1% | too few days yet |
-| 60 s | 14 | 6 | 54% of 13 | 0.64 | -1.59 | -12.2% | too few days yet |
+| 0.2 s | 19 | 2 | 59% of 17 | 0.66 | -2.08 | -12.2% | too few days yet |
+| 1 s | 19 | 2 | 59% of 17 | 0.66 | -2.03 | -12.0% | too few days yet |
+| 5 s | 18 | 3 | 62% of 16 | 0.66 | -0.98 | -6.1% | too few days yet |
+| 60 s | 15 | 6 | 54% of 13 | 0.64 | -1.59 | -12.2% | too few days yet |
 
 ## With points and server, without W15, W35 and set 3
 
@@ -101,6 +101,6 @@ Since 2027-01-01T21:26:13+00:00. $1 a bet, full fee, Polymarket US prices. Same 
 | 5 s | 28 | 3 | 68% of 25 | 0.70 | -0.87 | -3.5% | too few days yet |
 | 60 s | 23 | 8 | 67% of 21 | 0.70 | -1.52 | -7.3% | too few days yet |
 
-Matches watched: 64. 705556 price updates, typically 103 ms after the exchange's own time stamp.
-Price check against the ordinary page at each signal: within 1c on 65 of 105.
+Matches watched: 64. 712724 price updates, typically 107 ms after the exchange's own time stamp.
+Price check against the ordinary page at each signal: within 1c on 65 of 106.
 Problems: scores WebSocketTimeoutException x2; scores KeyError x2; stream KeyError x24
