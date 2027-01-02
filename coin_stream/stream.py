@@ -7,7 +7,7 @@ opens the market-data stream (see sign_in). Everything else is fast.py / bot.py,
   - an order is pretended to reach the book right away and after 0.1, 0.2, 0.5 and 1 second, using the streamed book
   - since Jan 1 2027, 5:45 PM ET also the last minute of the 15-minute markets (all coins) and the 1-hour ones (BTC, ETH, SOL, XRP).
     They settle the same way, on the average of the last 60 seconds; their bets are counted apart (column "kind")
-  - since Jan 1 2027, 10:45 PM ET a "futures" version runs next to them on the 5- and 15-minute markets (see futures.py). Rules, set
+  - since Jan 1 2027, 10:26 PM ET a "futures" version runs next to them on the 5- and 15-minute markets (see futures.py). Rules, set
     before its first bet: the chance also counts OKX futures prices and who's buying or selling; edge of 5%+ after the fee; 30 to 60
     seconds left; not in the wildest third of the last two weeks; one coin per end time, the first that qualifies"""
 import base64, csv, json, math, os, random, signal, statistics, subprocess, threading, time
@@ -296,7 +296,7 @@ class Stream(f.Fast):
         for key, rule, kind, name in (("all", "all", "5m", "Every 3-point edge"), ("picky", "picky", "5m", "Picky: only when five signs line up (since Jan 1, evening)"),
                                       ("m15", "all", "15m", "15-minute markets, every 3-point edge"), ("h1", "all", "1h", "1-hour markets, every 3-point edge"),
                                       ("m15_picky", "picky", "15m", "15-minute markets, picky"), ("h1_picky", "picky", "1h", "1-hour markets, picky"),
-                                      ("new5", "futures", "5m", "5-minute markets with futures (since Jan 1, 10:45 PM ET)"), ("new15", "futures", "15m", "15-minute markets with futures (since Jan 1, 10:45 PM ET)")):
+                                      ("new5", "futures", "5m", "5-minute markets with futures (since Jan 1, 10:26 PM ET)"), ("new15", "futures", "15m", "15-minute markets with futures (since Jan 1, 10:26 PM ET)")):
             R = [r for r in rows if r["rule"] == rule and r["kind"] == kind]
             out += ["", f"## {name}", "", f"{len(R)} signals.", "", "| Order reaches the book | Filled | Won | Profit | Return | Range |", "|---|---|---|---|---|---|"]
             k = js if key == "all" else js.setdefault(key, {})
