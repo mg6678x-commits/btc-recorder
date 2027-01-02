@@ -4,15 +4,15 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## Every 3-point edge
 
-388 signals.
+390 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 295 of 388 | 76% | +14.73 | +5.0% | -3% to +13% |
-| 0.1 s | 234 of 388 | 76% | +10.83 | +4.6% | -4% to +12% |
-| 0.2 s | 187 of 388 | 74% | +10.71 | +5.7% | -4% to +15% |
-| 0.5 s | 164 of 388 | 71% | +1.09 | +0.7% | -10% to +10% |
-| 1.0 s | 156 of 388 | 68% | +0.36 | +0.2% | -13% to +12% |
+| 0 s | 296 of 390 | 76% | +13.68 | +4.6% | -4% to +12% |
+| 0.1 s | 235 of 390 | 75% | +9.78 | +4.2% | -4% to +11% |
+| 0.2 s | 188 of 390 | 73% | +9.66 | +5.1% | -4% to +15% |
+| 0.5 s | 165 of 390 | 71% | +0.04 | +0.0% | -10% to +10% |
+| 1.0 s | 158 of 390 | 67% | -1.70 | -1.1% | -14% to +11% |
 
 ## Picky: only when five signs line up (since Jan 1, evening)
 
@@ -92,8 +92,8 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | 0.5 s | 6 of 12 | 33% | -3.39 | -56.5% | too few yet |
 | 1.0 s | 4 of 12 | 50% | -1.39 | -34.7% | too few yet |
 
-Markets watched: 218 rounds, 0 with no stream. 797522 price updates, typically 83 ms after the exchange's own time stamp.
-Same best price as the ordinary feed: 2059 of 3565 checks.
-Whole book with the same time stamp: {'same': 3300, 'differ': 0, 'no match': 578}. Price levels per update: 55. 
-Futures prices typically arrive 59 ms after the trade; stream dropped 1 times. Skipped as wild: 109 of 617 coin looks.
+Markets watched: 220 rounds, 0 with no stream. 805313 price updates, typically 106 ms after the exchange's own time stamp.
+Same best price as the ordinary feed: 2069 of 3578 checks.
+Whole book with the same time stamp: {'same': 3336, 'differ': 0, 'no match': 578}. Price levels per update: 36. 
+Futures prices typically arrive 59 ms after the trade; stream dropped 1 times. Skipped as wild: 112 of 624 coin looks.
 Problems: WebSocketConnectionClosedException x1
