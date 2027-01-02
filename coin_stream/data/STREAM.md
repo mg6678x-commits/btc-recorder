@@ -4,39 +4,39 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## Every 3-point edge
 
-362 signals.
+366 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 278 of 362 | 76% | +15.76 | +5.7% | -2% to +14% |
-| 0.1 s | 219 of 362 | 76% | +11.77 | +5.4% | -2% to +14% |
-| 0.2 s | 174 of 362 | 74% | +10.31 | +5.9% | -4% to +17% |
-| 0.5 s | 156 of 362 | 71% | +1.14 | +0.7% | -10% to +12% |
-| 1.0 s | 147 of 362 | 67% | -0.33 | -0.2% | -13% to +13% |
+| 0 s | 281 of 366 | 76% | +15.90 | +5.7% | -3% to +14% |
+| 0.1 s | 222 of 366 | 76% | +11.94 | +5.4% | -3% to +13% |
+| 0.2 s | 177 of 366 | 73% | +10.55 | +6.0% | -4% to +16% |
+| 0.5 s | 159 of 366 | 71% | +1.44 | +0.9% | -9% to +11% |
+| 1.0 s | 148 of 366 | 68% | +0.76 | +0.5% | -13% to +13% |
 
 ## Picky: only when five signs line up (since Jan 1, evening)
 
-125 signals.
+126 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 96 of 125 | 88% | +8.80 | +9.2% | -2% to +20% |
-| 0.1 s | 71 of 125 | 87% | +8.17 | +11.5% | +0% to +23% |
-| 0.2 s | 59 of 125 | 86% | +9.33 | +15.8% | +1% to +30% |
-| 0.5 s | 48 of 125 | 81% | +1.69 | +3.5% | -12% to +24% |
-| 1.0 s | 38 of 125 | 82% | +0.12 | +0.3% | -11% to +13% |
+| 0 s | 96 of 126 | 88% | +8.80 | +9.2% | -2% to +20% |
+| 0.1 s | 71 of 126 | 87% | +8.17 | +11.5% | +0% to +23% |
+| 0.2 s | 59 of 126 | 86% | +9.33 | +15.8% | +1% to +30% |
+| 0.5 s | 48 of 126 | 81% | +1.69 | +3.5% | -12% to +24% |
+| 1.0 s | 38 of 126 | 82% | +0.12 | +0.3% | -11% to +13% |
 
 ## 15-minute markets, every 3-point edge
 
-54 signals.
+55 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 37 of 54 | 70% | -1.04 | -2.8% | -22% to +16% |
-| 0.1 s | 24 of 54 | 75% | -0.75 | -3.1% | -21% to +16% |
-| 0.2 s | 19 of 54 | 74% | -0.95 | -5.0% | too few yet |
-| 0.5 s | 17 of 54 | 71% | -1.11 | -6.5% | -37% to +17% |
-| 1.0 s | 16 of 54 | 50% | -5.74 | -35.9% | too few yet |
+| 0 s | 38 of 55 | 68% | -2.06 | -5.4% | -25% to +15% |
+| 0.1 s | 25 of 55 | 72% | -1.77 | -7.1% | -26% to +12% |
+| 0.2 s | 20 of 55 | 70% | -1.97 | -9.8% | -26% to +7% |
+| 0.5 s | 18 of 55 | 67% | -2.13 | -11.9% | -44% to +12% |
+| 1.0 s | 16 of 55 | 50% | -5.74 | -35.9% | too few yet |
 
 ## 1-hour markets, every 3-point edge
 
@@ -49,15 +49,15 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 
 ## 15-minute markets, picky
 
-13 signals.
+14 signals.
 
 | Order reaches the book | Filled | Won | Profit | Return | Range |
 |---|---|---|---|---|---|
-| 0 s | 7 of 13 | 86% | +0.52 | +7.4% | too few yet |
-| 0.1 s | 4 of 13 | 100% | +0.67 | +16.7% | too few yet |
-| 0.2 s | 2 of 13 | 100% | +0.41 | +20.5% | too few yet |
-| 0.5 s | 3 of 13 | 100% | +0.49 | +16.4% | too few yet |
-| 1.0 s | 5 of 13 | 100% | +0.76 | +15.2% | too few yet |
+| 0 s | 7 of 14 | 86% | +0.52 | +7.4% | too few yet |
+| 0.1 s | 4 of 14 | 100% | +0.67 | +16.7% | too few yet |
+| 0.2 s | 2 of 14 | 100% | +0.41 | +20.5% | too few yet |
+| 0.5 s | 3 of 14 | 100% | +0.49 | +16.4% | too few yet |
+| 1.0 s | 5 of 14 | 100% | +0.76 | +15.2% | too few yet |
 
 ## 1-hour markets, picky
 
@@ -92,8 +92,8 @@ Since 2027-01-01T19:57+00:00. $1 a bet, full fee.
 | 0.5 s | 6 of 11 | 33% | -3.39 | -56.5% | too few yet |
 | 1.0 s | 4 of 11 | 50% | -1.39 | -34.7% | too few yet |
 
-Markets watched: 200 rounds, 0 with no stream. 735688 price updates, typically 106 ms after the exchange's own time stamp.
-Same best price as the ordinary feed: 1923 of 3285 checks.
-Whole book with the same time stamp: {'same': 3034, 'differ': 0, 'no match': 520}. Price levels per update: 35. 
-Futures prices typically arrive 59 ms after the trade; stream dropped 0 times. Skipped as wild: 75 of 542 coin looks.
+Markets watched: 206 rounds, 0 with no stream. 753499 price updates, typically 99 ms after the exchange's own time stamp.
+Same best price as the ordinary feed: 1959 of 3345 checks.
+Whole book with the same time stamp: {'same': 3135, 'differ': 0, 'no match': 527}. Price levels per update: 49. 
+Futures prices typically arrive 59 ms after the trade; stream dropped 0 times. Skipped as wild: 75 of 558 coin looks.
 Problems: WebSocketConnectionClosedException x1
